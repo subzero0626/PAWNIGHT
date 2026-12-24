@@ -272,6 +272,11 @@ body.floor #aug{top:28px}body.floor #pz{top:20px}body.t #aug{display:none}
 @media(max-width:600px){#aug p b{display:none}}
 .mods .q0{opacity:.5}#ov .box:has(.banner){align-self:start;margin-top:78px}@media(max-width:600px){#ov .box:has(.banner){margin:92px 0 0 60px;width:calc(100% - 60px)}body.bosswave #ov .box:has(.banner){margin-top:128px}#ov .box .banner{font-size:18px;padding:12px 16px}#ov .box:has(.banner) .sub{font-size:14px;line-height:1.35;word-break:keep-all}}
 @media(prefers-reduced-motion:reduce){#ov .banner,#ov .sub,#sheet.no,#aug>div.up em{animation:none!important}#sheet{transition:none}}
+#sheet>*,#shop>*,#cmenu>*,#aug>*{zoom:var(--ui,1)}#shop{width:calc(384px * var(--ui,1))}#cmenu{width:min(calc(320px * var(--ui,1)),92vw)}#toast{font-size:calc(14px * var(--ui,1))}#track{--c:calc(36px * var(--ui,1))}@media(max-width:760px){#track{--c:calc(26px * min(var(--ui,1),1.1))}}
+#sheet.by.v{min-width:0;width:max-content;max-width:min(calc(320px * var(--ui,1)),94vw);padding:12px 14px;gap:12px;transform:translateY(8px) scale(.96);transform-origin:var(--tx) 100%}#sheet.by.v.d{transform:translateY(-8px) scale(.96);transform-origin:var(--tx) 0}#sheet.by.v.on{transform:none}
+#sheet.by.v::before{left:calc(var(--tx) - 9px);right:auto;top:auto;bottom:-8px;width:18px;height:18px}#sheet.by.v.d::before{bottom:auto;top:-8px}
+#sheet.by.v .body{min-width:0;flex:0 1 auto}#cmenu .suits b{display:inline;margin:0 5px 0 4px}@media(max-width:600px){body.floor #aug{top:76px}#sheet.by.v .dia u{width:9px;height:9px}#sheet.by.v aside{min-width:44px}}
+@media(max-width:760px){.rels.own{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.rels.own>div{padding:8px;gap:8px}.rels.own u{width:30px;height:40px}#ov.lite{padding-top:84px;pointer-events:auto}#ov.lite .btn{margin-top:8px;padding:13px 18px}}
 </style>
 </head>
 <body>
@@ -2462,7 +2467,7 @@ function stepTall(){
   graveG.position.set(0, FY, 0); let n = 0;
   graveG.children.forEach(o => { const i = grave.indexOf(o), [x, z] = i >= 0 ? at2(-3.95 + i * .72, 9.75) : at2(-3.9 + n++ * .9, 10.8); o.position.x = x; o.position.z = z; });
   looseP.visible = false; looseX.forEach(o => { o.visible = false; });
-  { const [x, z] = at2(.35, 5.1); looseD.position.set(x, FY + .17, z); }
+  { const [x, z] = at2(.35, 5.1); looseD.position.set(x, FY + .17, z); looseD.visible = fs < 1.2 && hearts.length < 6; }
   if (chessClock.visible){ const [x, z] = at2(3.55, -3.2); chessClock.position.set(x, FY, z); }
 }
 function stepShelf(){
@@ -2970,7 +2975,7 @@ function stepShop(){
   if (el.deal !== (room.deal || 0)){ el.deal = room.deal || 0; el.classList.remove('deal'); void el.offsetWidth; el.classList.add('deal'); }
   // beside the stall, kept on screen
   const v = room.npc.g.position.clone().add(new T.Vector3(0.5, 0.9, -0.5)).project(cam), x = (v.x + 1) / 2 * innerWidth, y = (1 - v.y) / 2 * innerHeight, w = el.offsetWidth, k = el.offsetHeight;
-  if (innerWidth > 760){ el.style.left = Math.min(innerWidth - w - 16, x + 34) + 'px'; el.style.top = Math.max(16, Math.min(innerHeight - k - 16, y - k * 0.62)) + 'px'; } else { el.style.left = (innerWidth - w) / 2 + 'px'; el.style.top = Math.max(120, innerHeight - k - 170) + 'px'; }
+  if (innerWidth > 760){ el.style.left = Math.min(innerWidth - w - 16, x + 34) + 'px'; el.style.top = Math.max(16, Math.min(innerHeight - k - 16, y - k * 0.62)) + 'px'; } else { el.style.left = (innerWidth - w) / 2 + 'px'; el.style.top = Math.max(90, innerHeight - k - 16) + 'px'; }
 }
 function breakPot(f){
   f.state = 'dead'; S.remove(f.g); foes = foes.filter(o => o !== f); if (room) room.objs = room.objs.filter(o => o !== f.g);
@@ -3246,10 +3251,11 @@ function pause(){
   game.paused = !game.paused; document.body.classList.toggle('paused', game.paused);
   if (game.paused){ pauseHTML = $('ov').innerHTML; $('ov').className = 'lite';
     const cnt = {}; [...DK.hand, ...DK.deck, ...DK.disc].forEach(k => cnt[k] = (cnt[k] || 0) + 1);
-    $('ov').innerHTML = `<div class="box"><h2>일시정지</h2>${touchOnly ? '<p class="keysline">밀기 · 이동 &nbsp; 탭 · 베기</p>' : '<p class="keysline">카드 클릭 · 색 바꾸기 &nbsp; 우클릭 꾹 · 판매 &nbsp; M · 소리</p>'}${game.hand.length && game.sym ? `<div class="rels own">${game.hand.map(id => byId[id]).map(i => `<div><u style="background:${SYM[symOf(i.id)].c}">${iconSVG(i.id)}</u><p><b>${i.name}</b>${i.d}</p></div>`).join('')}</div>` : ''}
-      <div class="row"><button class="btn" id="resume">계속하기</button> <button class="btn ghost" id="snd">${muted ? '소리 켜기' : '소리 끄기'}</button> <button class="btn ghost" id="shk">${still ? '흔들림 켜기' : '흔들림 끄기'}</button> <button class="btn ghost" id="quit">그만두기</button></div></div>`;
+    $('ov').innerHTML = `<div class="box"><h2>일시정지</h2>${touchOnly ? '<p class="keysline">밀기 · 이동 &nbsp; 탭 · 베기 &nbsp; 카드 꾹 · 판매</p>' : '<p class="keysline">카드 클릭 · 색 바꾸기 &nbsp; 우클릭 꾹 · 판매 &nbsp; M · 소리</p>'}${game.hand.length && game.sym ? `<div class="rels own">${game.hand.map(id => byId[id]).map(i => `<div><u style="background:${SYM[symOf(i.id)].c}">${iconSVG(i.id)}</u><p><b>${i.name}</b>${i.d}</p></div>`).join('')}</div>` : ''}
+      <div class="row"><button class="btn" id="resume">계속하기</button> <button class="btn ghost" id="snd">${muted ? '소리 켜기' : '소리 끄기'}</button> <button class="btn ghost" id="uis">UI 크기 · ${uiName()}</button> <button class="btn ghost" id="shk">${still ? '흔들림 켜기' : '흔들림 끄기'}</button> <button class="btn ghost" id="quit">그만두기</button></div></div>`;
     $('resume').addEventListener('click', pause);
     $('snd').addEventListener('click', () => { toggleMute(); $('snd').textContent = muted ? '소리 켜기' : '소리 끄기'; });
+    $('uis').addEventListener('click', () => { setUI(UIS[(UIS.findIndex(q => q[0] === uiK) + 1) % UIS.length][0]); $('uis').textContent = 'UI 크기 · ' + uiName(); stepFloor(0); });
     $('shk').addEventListener('click', () => { still = !still; try { localStorage.setItem('last-pawn-still', still ? '1' : '0'); } catch(e) {} $('shk').textContent = still ? '흔들림 켜기' : '흔들림 끄기'; });
     $('quit').addEventListener('click', () => { game.paused = false; document.body.classList.remove('paused'); logRun(false); best = Math.max(best, game.wave); try { localStorage.setItem('last-pawn-best', best); } catch(e) {} document.body.classList.remove('low'); $('ov').innerHTML = ''; toTitle(); }); }
   else { $('ov').className = ''; $('ov').innerHTML = ''; }
@@ -3304,6 +3310,7 @@ R.domElement.addEventListener('pointerdown', e => {
   e.preventDefault(); if (touch || game.state === 'title' || game.paused) return;
   const hit = ray3.intersectObjects(tiles)[0];
   touch = {id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, tile: hit && hit.object.userData, card: game.state === 'rest' && !(room && room.open) ? cardUnder(e) : null};
+  if (touch.card){ const t = touch; hideTip(); t.timer = setTimeout(() => { if (touch !== t || t.moved || game.state !== 'rest') return; t.hold = true; hoverId = t.card; sellHold = {id: t.card, t: 0}; sfx('tick'); }, 220); }
 });
 let touch = null;
 // the board is seen from a corner, so its four directions are screen diagonals
@@ -3332,11 +3339,13 @@ function tapSlash(tile){
 addEventListener('pointermove', e => {
   if (!touch || e.pointerId !== touch.id || touch.moved) return;
   const dx = e.clientX - touch.x, dy = e.clientY - touch.y;
+  if (touch.hold){ if (Math.hypot(dx, dy) > 60) dropHold(); return; }
   if (Math.hypot(dx, dy) < 22) return;
   touch.moved = true; withH(H1, () => tryMove(...swipeDir(dx, dy)));
 });
-addEventListener('pointerup', e => { if (!touch || e.pointerId !== touch.id) return; const t = touch; touch = null; if (!t.moved && t.card) return cardMenu(t.card); if ($('cmenu').classList.contains('on')){ $('cmenu').classList.remove('on'); if (!t.moved) return; } if (!t.moved) withH(H1, () => tapSlash(t.tile)); });
-addEventListener('pointercancel', e => { if (touch && e.pointerId === touch.id) touch = null; });
+addEventListener('pointerup', e => { if (!touch || e.pointerId !== touch.id) return; const t = touch; clearTimeout(t.timer); if (t.hold){ dropHold(); touch = null; return; } touch = null; if (!t.moved && t.card) return cardMenu(t.card); if ($('cmenu').classList.contains('on')){ $('cmenu').classList.remove('on'); if (!t.moved) return; } if (!t.moved) withH(H1, () => tapSlash(t.tile)); });
+const dropHold = () => { sellHold = null; hoverId = null; };
+addEventListener('pointercancel', e => { if (touch && e.pointerId === touch.id){ clearTimeout(touch.timer); if (touch.hold) dropHold(); touch = null; } });
 
 /* ---------- gamepads ---------- */
 const padPrev = [{}, {}];
@@ -3400,6 +3409,9 @@ function stepShadows(){
 
 /* ---------- the floor around the board: dice, tokens and cards are the HUD ---------- */
 const FY = PLATE_Y - 0.3, fl3 = new T.Group(); S.add(fl3); fl3.add(graveG);
+let uiK = 1; try { uiK = +localStorage.getItem('last-pawn-ui') || 1; } catch(e) {}
+const UIS = [[.85, '작게'], [1, '보통'], [1.2, '크게']], uiName = () => (UIS.find(q => q[0] === uiK) || UIS[1])[1], setUI = k => { uiK = k; document.documentElement.style.setProperty('--ui', k); try { localStorage.setItem('last-pawn-ui', k); } catch(e) {} };
+setUI(uiK); let fs = uiK; // how big the things on the floor are
 let floorOn = false, tall = false; // tall: phones held upright, the same things lie in rows under the board
 const TW = 4.75, at2 = (r, d) => [(r + d) * Math.SQRT1_2, (d - r) * Math.SQRT1_2]; // right and down as seen on screen -> floor x, z
 const edge = {x0: X(RG.x0), x1: X(RG.x1), z0: X(RG.z0), z1: X(RG.z1)};
@@ -3530,30 +3542,31 @@ function stepFloor(real){
   if (on !== floorOn){ floorOn = on; document.body.classList.toggle('floor', on); } fl3.visible = on && !(tall && game.state === 'title'); if (!on) return;
   const k = Math.min(1, real * 4); for (const e of ['x0', 'x1', 'z0', 'z1']) edge[e] += (X(RG[e]) - edge[e]) * k;
   if (tall){ const q = Math.max(VIEW * innerWidth / innerHeight, 6.9) / camFit / TW; fl3.scale.setScalar(q); fl3.position.set((edge.x0 + edge.x1) / 2, FY * (1 - q), (edge.z0 + edge.z1) / 2); } else { fl3.scale.setScalar(1); fl3.position.set(0, 0, 0); }
+  fs = uiK * (tall ? Math.min(1.15, Math.max(.7, 50 * 2 * TW / innerWidth)) : 1);
   const max = H1.st.max, hp = H1.st.hp;
   while (hearts.length < max){ const o = addHeart(); o.position.y = FY; if (game.state !== 'title') place(o, 0, null, null, true); }
   while (hearts.length > max) fl3.remove(hearts.pop().o);
   hearts.forEach((h, i) => {
-    if (tall) glide(h.o, ...at2(-3.95 + (i % 5) * .74 + (h.x * 7 % .1), 4.15 + Math.floor(i / 5) * 1.05 + (i % 2) * .22), 1); else glide(h.o, edge.x0 + 0.1 + h.x, edge.z1 + 1.35 + h.z, 1);
+    if (tall) glide(h.o, ...at2(-3.95 + (i % 5) * .74 * fs + (h.x * 7 % .1), 4.15 + Math.floor(i / 5) * 1.05 * fs + (i % 2) * .22), 1); else glide(h.o, edge.x0 + 0.1 + h.x * fs, edge.z1 + 1.35 + h.z * fs, 1);
     const off = i >= hp; if (off !== !!h.off){ h.off = off; h.pop = 1; h.t.material = off ? gemOff : gemOn; sfx('tok', 0.5); burst(h.o.getWorldPosition(new T.Vector3()).setY(FY), off ? C.red : C.white, 7); }
-    h.pop = Math.max(0, h.pop - real * 2.6); h.t.position.y = still ? 0 : Math.sin(h.pop * Math.PI) * 0.45; const z = (off ? 0.86 : 1) * (1 + Math.sin(h.pop * Math.PI) * 0.18); h.t.scale.setScalar(z);
+    h.pop = Math.max(0, h.pop - real * 2.6); h.t.position.y = still ? 0 : Math.sin(h.pop * Math.PI) * 0.45; const z = (off ? 0.86 : 1) * (1 + Math.sin(h.pop * Math.PI) * 0.18); h.o.scale.setScalar(fs); h.t.scale.setScalar(z);
   });
   // die
   const [dx, dz] = tall ? at2(-3.75, -3.1) : [edge.x0 - 2.05, (edge.z0 + edge.z1) / 2 + 0.6];
-  if (dieS.k < 1){
+  die.scale.setScalar(fs); if (dieS.k < 1){
     dieS.k = Math.min(1, dieS.k + real / 0.95); const q = 1 - dieS.k, hop = Math.abs(Math.cos(dieS.k * Math.PI * 2.5)) * q * q * 1.5, bn = Math.floor(dieS.k * 2.5 + 0.5);
     if (bn !== dieS.b){ dieS.b = bn; sfx('tok', 0.9 * q + 0.3); }
-    die.quaternion.setFromAxisAngle(dieS.ax, q * q * 13).multiply(dieS.q); die.position.set(dx - q * q * 1.6, FY + dieF[0].d + hop + (q > 0.02 ? 0.06 : 0), dz + q * q * 1.6);
-  } else { if (dieHot !== dieS.f){ dieHot = dieS.f; paintDie(); } die.quaternion.copy(dieS.q); die.position.set(dx, FY + dieF[0].d, dz); }
+    die.quaternion.setFromAxisAngle(dieS.ax, q * q * 13).multiply(dieS.q); die.position.set(dx - q * q * 1.6, FY + dieF[0].d * fs + hop + (q > 0.02 ? 0.06 : 0), dz + q * q * 1.6);
+  } else { if (dieHot !== dieS.f){ dieHot = dieS.f; paintDie(); } die.quaternion.copy(dieS.q); die.position.set(dx, FY + dieF[0].d * fs, dz); }
   // chips
   const gold = game.gold || 0; chipS.t -= real;
   if (chipS.n !== Math.min(gold, CHIPS) && chipS.t <= 0){ chipS.t = 0.035; if (chipS.n < gold){ chipS.n++; chipS.drop = 1; } else chipS.n--; }
   chipS.drop = Math.max(0, chipS.drop - real * 9); chips.count = chipS.n;
   const [gx, gz] = tall ? at2(1.95, 4.3) : [(edge.x0 + edge.x1) / 2 - 0.3, edge.z0 - 1.75];
-  for (let i = 0; i < chipS.n; i++){ const st = Math.floor(i / 10), l = i % 10; { const c5 = st % 5, r3 = Math.floor(st / 5), [tx, tz] = tall ? at2(c5 * .46, r3 * .62) : [c5 * 0.42, -r3 * 0.4]; chipMx.makeTranslation(gx + tx + Math.sin(i * 7.3) * 0.014, FY + 0.026 + l * 0.052 + (i === chipS.n - 1 ? chipS.drop * chipS.drop * 0.5 : 0), gz + tz + Math.cos(i * 5.1) * 0.014); } chips.setMatrixAt(i, chipMx); }
+  for (let i = 0; i < chipS.n; i++){ const st = Math.floor(i / 10), l = i % 10; { const c5 = st % 5, r3 = Math.floor(st / 5), [tx, tz] = tall ? at2(c5 * .46 * fs, r3 * .62 * fs) : [c5 * 0.42 * fs, -r3 * 0.4 * fs]; chipMx.makeTranslation(gx + tx + Math.sin(i * 7.3) * 0.014, FY + (0.026 + l * 0.052) * fs + (i === chipS.n - 1 ? chipS.drop * chipS.drop * 0.5 : 0), gz + tz + Math.cos(i * 5.1) * 0.014); } chipMx.scale(vB.set(fs, fs, fs)); chips.setMatrixAt(i, chipMx); }
   chips.instanceMatrix.needsUpdate = true;
-  { const [tx, tz] = tall ? at2(-.75, 0) : [-0.75, -0.05]; goldP.position.set(gx + tx, FY + 0.006, gz + tz); } goldP.visible = game.state !== 'title';
-  if (goldV !== gold){ goldV = gold; const g = goldC[1]; g.clearRect(0, 0, 256, 128); g.fillStyle = '#5e5c58'; g.font = '800 92px Pretendard, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(gold, 128, 70); goldTx.needsUpdate = true; }
+  { const [tx, tz] = tall ? at2(-.75 * fs, 0) : [-0.75 * fs, -0.05]; goldP.position.set(gx + tx, FY + 0.006, gz + tz); } goldP.visible = game.state !== 'title';
+  goldP.scale.setScalar(fs); if (goldV !== gold){ goldV = gold; const g = goldC[1]; g.clearRect(0, 0, 256, 128); g.fillStyle = '#5e5c58'; g.font = '800 92px Pretendard, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(gold, 128, 70); goldTx.needsUpdate = true; }
   // cards
   for (const [id, c] of cards3) if (!owned(id)){ cards3.delete(id); c.t = 0; c.p0 = c.o.position.clone(); sold3.push(c); }
   for (let i = sold3.length - 1; i >= 0; i--){ // a sold card slides over to the coins
@@ -3574,14 +3587,14 @@ function stepFloor(real){
   let row = 0; pileOrder.forEach((q, si) => {
     const inPile = game.hand.filter(id => symOf(id) === q), two = id => symsOf(id).length > 1, pile = inPile.filter(two).concat(inPile.filter(id => !two(id))), step = Math.min(0.51, 3.1 / Math.max(1, pile.length - 1));
     pile.forEach((id, i) => {
-      const c = cards3.get(id), hov = hoverId === id, sel = sellHold && sellHold.id === id, u = c.u, ri = row++, nh = game.hand.length, gap = Math.min(1.08, 7.7 / Math.max(1, nh - 1)); c.ord = tall ? ri : i;
+      const c = cards3.get(id), hov = hoverId === id, sel = sellHold && sellHold.id === id, u = c.u, ri = row++, nh = game.hand.length, gap = Math.min(1.08 * fs, 7.7 / Math.max(1, nh - 1)); c.ord = tall ? ri : i;
       if (hov && !c.was) u.uSheen.value = -0.4; c.was = hov; if (u.uSheen.value < 2) u.uSheen.value += real * 3.4;
       c.hv += ((hov ? 1 : 0) - c.hv) * Math.min(1, real * 16); c.fly = Math.max(0, c.fly - real / 0.42);
       c.fill = sel ? Math.min(1, sellHold.t / SELL_T) : Math.max(0, c.fill - real * 5); u.uFill.value = c.fill ? 0.02 + c.fill * 0.98 : 0;
-      glide(c.o, ...(tall ? at2((ri - (nh - 1) / 2) * gap, 7.7) : [edge.x1 + 1.9 + i * step, edge.z1 - 0.05 - si * 1.06]), Math.min(1, real * (c.fly ? 6 : 9)));
+      glide(c.o, ...(tall ? at2((ri - (nh - 1) / 2) * gap, 7.7) : [edge.x1 + 1.9 + i * step * fs, edge.z1 - 0.05 - si * 1.06 * fs]), Math.min(1, real * (c.fly ? 6 : 9)));
       c.o.rotation.y = c.j - (tall ? Math.PI / 4 : 0) + ease(c.spin) * Math.PI + (sel && !still ? Math.sin(clock * 48) * 0.03 * c.fill : 0);
       if (!c.o.userData.placing) c.o.position.y = FY + c.ord * 0.008 + Math.sin(c.spin * Math.PI) * 0.6 + c.hv * 0.12 + c.fill * 0.12 + (c.fly ? Math.sin(c.fly * Math.PI) * 0.9 + (c.y0 - FY) * ease(c.fly) : 0);
-      c.o.scale.setScalar(1 + c.hv * 0.05);
+      c.o.scale.setScalar((1 + c.hv * 0.05) * fs);
       const top = c.spin > 0 || c.fly > 0 ? 80 : hov ? 60 : c.ord * 2; c.sh.renderOrder = top; c.f.renderOrder = top + 1;
     });
   });
@@ -3592,7 +3605,7 @@ function stepFloor(real){
   if (scatter.run !== game.sym){ scatter.run = game.sym; scatter.v = Array.from({length: 6}, () => rnd(-1, 1)); looseP.rotation.y = .5 + scatter.v[0] * .9; looseD.rotation.y = .35 + scatter.v[1] * 1.4; const k = shuffle([0, 1, 2]); scatter.k = k[0]; looseX.forEach((o, i) => { o.visible = i === k[0]; o.rotation.y = scatter.v[4] * .7; }); }
   { const k = game.clk, u = chessClock.userData, on = !!k && game.state !== 'over' && (game.state === 'wave' || !k.done || (k.gone = (k.gone || 0) + .016) < 1.6); if (on !== chessClock.visible) chessClock.visible = on; if (on){ looseX.forEach(o => { o.visible = false; }); u.off = true; chessClock.position.set(edge.x0 + .7, FY, edge.z0 - 1.9); chessClock.rotation.y = Math.PI / 4 - .15; u.kick = Math.max(0, (u.kick || 0) - .03); chessClock.rotation.z = Math.sin(clock * 40) * .05 * u.kick; u.hands[0].rotation.z = (1 - Math.min(1, k.t / k.max)) * Math.PI * 1.7; u.hands[1].rotation.z = 1; } else if (u.off){ u.off = false; looseX.forEach((o, i) => { o.visible = i === scatter.k; }); } }
   stepShelf(); graveG.position.set(edge.x0, FY, edge.z0); looseP.visible = !graveN; const sv = scatter.v; looseP.position.set(edge.x0 - 1.35 + sv[2] * .22, FY, edge.z0 + 0.2 + sv[3] * .22); looseD.position.set(edge.x1 + 0.9 + sv[3] * .3, FY + 0.17, edge.z0 - 1.9 + sv[2] * .25); looseX.forEach(o => o.position.set(edge.x0 + .5 + sv[5] * .3, FY, edge.z0 - 2.3 + sv[4] * .2));
-  if (tall) stepTall(); else { if (wasTall){ looseX.forEach((o, i) => { o.visible = i === scatter.k; }); grave.forEach((o, i) => { if (o) o.position.set(-1.55 - Math.floor(i / 6) * .56, o.position.y, 1.75 - (i % 6) * .52); }); } } wasTall = tall;
+  if (tall) stepTall(); else { if (wasTall){ looseD.visible = true; looseX.forEach((o, i) => { o.visible = i === scatter.k; }); grave.forEach((o, i) => { if (o) o.position.set(-1.55 - Math.floor(i / 6) * .56, o.position.y, 1.75 - (i % 6) * .52); }); } } wasTall = tall;
 }
 let wasTall = false;
 let hoverTr = null, hoverId = null, hoverPed = null, sellHold = null; const SELL_T = 2;
@@ -3721,11 +3734,18 @@ $('shop').addEventListener('pointermove', e => { const b = e.target.closest('but
 function stepSheet(){
   stepTrack();
   const el = $('sheet'), h = sheetHTML(); if (h && el.h !== h) el.innerHTML = el.h = h; el.classList.toggle('on', !!h); if (!h) return;
-  const by = !!sheetAt && !tall && innerWidth > 760 && !matchMedia('(pointer: coarse)').matches; el.classList.toggle('by', by);
+  const by = !!sheetAt; el.classList.toggle('by', by); el.classList.toggle('v', by && tall);
   if (!by){ el.style.left = el.style.top = ''; return; }
   // outward from the middle of the screen so the panel leaves the board in view; the other side when there is no room
-  const v = sheetAt.position.clone().project(cam), x = (v.x + 1) / 2 * innerWidth, y = (1 - v.y) / 2 * innerHeight, w = el.offsetWidth, k = el.offsetHeight;
-  const e = sheetAt.position.clone().add(new T.Vector3(0.62, 0, -0.62)).project(cam), gap = Math.abs((e.x - v.x) / 2 * innerWidth) + 16;
+  const at = sheetAt.getWorldPosition(new T.Vector3()), v = at.clone().project(cam), x = (v.x + 1) / 2 * innerWidth, y = (1 - v.y) / 2 * innerHeight, w = el.offsetWidth, k = el.offsetHeight;
+  if (tall){ // above the object, or under it when the object is low on the board
+    const px = innerHeight * cam.zoom / (cam.top - cam.bottom), c = vA.set((edge.x0 + edge.x1) / 2, 0, (edge.z0 + edge.z1) / 2).project(cam), card = !!hoverId, low = !card && y > (1 - c.y) / 2 * innerHeight + px * .9;
+    let top = low ? y + px * .75 + 12 : y - (card ? 30 * fs : px * 1.35) - k - 10; const down = low || top < 96; if (down && !low) top = y + px * .75 + 12;
+    const left = Math.max(8, Math.min(innerWidth - w - 8, x - w / 2)); el.classList.remove('l'); el.classList.toggle('d', down);
+    el.style.left = left + 'px'; el.style.top = Math.min(innerHeight - k - 8, top) + 'px'; el.style.setProperty('--tx', Math.max(20, Math.min(w - 20, x - left)) + 'px'); return;
+  }
+  el.classList.remove('d');
+  const e = at.clone().add(new T.Vector3(0.62, 0, -0.62)).project(cam), gap = Math.abs((e.x - v.x) / 2 * innerWidth) + 16;
   const fitR = x + gap + w <= innerWidth - 12, fitL = x - gap - w >= 12, left = x < innerWidth / 2 - 4 ? fitL : !fitR;
   const top = Math.max(12, Math.min(innerHeight - k - 12, y - k / 2)); el.classList.toggle('l', left);
   el.style.left = Math.max(12, Math.min(innerWidth - w - 12, left ? x - gap - w : x + gap)) + 'px'; el.style.top = top + 'px'; el.style.setProperty('--ty', Math.max(24, Math.min(k - 24, y - top)) + 'px');
@@ -3751,6 +3771,7 @@ addEventListener('pointerup', letGo); addEventListener('pointercancel', letGo); 
 $('bl').addEventListener('click', e => { const el = e.target.closest('.rl'); if (el) cardMenu(el.dataset.id); });
 function cardMenu(id){
   const m = $('cmenu'), rest = game.state === 'rest';
+  if (tall && cards3.get(id)){ const v = cards3.get(id).o.getWorldPosition(new T.Vector3()).project(cam); m.style.bottom = Math.max(16, innerHeight - (1 - v.y) / 2 * innerHeight + 34 * fs) + 'px'; } else m.style.bottom = '';
   m.innerHTML = `${cardBody(byId[id])}<div class="bt">${rest && symsOf(id).length > 1 ? '<button data-a="flip">색 바꾸기</button>' : ''}${rest ? `<button data-a="sell">판매 ${iconSVG('coin')}${sellOf(id)}</button>` : ''}<button data-a="x">닫기</button></div>`; m.classList.add('on');
   m.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { if (b.dataset.a === 'flip') flipCard(id); if (b.dataset.a === 'sell') sellCard(id); m.classList.remove('on'); }));
 }
