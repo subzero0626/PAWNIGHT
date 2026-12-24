@@ -2950,7 +2950,7 @@ function openChest(){
   picks.forEach((it, i) => { const t = shopTile(n.x + sides[i][0], n.z + sides[i][1], room.taken); if (t){ const p = addPed(t[0], t[1], it, 0); p.free = true; } });
 }
 function openShop(){ room.open = true; room.sel = 0; P.q = null; room.npc.g.userData.nod = 1; sfx('tick'); hideTip(); }
-function closeShopUI(){ if (room) room.open = false; }
+function closeShopUI(){ if (room){ room.open = false; room.shut = true; } }
 function shopMove(dx, dz){ // left and right along the wares, down to the two buttons and back up
   const n = room.goods.length; if (dz > 0 && room.sel < n) room.sel = n; else if (dz < 0 && room.sel >= n) room.sel = 0; else if (dx) room.sel = (room.sel + dx + n + 2) % (n + 2); sfx('tick');
 }
@@ -2971,13 +2971,26 @@ function reroll(){
   room.goods = seal1(rollCards(Math.min(U.lamp ? 4 : 3, room.goods.length)).map(item => ({item}))); room.sel = Math.min(room.sel, room.goods.length); room.deal = (room.deal || 0) + 1; ui();
 }
 function stepShop(){
+  // walking up to the merchant opens the shop; once closed it stays closed until you step away
+  if (room && room.npc && room.npc.merchant && !room.open && !room.warp && game.state === 'rest' && !game.paused){
+    const by = heroes().find(h => Math.max(Math.abs(h.st.x - room.npc.x), Math.abs(h.st.z - room.npc.z)) === 1);
+    if (!by) room.shut = false; else if (room.shut == null) room.shut = true; else if (!room.shut && !by.st.anim) withH(by, openShop);
+  }
   const el = $('shop'), on = !!(room && room.open && !room.warp && game.state === 'rest' && !game.paused); el.classList.toggle('on', on); if (!on) return;
   const n = room.goods.length, gold = game.gold || 0, cur = room.goods[room.sel];
-  const h = `<div class="wares">${room.goods.map((q, i) => `<button data-i="${i}" class="${i === room.sel ? 'sel' : ''}${q.sold ? ' out' : costOf(q) > gold ? ' poor' : ''}">${q.item === MEND ? `<div class="tile" style="background:#e0393e">${iconSVG('mend')}</div>` : `<img src="${q.blind && !q.sold ? blindPic() : cardPic(q.item)}" alt="">`}<span class="pr">${iconSVG('coin')}${costOf(q)}</span></button>`).join('')}</div>
-    <div class="say">${cur && !cur.sold ? cur.blind ? `<div><h4>밀봉된 카드</h4><p>무슨 카드인지는 사야 안다 · 값은 절반</p></div>` : `<div>${cardBody(cur.item)}</div>${dia(cur.item.id)}` : ''}</div>
-    <div class="acts"><span class="pr">${iconSVG('coin')}${gold}</span><button data-i="${n}" class="${room.sel === n ? 'sel' : ''}${room.reroll > gold ? ' poor' : ''}">새 물건 ${iconSVG('coin')}${room.reroll}</button><button data-i="${n + 1}" class="${room.sel === n + 1 ? 'sel' : ''}">나가기</button></div>`;
-  if (el.h !== h) el.innerHTML = el.h = h;
-  if (el.deal !== (room.deal || 0)){ el.deal = room.deal || 0; el.classList.remove('deal'); void el.offsetWidth; el.classList.add('deal'); }
+  // only what changed is redrawn, so choosing and buying never replay the deal
+  const put = (e, h) => { if (e.h !== h) e.innerHTML = e.h = h; }, cls = (e, c) => { if (e.className !== c) e.className = c; };
+  if (el.room !== room || !el.firstChild){ el.room = room; el.deal = -1; el.innerHTML = '<div class="wares"></div><div class="say"></div><div class="acts"></div>'; }
+  const [wares, say, acts] = el.children;
+  while (wares.children.length > n) wares.lastChild.remove();
+  while (wares.children.length < n){ const b = document.createElement('button'); b.dataset.i = wares.children.length; b.innerHTML = '<div class="art"></div><span class="pr"></span>'; wares.append(b); }
+  room.goods.forEach((q, i) => { const b = wares.children[i]; cls(b, (i === room.sel ? 'sel' : '') + (q.sold ? ' out' : costOf(q) > gold ? ' poor' : ''));
+    put(b.firstChild, q.item === MEND ? `<div class="tile" style="background:#e0393e">${iconSVG('mend')}</div>` : `<img src="${q.blind && !q.sold ? blindPic() : cardPic(q.item)}" alt="">`); put(b.lastChild, iconSVG('coin') + costOf(q)); });
+  put(say, cur && !cur.sold ? cur.blind ? `<div><h4>밀봉된 카드</h4><p>무슨 카드인지는 사야 안다 · 값은 절반</p></div>` : `<div>${cardBody(cur.item)}</div>${dia(cur.item.id)}` : '');
+  if (acts.n !== n){ acts.n = n; acts.innerHTML = `<span class="pr"></span><button data-i="${n}"></button><button data-i="${n + 1}">나가기</button>`; }
+  put(acts.children[0], iconSVG('coin') + gold); put(acts.children[1], `새 물건 ${iconSVG('coin')}${room.reroll}`);
+  cls(acts.children[1], (room.sel === n ? 'sel' : '') + (room.reroll > gold ? ' poor' : '')); cls(acts.children[2], room.sel === n + 1 ? 'sel' : '');
+  if (el.deal !== (room.deal || 0)){ el.deal = room.deal || 0; el.classList.remove('deal'); void el.offsetWidth; el.classList.add('deal'); clearTimeout(el.dt); el.dt = setTimeout(() => el.classList.remove('deal'), 600); }
   // beside the stall, kept on screen
   const v = room.npc.g.position.clone().add(new T.Vector3(0.5, 0.9, -0.5)).project(cam), x = (v.x + 1) / 2 * innerWidth, y = (1 - v.y) / 2 * innerHeight, w = el.offsetWidth, k = el.offsetHeight;
   if (innerWidth > 760){ el.style.left = Math.min(innerWidth - w - 16, x + 34) + 'px'; el.style.top = Math.max(16, Math.min(innerHeight - k - 16, y - k * 0.62)) + 'px'; } else { el.style.left = (innerWidth - w) / 2 + 'px'; el.style.top = Math.max(90, innerHeight - k - 16) + 'px'; }
