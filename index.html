@@ -294,7 +294,6 @@ body.floor #aug{top:28px}body.floor #pz{top:20px}body.t #aug{display:none}
 <div class="hud" id="tr"><div id="hearts"></div><div id="gold"><span class="coin"></span><b id="kills">0</b></div><div id="combo"></div></div>
 <div class="hud" id="bl"></div>
 <div class="hud" id="aug"></div>
-<div id="cmenu"></div>
 <div class="hud" id="keys"><i style="grid-area:a">A</i><i style="grid-area:w">W</i><i style="grid-area:s">S</i><i style="grid-area:d">D</i></div>
 <div class="hud" id="hint"><b>WASD</b> 이동 · <b>클릭</b> 베기</div>
 <div id="sheet"></div><div id="shop"></div><div id="flash"></div><div id="low"></div>
@@ -2463,9 +2462,9 @@ function setTrophies(t, taken){
 const shelf = [];
 // upright phones: trophies, captured men and the clock in their own rows
 function stepTall(){
-  shelf.forEach((q, i) => { const [x, z] = at2(-3.9 + i * .8, 11.9); q.o.position.set(x, FY, z); });
+  shelf.forEach((q, i) => { const [x, z] = at2(-3.9 + i * .8, cardEnd + 2.6); q.o.position.set(x, FY, z); });
   graveG.position.set(0, FY, 0); let n = 0;
-  graveG.children.forEach(o => { const i = grave.indexOf(o), [x, z] = i >= 0 ? at2(-3.95 + i * .72, 9.75) : at2(-3.9 + n++ * .9, 10.8); o.position.x = x; o.position.z = z; });
+  graveG.children.forEach(o => { const i = grave.indexOf(o), [x, z] = i >= 0 ? at2(-3.95 + i * .72, cardEnd + .55) : at2(-3.9 + n++ * .9, cardEnd + 1.6); o.position.x = x; o.position.z = z; });
   looseP.visible = false; looseX.forEach(o => { o.visible = false; });
   { const [x, z] = at2(.35, 5.1); looseD.position.set(x, FY + .17, z); looseD.visible = fs < 1.2 && hearts.length < 6; }
   if (chessClock.visible){ const [x, z] = at2(3.55, -3.2); chessClock.position.set(x, FY, z); }
@@ -3251,7 +3250,7 @@ function pause(){
   game.paused = !game.paused; document.body.classList.toggle('paused', game.paused);
   if (game.paused){ pauseHTML = $('ov').innerHTML; $('ov').className = 'lite';
     const cnt = {}; [...DK.hand, ...DK.deck, ...DK.disc].forEach(k => cnt[k] = (cnt[k] || 0) + 1);
-    $('ov').innerHTML = `<div class="box"><h2>일시정지</h2>${touchOnly ? '<p class="keysline">밀기 · 이동 &nbsp; 탭 · 베기 &nbsp; 카드 꾹 · 판매</p>' : '<p class="keysline">카드 클릭 · 색 바꾸기 &nbsp; 우클릭 꾹 · 판매 &nbsp; M · 소리</p>'}${game.hand.length && game.sym ? `<div class="rels own">${game.hand.map(id => byId[id]).map(i => `<div><u style="background:${SYM[symOf(i.id)].c}">${iconSVG(i.id)}</u><p><b>${i.name}</b>${i.d}</p></div>`).join('')}</div>` : ''}
+    $('ov').innerHTML = `<div class="box"><h2>일시정지</h2>${touchOnly ? '<p class="keysline">밀기 · 이동 &nbsp; 탭 · 베기 &nbsp; 카드 탭 · 색 바꾸기 &nbsp; 카드 꾹 · 판매</p>' : '<p class="keysline">카드 클릭 · 색 바꾸기 &nbsp; 우클릭 꾹 · 판매 &nbsp; M · 소리</p>'}${game.hand.length && game.sym ? `<div class="rels own">${game.hand.map(id => byId[id]).map(i => `<div><u style="background:${SYM[symOf(i.id)].c}">${iconSVG(i.id)}</u><p><b>${i.name}</b>${i.d}</p></div>`).join('')}</div>` : ''}
       <div class="row"><button class="btn" id="resume">계속하기</button> <button class="btn ghost" id="snd">${muted ? '소리 켜기' : '소리 끄기'}</button> <button class="btn ghost" id="uis">UI 크기 · ${uiName()}</button> <button class="btn ghost" id="shk">${still ? '흔들림 켜기' : '흔들림 끄기'}</button> <button class="btn ghost" id="quit">그만두기</button></div></div>`;
     $('resume').addEventListener('click', pause);
     $('snd').addEventListener('click', () => { toggleMute(); $('snd').textContent = muted ? '소리 켜기' : '소리 끄기'; });
@@ -3309,8 +3308,8 @@ R.domElement.addEventListener('pointerdown', e => {
   // touch: a swipe is one step, a tap is a slash
   e.preventDefault(); if (touch || game.state === 'title' || game.paused) return;
   const hit = ray3.intersectObjects(tiles)[0];
-  touch = {id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, tile: hit && hit.object.userData, card: game.state === 'rest' && !(room && room.open) ? cardUnder(e) : null};
-  if (touch.card){ const t = touch; hideTip(); t.timer = setTimeout(() => { if (touch !== t || t.moved || game.state !== 'rest') return; t.hold = true; hoverId = t.card; sellHold = {id: t.card, t: 0}; sfx('tick'); }, 220); }
+  touch = {id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, tile: hit && hit.object.userData, card: game.state === 'rest' && !(room && room.open) ? cardUnder(e) || nearCard(e) : null};
+  hideTip(); if (touch.card){ const t = touch; t.timer = setTimeout(() => { if (touch !== t || t.moved || game.state !== 'rest') return; t.hold = true; hoverId = t.card; sellHold = {id: t.card, t: 0}; sfx('tick'); }, 220); }
 });
 let touch = null;
 // the board is seen from a corner, so its four directions are screen diagonals
@@ -3343,7 +3342,7 @@ addEventListener('pointermove', e => {
   if (Math.hypot(dx, dy) < 22) return;
   touch.moved = true; withH(H1, () => tryMove(...swipeDir(dx, dy)));
 });
-addEventListener('pointerup', e => { if (!touch || e.pointerId !== touch.id) return; const t = touch; clearTimeout(t.timer); if (t.hold){ dropHold(); touch = null; return; } touch = null; if (!t.moved && t.card) return cardMenu(t.card); if ($('cmenu').classList.contains('on')){ $('cmenu').classList.remove('on'); if (!t.moved) return; } if (!t.moved) withH(H1, () => tapSlash(t.tile)); });
+addEventListener('pointerup', e => { if (!touch || e.pointerId !== touch.id) return; const t = touch; clearTimeout(t.timer); if (t.hold){ dropHold(); touch = null; return; } touch = null; if (!t.moved && t.card){ hoverId = t.card; flipCard(t.card); return; } if (!t.moved) withH(H1, () => tapSlash(t.tile)); });
 const dropHold = () => { sellHold = null; hoverId = null; };
 addEventListener('pointercancel', e => { if (touch && e.pointerId === touch.id){ clearTimeout(touch.timer); if (touch.hold) dropHold(); touch = null; } });
 
@@ -3412,6 +3411,7 @@ const FY = PLATE_Y - 0.3, fl3 = new T.Group(); S.add(fl3); fl3.add(graveG);
 let uiK = 1; try { uiK = +localStorage.getItem('last-pawn-ui') || 1; } catch(e) {}
 const UIS = [[.85, '작게'], [1, '보통'], [1.2, '크게']], uiName = () => (UIS.find(q => q[0] === uiK) || UIS[1])[1], setUI = k => { uiK = k; document.documentElement.style.setProperty('--ui', k); try { localStorage.setItem('last-pawn-ui', k); } catch(e) {} };
 setUI(uiK); let fs = uiK; // how big the things on the floor are
+let cs = 1, cardN = 8, cardD = 0, cardStep = 1, cardEnd = 9; // held cards on upright phones: size, how many in a row, first row, row to row, where they end
 let floorOn = false, tall = false; // tall: phones held upright, the same things lie in rows under the board
 const TW = 4.75, at2 = (r, d) => [(r + d) * Math.SQRT1_2, (d - r) * Math.SQRT1_2]; // right and down as seen on screen -> floor x, z
 const edge = {x0: X(RG.x0), x1: X(RG.x1), z0: X(RG.z0), z1: X(RG.z1)};
@@ -3537,6 +3537,7 @@ function stepFloor(real){
   const k = Math.min(1, real * 4); for (const e of ['x0', 'x1', 'z0', 'z1']) edge[e] += (X(RG[e]) - edge[e]) * k;
   if (tall){ const q = Math.max(VIEW * innerWidth / innerHeight, 6.9) / camFit / TW; fl3.scale.setScalar(q); fl3.position.set((edge.x0 + edge.x1) / 2, FY * (1 - q), (edge.z0 + edge.z1) / 2); } else { fl3.scale.setScalar(1); fl3.position.set(0, 0, 0); }
   fs = uiK * (tall ? Math.min(1.15, Math.max(.7, 50 * 2 * TW / innerWidth)) : 1);
+  cs = tall ? fs * 1.65 : fs; cardN = Math.max(1, Math.floor(9.25 / (CW * cs * 1.06))); cardStep = CH2 * cs + .22; cardD = 6.15 + CH2 * cs / 2; cardEnd = cardD - CH2 * cs / 2 + cardStep * Math.max(1, Math.ceil(game.hand.length / cardN));
   const max = H1.st.max, hp = H1.st.hp;
   while (hearts.length < max){ const o = addHeart(); o.position.y = FY; if (game.state !== 'title') place(o, 0, null, null, true); }
   while (hearts.length > max) fl3.remove(hearts.pop().o);
@@ -3581,14 +3582,14 @@ function stepFloor(real){
   let row = 0; pileOrder.forEach((q, si) => {
     const inPile = game.hand.filter(id => symOf(id) === q), two = id => symsOf(id).length > 1, pile = inPile.filter(two).concat(inPile.filter(id => !two(id))), step = Math.min(0.51, 3.1 / Math.max(1, pile.length - 1));
     pile.forEach((id, i) => {
-      const c = cards3.get(id), hov = hoverId === id, sel = sellHold && sellHold.id === id, u = c.u, ri = row++, nh = game.hand.length, gap = Math.min(1.08 * fs, 7.7 / Math.max(1, nh - 1)); c.ord = tall ? ri : i;
+      const c = cards3.get(id), hov = hoverId === id, sel = sellHold && sellHold.id === id, u = c.u, ri = row++, nh = game.hand.length, rw = Math.floor(ri / cardN), nr = Math.min(cardN, nh - rw * cardN); c.ord = tall ? ri : i;
       if (hov && !c.was) u.uSheen.value = -0.4; c.was = hov; if (u.uSheen.value < 2) u.uSheen.value += real * 3.4;
       c.hv += ((hov ? 1 : 0) - c.hv) * Math.min(1, real * 16); c.fly = Math.max(0, c.fly - real / 0.42);
       c.fill = sel ? Math.min(1, sellHold.t / SELL_T) : Math.max(0, c.fill - real * 5); u.uFill.value = c.fill ? 0.02 + c.fill * 0.98 : 0;
-      glide(c.o, ...(tall ? at2((ri - (nh - 1) / 2) * gap, 7.7) : [edge.x1 + 1.9 + i * step * fs, edge.z1 - 0.05 - si * 1.06 * fs]), Math.min(1, real * (c.fly ? 6 : 9)));
+      glide(c.o, ...(tall ? at2((ri % cardN - (nr - 1) / 2) * CW * cs * 1.06, cardD + rw * cardStep) : [edge.x1 + 1.9 + i * step * fs, edge.z1 - 0.05 - si * 1.06 * fs]), Math.min(1, real * (c.fly ? 6 : 9)));
       c.o.rotation.y = c.j - (tall ? Math.PI / 4 : 0) + ease(c.spin) * Math.PI + (sel && !still ? Math.sin(clock * 48) * 0.03 * c.fill : 0);
       if (!c.o.userData.placing) c.o.position.y = FY + c.ord * 0.008 + Math.sin(c.spin * Math.PI) * 0.6 + c.hv * 0.12 + c.fill * 0.12 + (c.fly ? Math.sin(c.fly * Math.PI) * 0.9 + (c.y0 - FY) * ease(c.fly) : 0);
-      c.o.scale.setScalar((1 + c.hv * 0.05) * fs);
+      c.o.scale.setScalar((1 + c.hv * 0.05) * cs);
       const top = c.spin > 0 || c.fly > 0 ? 80 : hov ? 60 : c.ord * 2; c.sh.renderOrder = top; c.f.renderOrder = top + 1;
     });
   });
@@ -3608,6 +3609,9 @@ function cardUnder(e){
   mp.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); ray3.setFromCamera(mp, cam);
   // in a pile the card on top wins, whichever one is lifted right now
   const h = ray3.intersectObjects([...cards3.values()].map(c => c.f)).map(q => q.object.userData.it.id).sort((a, b) => cards3.get(b).ord - cards3.get(a).ord); return h[0] || null;
+}
+function nearCard(e){ // fingers are wide: a card within 14px counts
+  if (!floorOn || game.paused) return null; for (const [a, b] of [[0, -14], [0, 14], [-14, 0], [14, 0]]){ const id = cardUnder({clientX: e.clientX + a, clientY: e.clientY + b}); if (id) return id; } return null;
 }
 const tierOf = n => n >= 6 ? 3 : n >= 4 ? 2 : n >= 2 ? 1 : 0;
 const num = t => t.replace(/[+-]?\d+(\.\d+)?(%|배|칸|장|초)?/g, '<i>$&</i>');
@@ -3688,7 +3692,7 @@ function sheetHTML(){
   if (game.paused || game.state === 'title' || game.state === 'over' || game.state === 'won') return '';
   const pic = it => `<img src="${cardPic(it)}" alt="">`, tile = (k, c) => `<div class="tile" style="background:${c}">${iconSVG(k)}</div>`, box = (k, c, h, p, a) => `${tile(k, c)}<div class="body"><h4>${h}</h4><p>${num(p)}</p></div>${a}`;
   const ped = p => `${p.item === MEND ? tile('mend', '#e0393e') : pic(p.item)}<div class="body">${cardBody(p.item)}</div>${dia(p.item.id)}${p.x === P.x && p.z === P.z ? act(p.price ? '사기' : '갖기', p.price || null) : p.price ? `<aside>${price(p.price)}</aside>` : ''}`;
-  if (hoverId && owned(hoverId)) return sheetAt = cards3.get(hoverId)?.o, `${pic(byId[hoverId])}<div class="body">${cardBody(byId[hoverId])}</div>${dia(hoverId)}${game.state === 'rest' ? `<aside><small>판매</small>${price(sellOf(hoverId))}</aside>` : ''}`;
+  if (hoverId && owned(hoverId)) return sheetAt = cards3.get(hoverId)?.o, `${pic(byId[hoverId])}<div class="body">${cardBody(byId[hoverId])}</div>${dia(hoverId)}${game.state === 'rest' ? `<aside><small>${touchOnly ? '꾹 눌러 판매' : '판매'}</small>${price(sellOf(hoverId))}</aside>` : ''}`;
   if (hoverTr && shelf.includes(hoverTr)){ const q = perkInfo(hoverTr.k); return sheetAt = hoverTr.o, `<div class="body"><h4>${q[0]}</h4><p>${num(q[1])}</p></div>`; }
   if (!room || room.warp) return '';
   const live = room.peds.filter(p => !p.sold && !p.gone); if (hoverPed && live.includes(hoverPed)) return sheetAt = hoverPed.g, ped(hoverPed);
@@ -3734,7 +3738,7 @@ function stepSheet(){
   const at = sheetAt.getWorldPosition(new T.Vector3()), v = at.clone().project(cam), x = (v.x + 1) / 2 * innerWidth, y = (1 - v.y) / 2 * innerHeight, w = el.offsetWidth, k = el.offsetHeight;
   if (tall){ // above the object, or under it when the object is low on the board
     const px = innerHeight * cam.zoom / (cam.top - cam.bottom), c = vA.set((edge.x0 + edge.x1) / 2, 0, (edge.z0 + edge.z1) / 2).project(cam), card = !!hoverId, low = !card && y > (1 - c.y) / 2 * innerHeight + px * .9;
-    let top = low ? y + px * .75 + 12 : y - (card ? 30 * fs : px * 1.35) - k - 10; const down = low || top < 96; if (down && !low) top = y + px * .75 + 12;
+    let top = low ? y + px * .75 + 12 : y - (card ? CH2 * cs / 2 * .553 * innerWidth / (2 * TW) + 8 : px * 1.35) - k - 10; const down = low || top < 96; if (down && !low) top = y + px * .75 + 12;
     const left = Math.max(8, Math.min(innerWidth - w - 8, x - w / 2)); el.classList.remove('l'); el.classList.toggle('d', down);
     el.style.left = left + 'px'; el.style.top = Math.min(innerHeight - k - 8, top) + 'px'; el.style.setProperty('--tx', Math.max(20, Math.min(w - 20, x - left)) + 'px'); return;
   }
@@ -3744,7 +3748,7 @@ function stepSheet(){
   const top = Math.max(12, Math.min(innerHeight - k - 12, y - k / 2)); el.classList.toggle('l', left);
   el.style.left = Math.max(12, Math.min(innerWidth - w - 12, left ? x - gap - w : x + gap)) + 'px'; el.style.top = top + 'px'; el.style.setProperty('--ty', Math.max(24, Math.min(k - 24, y - top)) + 'px');
 }
-const hideTip = () => { hoverTr = null; hoverId = hoverPed = null; sellHold = null; $('cmenu').classList.remove('on'); };
+const hideTip = () => { hoverTr = null; hoverId = hoverPed = null; sellHold = null; };
 function cardTip(e){
   if (e.pointerType === 'touch') return; hoverId = cardUnder(e); hoverPed = hoverTr = null;
   if (!hoverId && shelf.length && !game.paused){ mp.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); ray3.setFromCamera(mp, cam); hoverTr = shelf.find(q => ray3.intersectObject(q.o, true).length) || null; if (hoverTr) return; }
@@ -3761,15 +3765,6 @@ function cardClick(e){ // true when the click was meant for a card
 const letGo = () => { sellHold = null; };
 addEventListener('pointermove', cardTip);
 addEventListener('pointerup', letGo); addEventListener('pointercancel', letGo); addEventListener('blur', letGo);
-// without the floor (phones, portrait) the same actions live in a small menu
-$('bl').addEventListener('click', e => { const el = e.target.closest('.rl'); if (el) cardMenu(el.dataset.id); });
-function cardMenu(id){
-  const m = $('cmenu'), rest = game.state === 'rest';
-  if (tall && cards3.get(id)){ const v = cards3.get(id).o.getWorldPosition(new T.Vector3()).project(cam); m.style.bottom = Math.max(16, innerHeight - (1 - v.y) / 2 * innerHeight + 34 * fs) + 'px'; } else m.style.bottom = '';
-  m.innerHTML = `${cardBody(byId[id])}<div class="bt">${rest && symsOf(id).length > 1 ? '<button data-a="flip">색 바꾸기</button>' : ''}${rest ? `<button data-a="sell">판매 ${iconSVG('coin')}${sellOf(id)}</button>` : ''}<button data-a="x">닫기</button></div>`; m.classList.add('on');
-  m.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { if (b.dataset.a === 'flip') flipCard(id); if (b.dataset.a === 'sell') sellCard(id); m.classList.remove('on'); }));
-}
-
 /* ---------- loop ---------- */
 let last = performance.now(), clock = 0;
 setTheme(0);
