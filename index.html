@@ -3328,7 +3328,7 @@ R.domElement.addEventListener('pointerdown', e => {
   e.preventDefault(); if (touch || game.state === 'title' || game.paused) return;
   const hit = ray3.intersectObjects(tiles)[0];
   touch = {id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, tile: hit && hit.object.userData, card: game.state === 'rest' && !(room && room.open) ? cardUnder(e) || nearCard(e) : null};
-  hideTip(); if (touch.card){ const t = touch; t.timer = setTimeout(() => { if (touch !== t || t.moved || game.state !== 'rest') return; t.hold = true; hoverId = t.card; sellHold = {id: t.card, t: 0}; sfx('tick'); }, 220); }
+  hideTip(); if (touch.card){ const t = touch; t.timer = setTimeout(() => { if (touch !== t || t.moved || game.state !== 'rest') return; t.hold = true; hoverId = t.card; sellHold = {id: t.card, t: .22}; sfx('tick'); }, 220); }
 });
 let touch = null;
 // the board is seen from a corner, so its four directions are screen diagonals
@@ -3622,7 +3622,7 @@ function stepFloor(real){
   if (tall) stepTall(); else { if (wasTall){ looseD.visible = true; looseX.forEach((o, i) => { o.visible = i === scatter.k; }); grave.forEach((o, i) => { if (o) o.position.set(-1.55 - Math.floor(i / 6) * .56, o.position.y, 1.75 - (i % 6) * .52); }); } } wasTall = tall;
 }
 let wasTall = false;
-let hoverTr = null, hoverId = null, hoverPed = null, sellHold = null; const SELL_T = 2;
+let hoverTr = null, hoverId = null, hoverPed = null, sellHold = null; const SELL_T = 1.5;
 function cardUnder(e){
   if (!floorOn || !cards3.size || game.paused || game.state === 'title') return null;
   mp.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); ray3.setFromCamera(mp, cam);
