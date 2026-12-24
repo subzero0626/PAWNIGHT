@@ -3695,7 +3695,7 @@ function piecePic(k){
 function stepTrack(){
   const el = $('track'), on = !duel && !!game.bosses && ['rest', 'wave', 'clear'].includes(game.state); el.classList.toggle('on', on); if (!on) return;
   const base = Math.floor((game.state === 'rest' ? game.wave : Math.max(0, game.wave - 1)) / 5) * 5, at = game.wave - base, bk = game.bosses[base + 5], key = base + '|' + bk;
-  if (el.key !== key){ el.key = key; el.at = null; el.innerHTML = [1, 2, 3, 4].map(i => `<i>${i}</i>`).join('') + `<i class="b">${bk ? BK[bk].u.map(piecePic).join('') : '?'}</i><s>${piecePic('hero')}</s><div class="tip"></div>`; }
+  if (el.key !== key){ el.key = key; el.at = null; el.innerHTML = [1, 2, 3, 4].map(i => `<i>${base + i}</i>`).join('') + `<i class="b">${bk ? BK[bk].u.map(piecePic).join('') : '?'}</i><s>${piecePic('hero')}</s><div class="tip"></div>`; }
   const w = base + 5, tip = el.lastChild, info = bk ? `<h4>${BOSS[bk]}</h4><p>체력 <b>${bossHP(bk, w)}</b></p><p>${INTRO['b_' + bk][1].replace('보스 · ', '')}</p>${game.rule && game.rule.w === w ? `<p class="bad">${ruleText()}</p>` : ''}` : ''; if (tip.h !== info) tip.innerHTML = tip.h = info;
   if (el.at === at) return;
   const h = el.querySelector('s'); if (el.at != null){ h.classList.remove('hop'); void h.offsetWidth; h.classList.add('hop'); }
