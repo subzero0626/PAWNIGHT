@@ -230,7 +230,7 @@ body.floor #tl,body.floor #tr,body.floor #bl{display:none!important}
 .sym{width:1.15em;height:1.15em;vertical-align:-.2em}
 #aug{right:24px;top:110px;text-align:left;font-size:13px;line-height:1.3;color:var(--soft);display:grid;gap:7px;justify-items:start;max-width:210px}#aug small{font-size:12px;font-weight:700}
 #aug>div{display:grid;grid-template-columns:24px auto;column-gap:8px;align-items:center;opacity:.55}#aug>div.y{opacity:1}#aug>div.off{opacity:.45;text-decoration:line-through}#aug .sym{width:24px;height:24px;grid-row:span 2}#aug b{color:var(--ink);font-size:14px}#aug u{text-decoration:none;color:var(--soft);font-weight:600}#aug span{font-size:12px}#aug .y span{color:var(--ink)}#aug p{margin:4px 0 0;color:var(--red);font-weight:700;font-size:12px}
-body.floor #aug{top:28px}body.t #aug{display:none}
+body.floor #aug{top:28px}body.floor #pz{top:20px}body.t #aug{display:none}
 .ptag em .sym{width:15px;height:15px;margin:0 1px}.ptag s,.rels s{text-decoration:none;color:var(--red);font-size:10px;font-weight:800;margin-left:3px}#sinfo u,#ctip u,.rels u.n,#cmenu u{text-decoration:none;color:#ff8c8f}
 #cmenu{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);width:min(320px,88vw);background:var(--ink);color:var(--paper);border-radius:12px;padding:14px;font-size:14px;line-height:1.45;display:none;z-index:9;text-align:center}#cmenu.on{display:block}#cmenu b{display:block;margin-bottom:2px}#cmenu div{display:flex;gap:8px;justify-content:center;margin-top:10px}#cmenu button{border:0;border-radius:8px;padding:10px 14px;font:700 14px/1 inherit;font-family:inherit;background:var(--paper);color:var(--ink);cursor:pointer}
 #bl .rl{cursor:pointer}#bl .rl i{width:14px;height:14px;padding:0;border-radius:50%;border:2px solid var(--paper)}#bl .rl:hover::after{display:none}
@@ -341,7 +341,7 @@ R.shadowMap.type = T.PCFSoftShadowMap;
 R.setClearColor(C.bg);
 $('stage').appendChild(R.domElement);
 const S = new T.Scene();
-const cam = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
+const cam = new T.OrthographicCamera(-1, 1, 1, -1, -60, 100);
 S.add(new T.HemisphereLight(0xffffff, 0x8a867f, 0.5));
 const sun = new T.DirectionalLight(0xffffff, 0.8);
 sun.position.set(-5, 11, 4);
@@ -2456,6 +2456,15 @@ function setTrophies(t, taken){
 }
 // the ones you took stay on the table beside the board
 const shelf = [];
+// upright phones: trophies, captured men and the clock in their own rows
+function stepTall(){
+  shelf.forEach((q, i) => { const [x, z] = at2(-3.9 + i * .8, 11.9); q.o.position.set(x, FY, z); });
+  graveG.position.set(0, FY, 0); let n = 0;
+  graveG.children.forEach(o => { const i = grave.indexOf(o), [x, z] = i >= 0 ? at2(-3.95 + i * .72, 9.75) : at2(-3.9 + n++ * .9, 10.8); o.position.x = x; o.position.z = z; });
+  looseP.visible = false; looseX.forEach(o => { o.visible = false; });
+  { const [x, z] = at2(.35, 5.1); looseD.position.set(x, FY + .17, z); }
+  if (chessClock.visible){ const [x, z] = at2(3.55, -3.2); chessClock.position.set(x, FY, z); }
+}
 function stepShelf(){
   const want = Object.entries(game.perk).flatMap(([k, n]) => Array(n).fill(k)); if (want.join() !== shelf.map(q => q.k).join()){ shelf.splice(0).forEach(q => fl3.remove(q.o)); want.forEach(k => { const o = new T.Group(), m = makeTrophy(k).userData.q; m.position.y = 0; m.rotation.y = Math.PI / 4 + rnd(-.25, .25); o.add(m); o.scale.setScalar(PS); o.traverse(h => { if (h.isMesh) h.castShadow = true; }); fl3.add(o); shelf.push({k, o}); }); }
   shelf.forEach((q, i) => q.o.position.set(edge.x1 + 1.1, FY, edge.z0 - .7 + i * .68));
@@ -3294,7 +3303,7 @@ R.domElement.addEventListener('pointerdown', e => {
   // touch: a swipe is one step, a tap is a slash
   e.preventDefault(); if (touch || game.state === 'title' || game.paused) return;
   const hit = ray3.intersectObjects(tiles)[0];
-  touch = {id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, tile: hit && hit.object.userData};
+  touch = {id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, tile: hit && hit.object.userData, card: game.state === 'rest' && !(room && room.open) ? cardUnder(e) : null};
 });
 let touch = null;
 // the board is seen from a corner, so its four directions are screen diagonals
@@ -3326,7 +3335,7 @@ addEventListener('pointermove', e => {
   if (Math.hypot(dx, dy) < 22) return;
   touch.moved = true; withH(H1, () => tryMove(...swipeDir(dx, dy)));
 });
-addEventListener('pointerup', e => { if (!touch || e.pointerId !== touch.id) return; const t = touch; touch = null; if (!t.moved) withH(H1, () => tapSlash(t.tile)); });
+addEventListener('pointerup', e => { if (!touch || e.pointerId !== touch.id) return; const t = touch; touch = null; if (!t.moved && t.card) return cardMenu(t.card); if ($('cmenu').classList.contains('on')){ $('cmenu').classList.remove('on'); if (!t.moved) return; } if (!t.moved) withH(H1, () => tapSlash(t.tile)); });
 addEventListener('pointercancel', e => { if (touch && e.pointerId === touch.id) touch = null; });
 
 /* ---------- gamepads ---------- */
@@ -3391,7 +3400,8 @@ function stepShadows(){
 
 /* ---------- the floor around the board: dice, tokens and cards are the HUD ---------- */
 const FY = PLATE_Y - 0.3, fl3 = new T.Group(); S.add(fl3); fl3.add(graveG);
-let floorOn = false;
+let floorOn = false, tall = false; // tall: phones held upright, the same things lie in rows under the board
+const TW = 4.75, at2 = (r, d) => [(r + d) * Math.SQRT1_2, (d - r) * Math.SQRT1_2]; // right and down as seen on screen -> floor x, z
 const edge = {x0: X(RG.x0), x1: X(RG.x1), z0: X(RG.z0), z1: X(RG.z1)};
 const paperM = toon(0xf6f5f2, 0.7), canvasTex = c => { const t = new T.CanvasTexture(c); t.anisotropy = 8; return t; };
 const mkCanvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
@@ -3516,19 +3526,20 @@ const scatter = {run: 0, v: [0, 0, 0, 0, 0, 0]}, looseX = [() => {
 }, () => { const g = new T.Group(); for (let i = 0; i < 4; i++) rbox(g, i % 2 ? 0xbfbab1 : 0xe8e5de, .52, .075, .52, Math.sin(i * 4) * .03, i * .076, Math.cos(i * 3) * .03, .012, 0, Math.sin(i * 7) * .16); return g; }].map(f => { const o = f(); o.traverse(m => { if (m.isMesh) casts(m); }); fl3.add(o); return o; });
 const glide = (o, x, z, k) => { if (!o.userData.set){ o.userData.set = 1; o.position.x = x; o.position.z = z; } else { o.position.x += (x - o.position.x) * k; o.position.z += (z - o.position.z) * k; } };
 function stepFloor(real){
-  const on = !duel && innerWidth / innerHeight > 1.15 && !matchMedia('(pointer: coarse)').matches;
-  if (on !== floorOn){ floorOn = on; document.body.classList.toggle('floor', on); } fl3.visible = on; if (!on) return;
+  const on = !duel; tall = innerWidth / innerHeight <= 1.15;
+  if (on !== floorOn){ floorOn = on; document.body.classList.toggle('floor', on); } fl3.visible = on && !(tall && game.state === 'title'); if (!on) return;
   const k = Math.min(1, real * 4); for (const e of ['x0', 'x1', 'z0', 'z1']) edge[e] += (X(RG[e]) - edge[e]) * k;
+  if (tall){ const q = Math.max(VIEW * innerWidth / innerHeight, 6.9) / camFit / TW; fl3.scale.setScalar(q); fl3.position.set((edge.x0 + edge.x1) / 2, FY * (1 - q), (edge.z0 + edge.z1) / 2); } else { fl3.scale.setScalar(1); fl3.position.set(0, 0, 0); }
   const max = H1.st.max, hp = H1.st.hp;
   while (hearts.length < max){ const o = addHeart(); o.position.y = FY; if (game.state !== 'title') place(o, 0, null, null, true); }
   while (hearts.length > max) fl3.remove(hearts.pop().o);
   hearts.forEach((h, i) => {
-    glide(h.o, edge.x0 + 0.1 + h.x, edge.z1 + 1.35 + h.z, 1);
-    const off = i >= hp; if (off !== !!h.off){ h.off = off; h.pop = 1; h.t.material = off ? gemOff : gemOn; sfx('tok', 0.5); burst(h.o.position.clone().setY(FY), off ? C.red : C.white, 7); }
+    if (tall) glide(h.o, ...at2(-3.95 + (i % 5) * .74 + (h.x * 7 % .1), 4.15 + Math.floor(i / 5) * 1.05 + (i % 2) * .22), 1); else glide(h.o, edge.x0 + 0.1 + h.x, edge.z1 + 1.35 + h.z, 1);
+    const off = i >= hp; if (off !== !!h.off){ h.off = off; h.pop = 1; h.t.material = off ? gemOff : gemOn; sfx('tok', 0.5); burst(h.o.getWorldPosition(new T.Vector3()).setY(FY), off ? C.red : C.white, 7); }
     h.pop = Math.max(0, h.pop - real * 2.6); h.t.position.y = still ? 0 : Math.sin(h.pop * Math.PI) * 0.45; const z = (off ? 0.86 : 1) * (1 + Math.sin(h.pop * Math.PI) * 0.18); h.t.scale.setScalar(z);
   });
   // die
-  const dx = edge.x0 - 2.05, dz = (edge.z0 + edge.z1) / 2 + 0.6;
+  const [dx, dz] = tall ? at2(-3.75, -3.1) : [edge.x0 - 2.05, (edge.z0 + edge.z1) / 2 + 0.6];
   if (dieS.k < 1){
     dieS.k = Math.min(1, dieS.k + real / 0.95); const q = 1 - dieS.k, hop = Math.abs(Math.cos(dieS.k * Math.PI * 2.5)) * q * q * 1.5, bn = Math.floor(dieS.k * 2.5 + 0.5);
     if (bn !== dieS.b){ dieS.b = bn; sfx('tok', 0.9 * q + 0.3); }
@@ -3538,10 +3549,10 @@ function stepFloor(real){
   const gold = game.gold || 0; chipS.t -= real;
   if (chipS.n !== Math.min(gold, CHIPS) && chipS.t <= 0){ chipS.t = 0.035; if (chipS.n < gold){ chipS.n++; chipS.drop = 1; } else chipS.n--; }
   chipS.drop = Math.max(0, chipS.drop - real * 9); chips.count = chipS.n;
-  const gx = (edge.x0 + edge.x1) / 2 - 0.3, gz = edge.z0 - 1.75;
-  for (let i = 0; i < chipS.n; i++){ const st = Math.floor(i / 10), l = i % 10; chipMx.makeTranslation(gx + (st % 5) * 0.42 + Math.sin(i * 7.3) * 0.014, FY + 0.026 + l * 0.052 + (i === chipS.n - 1 ? chipS.drop * chipS.drop * 0.5 : 0), gz - Math.floor(st / 5) * 0.4 + Math.cos(i * 5.1) * 0.014); chips.setMatrixAt(i, chipMx); }
+  const [gx, gz] = tall ? at2(1.95, 4.3) : [(edge.x0 + edge.x1) / 2 - 0.3, edge.z0 - 1.75];
+  for (let i = 0; i < chipS.n; i++){ const st = Math.floor(i / 10), l = i % 10; { const c5 = st % 5, r3 = Math.floor(st / 5), [tx, tz] = tall ? at2(c5 * .46, r3 * .62) : [c5 * 0.42, -r3 * 0.4]; chipMx.makeTranslation(gx + tx + Math.sin(i * 7.3) * 0.014, FY + 0.026 + l * 0.052 + (i === chipS.n - 1 ? chipS.drop * chipS.drop * 0.5 : 0), gz + tz + Math.cos(i * 5.1) * 0.014); } chips.setMatrixAt(i, chipMx); }
   chips.instanceMatrix.needsUpdate = true;
-  goldP.position.set(gx - 0.75, FY + 0.006, gz - 0.05); goldP.visible = game.state !== 'title';
+  { const [tx, tz] = tall ? at2(-.75, 0) : [-0.75, -0.05]; goldP.position.set(gx + tx, FY + 0.006, gz + tz); } goldP.visible = game.state !== 'title';
   if (goldV !== gold){ goldV = gold; const g = goldC[1]; g.clearRect(0, 0, 256, 128); g.fillStyle = '#5e5c58'; g.font = '800 92px Pretendard, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(gold, 128, 70); goldTx.needsUpdate = true; }
   // cards
   for (const [id, c] of cards3) if (!owned(id)){ cards3.delete(id); c.t = 0; c.p0 = c.o.position.clone(); sold3.push(c); }
@@ -3551,7 +3562,7 @@ function stepFloor(real){
   }
   game.hand.forEach(id => {
     const it = byId[id], m = cardTex(it); let c = cards3.get(id);
-    if (!c){ c = addCard(id, it); c.u.uSheen.value = -0.4; if (cardFrom && !still){ c.o.position.copy(cardFrom); c.o.userData.set = 1; c.y0 = cardFrom.y; c.fly = 1; } else { c.o.position.y = FY; place(c.o, 0, null, null, true); } cardFrom = null; }
+    if (!c){ c = addCard(id, it); c.u.uSheen.value = -0.4; if (cardFrom && !still){ fl3.updateMatrixWorld(true); c.o.position.copy(fl3.worldToLocal(cardFrom.clone())); c.o.userData.set = 1; c.y0 = c.o.position.y; c.fly = 1; } else { c.o.position.y = FY; place(c.o, 0, null, null, true); } cardFrom = null; }
     else if (c.f.material.map !== m) c.f.material.map = m;
     c.spin = Math.max(0, c.spin - real * 2.6);
   });
@@ -3560,18 +3571,18 @@ function stepFloor(real){
   // only the colors in hand get a pile, side by side in the order they were first picked up
   const held4 = game.sym ? game.hand.map(symOf) : [];
   pileOrder = pileOrder.filter(q => held4.includes(q)); held4.forEach(q => { if (!pileOrder.includes(q)) pileOrder.push(q); });
-  pileOrder.forEach((q, si) => {
+  let row = 0; pileOrder.forEach((q, si) => {
     const inPile = game.hand.filter(id => symOf(id) === q), two = id => symsOf(id).length > 1, pile = inPile.filter(two).concat(inPile.filter(id => !two(id))), step = Math.min(0.51, 3.1 / Math.max(1, pile.length - 1));
     pile.forEach((id, i) => {
-      const c = cards3.get(id), hov = hoverId === id, sel = sellHold && sellHold.id === id, u = c.u; c.ord = i;
+      const c = cards3.get(id), hov = hoverId === id, sel = sellHold && sellHold.id === id, u = c.u, ri = row++, nh = game.hand.length, gap = Math.min(1.08, 7.7 / Math.max(1, nh - 1)); c.ord = tall ? ri : i;
       if (hov && !c.was) u.uSheen.value = -0.4; c.was = hov; if (u.uSheen.value < 2) u.uSheen.value += real * 3.4;
       c.hv += ((hov ? 1 : 0) - c.hv) * Math.min(1, real * 16); c.fly = Math.max(0, c.fly - real / 0.42);
       c.fill = sel ? Math.min(1, sellHold.t / SELL_T) : Math.max(0, c.fill - real * 5); u.uFill.value = c.fill ? 0.02 + c.fill * 0.98 : 0;
-      glide(c.o, edge.x1 + 1.9 + i * step, edge.z1 - 0.05 - si * 1.06, Math.min(1, real * (c.fly ? 6 : 9)));
-      c.o.rotation.y = c.j + ease(c.spin) * Math.PI + (sel && !still ? Math.sin(clock * 48) * 0.03 * c.fill : 0);
-      if (!c.o.userData.placing) c.o.position.y = FY + i * 0.008 + Math.sin(c.spin * Math.PI) * 0.6 + c.hv * 0.12 + c.fill * 0.12 + (c.fly ? Math.sin(c.fly * Math.PI) * 0.9 + (c.y0 - FY) * ease(c.fly) : 0);
+      glide(c.o, ...(tall ? at2((ri - (nh - 1) / 2) * gap, 7.7) : [edge.x1 + 1.9 + i * step, edge.z1 - 0.05 - si * 1.06]), Math.min(1, real * (c.fly ? 6 : 9)));
+      c.o.rotation.y = c.j - (tall ? Math.PI / 4 : 0) + ease(c.spin) * Math.PI + (sel && !still ? Math.sin(clock * 48) * 0.03 * c.fill : 0);
+      if (!c.o.userData.placing) c.o.position.y = FY + c.ord * 0.008 + Math.sin(c.spin * Math.PI) * 0.6 + c.hv * 0.12 + c.fill * 0.12 + (c.fly ? Math.sin(c.fly * Math.PI) * 0.9 + (c.y0 - FY) * ease(c.fly) : 0);
       c.o.scale.setScalar(1 + c.hv * 0.05);
-      const top = c.spin > 0 || c.fly > 0 ? 80 : hov ? 60 : i * 2; c.sh.renderOrder = top; c.f.renderOrder = top + 1;
+      const top = c.spin > 0 || c.fly > 0 ? 80 : hov ? 60 : c.ord * 2; c.sh.renderOrder = top; c.f.renderOrder = top + 1;
     });
   });
   if (sellHold){
@@ -3581,7 +3592,9 @@ function stepFloor(real){
   if (scatter.run !== game.sym){ scatter.run = game.sym; scatter.v = Array.from({length: 6}, () => rnd(-1, 1)); looseP.rotation.y = .5 + scatter.v[0] * .9; looseD.rotation.y = .35 + scatter.v[1] * 1.4; const k = shuffle([0, 1, 2]); scatter.k = k[0]; looseX.forEach((o, i) => { o.visible = i === k[0]; o.rotation.y = scatter.v[4] * .7; }); }
   { const k = game.clk, u = chessClock.userData, on = !!k && game.state !== 'over' && (game.state === 'wave' || !k.done || (k.gone = (k.gone || 0) + .016) < 1.6); if (on !== chessClock.visible) chessClock.visible = on; if (on){ looseX.forEach(o => { o.visible = false; }); u.off = true; chessClock.position.set(edge.x0 + .7, FY, edge.z0 - 1.9); chessClock.rotation.y = Math.PI / 4 - .15; u.kick = Math.max(0, (u.kick || 0) - .03); chessClock.rotation.z = Math.sin(clock * 40) * .05 * u.kick; u.hands[0].rotation.z = (1 - Math.min(1, k.t / k.max)) * Math.PI * 1.7; u.hands[1].rotation.z = 1; } else if (u.off){ u.off = false; looseX.forEach((o, i) => { o.visible = i === scatter.k; }); } }
   stepShelf(); graveG.position.set(edge.x0, FY, edge.z0); looseP.visible = !graveN; const sv = scatter.v; looseP.position.set(edge.x0 - 1.35 + sv[2] * .22, FY, edge.z0 + 0.2 + sv[3] * .22); looseD.position.set(edge.x1 + 0.9 + sv[3] * .3, FY + 0.17, edge.z0 - 1.9 + sv[2] * .25); looseX.forEach(o => o.position.set(edge.x0 + .5 + sv[5] * .3, FY, edge.z0 - 2.3 + sv[4] * .2));
+  if (tall) stepTall(); else { if (wasTall){ looseX.forEach((o, i) => { o.visible = i === scatter.k; }); grave.forEach((o, i) => { if (o) o.position.set(-1.55 - Math.floor(i / 6) * .56, o.position.y, 1.75 - (i % 6) * .52); }); } } wasTall = tall;
 }
+let wasTall = false;
 let hoverTr = null, hoverId = null, hoverPed = null, sellHold = null; const SELL_T = 2;
 function cardUnder(e){
   if (!floorOn || !cards3.size || game.paused || game.state === 'title') return null;
@@ -3708,7 +3721,7 @@ $('shop').addEventListener('pointermove', e => { const b = e.target.closest('but
 function stepSheet(){
   stepTrack();
   const el = $('sheet'), h = sheetHTML(); if (h && el.h !== h) el.innerHTML = el.h = h; el.classList.toggle('on', !!h); if (!h) return;
-  const by = !!sheetAt && innerWidth > 760 && !matchMedia('(pointer: coarse)').matches; el.classList.toggle('by', by);
+  const by = !!sheetAt && !tall && innerWidth > 760 && !matchMedia('(pointer: coarse)').matches; el.classList.toggle('by', by);
   if (!by){ el.style.left = el.style.top = ''; return; }
   // outward from the middle of the screen so the panel leaves the board in view; the other side when there is no room
   const v = sheetAt.position.clone().project(cam), x = (v.x + 1) / 2 * innerWidth, y = (1 - v.y) / 2 * innerHeight, w = el.offsetWidth, k = el.offsetHeight;
@@ -3735,11 +3748,12 @@ const letGo = () => { sellHold = null; };
 addEventListener('pointermove', cardTip);
 addEventListener('pointerup', letGo); addEventListener('pointercancel', letGo); addEventListener('blur', letGo);
 // without the floor (phones, portrait) the same actions live in a small menu
-$('bl').addEventListener('click', e => {
-  const el = e.target.closest('.rl'); if (!el) return; const id = el.dataset.id, m = $('cmenu'), rest = game.state === 'rest';
+$('bl').addEventListener('click', e => { const el = e.target.closest('.rl'); if (el) cardMenu(el.dataset.id); });
+function cardMenu(id){
+  const m = $('cmenu'), rest = game.state === 'rest';
   m.innerHTML = `${cardBody(byId[id])}<div class="bt">${rest && symsOf(id).length > 1 ? '<button data-a="flip">색 바꾸기</button>' : ''}${rest ? `<button data-a="sell">판매 ${iconSVG('coin')}${sellOf(id)}</button>` : ''}<button data-a="x">닫기</button></div>`; m.classList.add('on');
   m.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { if (b.dataset.a === 'flip') flipCard(id); if (b.dataset.a === 'sell') sellCard(id); m.classList.remove('on'); }));
-});
+}
 
 /* ---------- loop ---------- */
 let last = performance.now(), clock = 0;
@@ -3873,9 +3887,9 @@ function frame(now){
   // camera shake
   shakeA = Math.max(0, shakeA - real * 1.4);
   { const w = RG.x1 - RG.x0 + 1, d = RG.z1 - RG.z0 + 1, k = Math.min(1, real * 3);
-    camC.x += ((X(RG.x0) + X(RG.x1)) / 2 - camC.x) * k; camC.z += ((X(RG.z0) + X(RG.z1)) / 2 - camC.z) * k; camFit += ((floorOn ? 6.9 : 8) / Math.max(5.5, w, d) - camFit) * k; }
+    camC.x += ((X(RG.x0) + X(RG.x1)) / 2 - camC.x) * k; camC.z += ((X(RG.z0) + X(RG.z1)) / 2 - camC.z) * k; camFit += ((floorOn && !tall ? 6.9 : 8) / Math.max(5.5, w, d) - camFit) * k; }
   zoomK = Math.max(0, zoomK - real * 0.6); camZ += ((innerWidth >= innerHeight ? Math.min(camFit, floorOn ? 0.83 : 1.16) : camFit) - camZ) * Math.min(1, real * 5); cam.zoom = camZ + zoomK; cam.updateProjectionMatrix();
-  camOff += ((game.state === 'title' ? (innerWidth < innerHeight ? 3.4 : 2.3) : floorOn ? -0.55 / camFit : 0) - camOff) * Math.min(1, real * 5);
+  camOff += ((game.state === 'title' ? (innerWidth < innerHeight ? 3.4 : 2.3) : floorOn ? (tall ? -1.1 : -0.55) / camFit : 0) - camOff) * Math.min(1, real * 5);
   cam.position.copy(camBase).add(camC).addScaledVector(camUp, -camOff).add(new T.Vector3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(shakeA * 0.5));
 
   R.render(S, cam);
