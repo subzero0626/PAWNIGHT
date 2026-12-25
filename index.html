@@ -1492,7 +1492,7 @@ function slash(){
   swing = {t: 0, hit: false}; trailPts.length = 0; sfx('slash'); if (P.crown > 0) P.spin = 1;
 }
 const ringHit = () => Math.min(val('ring'), Math.floor((game.gold || 0) / 25));
-const pickPay = () => 1 + Math.floor(Math.max(0, game.wave - 1) / 5); // one more for every boss behind you
+const PICK = 6; // coins from the pickpocket's glove, the same all run long
 const echoOf = (f, h = curH) => f.ec ? f.ec[h === H1 ? 0 : 1] : 0; // how often this player has cut the same one in a row
 let sureHit = false; // the whetstone's fifth
 let execHit = false; // the last hit was the reaper's
@@ -1533,7 +1533,7 @@ function doHits(){
     }
   });
   if (U.echo && real){ const i = curH === H1 ? 0 : 1; foes.forEach(o => { if (cut.has(o)){ o.ec = o.ec || [0, 0]; o.ec[i] = Math.min(3, o.ec[i] + 1); } else if (o.ec) o.ec[i] = 0; }); }
-  sureHit = false; if (U.pick && real && at && rand() < val('pick')) dropCoins(at.x, at.z, pickPay());
+  sureHit = false; if (U.pick && real && at && rand() < val('pick')) dropCoins(at.x, at.z, PICK);
   if (U.chain && cut.size) foes.filter(o => !cut.has(o) && !o.npc && o.type !== 'block' && o.state !== 'dead' && o.state !== 'spawn').forEach(o => { const n = Math.max(0, ...[...cut].filter(([f]) => f.type === o.type).map(q => q[1])); if (n){ link([...cut.keys()].find(f => f.type === o.type), o); damage(o, null, Math.max(1, Math.ceil(n * val('chain'))), 'chain'); } });
   if (U.bolt && hit && (P.bolts = (P.bolts || 0) + 1) >= 4){ P.bolts = 0; foes.filter(o => o.type !== 'block' && o.state !== 'dead' && o.state !== 'spawn').sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z)).slice(0, 3).forEach(o => { strike(o); damage(o, null, val('bolt') + pw(), 'bolt'); }); }
   if (hit){ P.idle = 0; P.riposte = false; }
@@ -2377,7 +2377,7 @@ const TXT = {
   bow: [pc, x => `벨 적이 없으면 화살을 쏴 ${x} 피해`], hydra: x => `벤 적은 3초 동안 1초마다 피해 ${x}`, sisy: x => `라운드마다 돌기둥 2개 추가<br>돌기둥을 밀어 적을 맞히면 피해 ${x}`, cerb: x => `한 번에 적 2명 이상을 베면 피해 +${x}`, leaf: x => `한 대도 안 맞고 라운드를 넘기면 체력 ${x} 회복`,
   midas: [pc, x => `처치한 적이 ${x} 확률로 금화 8을 더 떨군다`], scarab: x => `카드를 팔 때마다 체력 ${x} 회복`, banner: x => `체력이 1이면 베기 피해 ${x}배`, egg: x => `라운드를 넘길 때마다 이 카드의 판매가 +${x}`, cornu: x => `체력이 가득 찼을 때 회복하면 대신 금화 ${x}`, chain: [pc, x => `벤 적과 같은 종류의 적 모두에게 ${x} 피해`],
   gale: [pc, x => `처치하면 3초 동안 이동·베기 속도 +${x}<br>최대 3번 중첩`], plume: [pc, x => `베기 속도 +${x}<br>{베기 피해 -1 (최소 1)}`], echo: [v => '+' + v.join(' / +'), x => `같은 적을 연달아 벨 때마다 피해가 커진다<br>${x}<br>다른 적을 베면 처음부터`], whet: x => `${x}번째 베기는 무조건 치명타`,
-  pick: [pc, x => `적을 벨 때마다 ${x} 확률로 금화 ${pickPay()}<br>보스를 넘길 때마다 금화 +1`], bolt: x => `4번 벨 때마다 가까운 적 3명에게 피해 ${x}`, sand: x => `처치하면 모든 적이 ${x}초 멈춘다 (5초에 1번)`, medusa: x => `맞거나 막으면 모든 적이 ${x}초 멈춘다`, boots: x => `적에게 부딪히면 그 적을 1칸 밀어내고 피해 ${x} (보스 제외)`,
+  pick: [pc, x => `적을 벨 때마다 ${x} 확률로 금화 ${PICK}`], bolt: x => `4번 벨 때마다 가까운 적 3명에게 피해 ${x}`, sand: x => `처치하면 모든 적이 ${x}초 멈춘다 (5초에 1번)`, medusa: x => `맞거나 막으면 모든 적이 ${x}초 멈춘다`, boots: x => `적에게 부딪히면 그 적을 1칸 밀어내고 피해 ${x} (보스 제외)`,
   lyre: l => `연속 처치 제한 시간 2배<br>${['3연속부터 처치마다', '2연속부터 처치마다', '처치할 때마다'][l]} 금화 1`, anchor: x => `1초 멈춰 있다가 베면 피해 +${x}`, ring: x => `지닌 금화 25마다 베기 피해 +1 (최대 +${x})<br>{상점 가격 +50%}`, glass: x => `베기 피해 +${x}<br>{최대 체력 -2}`, contract: x => `베기 피해 ${x}배<br>{맞으면 체력 -2}`,
   curse: x => `적이 떨구는 금화 ${x}배<br>{적 속도 +15%}`, mask: x => `베기 피해 +${x}, 연속 처치마다 +1 더 (최대 +2)<br>{체력을 회복할 수 없다}`, pandora: x => `라운드를 넘길 때마다 금화 ${x}<br>{라운드마다 폰 3명 추가}`, flip: [pc, x => `베기 피해 2배<br>{${x} 확률로 빗나감}`]
 };
