@@ -2081,7 +2081,6 @@ const TUT = [
   {s: () => '좋아, <b class="u">달</b>이 <b>3장</b>이 됐어!<br>무늬가 두 개인 카드는<br><b>쉬는 방</b>에서 언제든 돌릴 수 있어.', noshop: 1, on(){ hideTip(); }, f: () => boxEl('#aug .sy'), o: 'lb', a: () => mid2('#aug .sy', 'l')},
   {s: () => '이건 <b>라운드</b>야.<br>적을 다 잡으면 한 칸씩 나아가.', can: 'R', f: () => boxEl('#track', 14), o: 'rlb', a: () => mid2('#track', 'b')},
   {s: () => '그리고 <b class="r">5라운드마다 보스</b>가 나와!<br>이기면 특별한 <b>유물</b>을 줘.', f: () => boxEl('#track .b', 16), n: () => boxEl('#track', 14), o: 'rlb', a: () => mid2('#track .b', 'b')},
-  {s: () => `진짜 게임은 <b>카드 고르기</b>로 시작해!<br>셋 중 <b>하나를 공짜</b>로 가져.<br>원하는 카드 위에 서서 ${hitKey()}!`, on(){ tut.had = game.hand.length; tutRoom('start'); }, ok: () => game.hand.length > tut.had},
   {s: () => '이제 다 알았어!<br><b>계단</b>으로 내려가면 끝이야.', can: 'fx', on(){ room.px = tut.px; room.t = 0; room.portal.visible = true; if (P.x === room.px && P.z === room.pz) { const o = ORTH.map(([a, b]) => [P.x + a, P.z + b]).find(q => free(...q)); if (o) tryMove(o[0] - P.x, o[1] - P.z); } }, a: () => null, ok: () => false}
 ];
 function tutGo(){
