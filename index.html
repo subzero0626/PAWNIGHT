@@ -309,7 +309,7 @@ h4.nm{display:flex;align-items:center;gap:6px}h4.nm .sym{width:21px;height:21px;
 .go{margin-top:34px;height:60px;min-width:232px;padding:0 26px;border:0;border-radius:16px;display:inline-flex;align-items:center;justify-content:center;gap:12px;font:800 20px Pretendard,sans-serif;cursor:pointer;background:#fbfaf7;color:var(--ink);box-shadow:0 5px 0 #cfccc4;transition:background .18s,color .18s,box-shadow .18s,transform .12s}.go:hover{transform:translateY(-2px)}.go:active{transform:translateY(4px);box-shadow:0 1px 0 #cfccc4}.go:focus-visible,.logo .i:focus-visible{outline:3px solid var(--ink);outline-offset:4px;border-radius:14px}
 .go.m1{background:#e0393e;color:#fff;box-shadow:0 5px 0 #a8262b}.go.m2{background:#2f6fdb;color:#fff;box-shadow:0 5px 0 #1f4f9f}.go.shut{background:#c9a4a2;box-shadow:0 5px 0 #a98482}.go svg{width:20px;height:20px}.go.no{animation:no .3s}
 .go kbd{font:700 12px Pretendard,sans-serif;padding:4px 9px;border-radius:7px;background:rgba(0,0,0,.08);opacity:.85}.go.m1 kbd,.go.m2 kbd{background:rgba(255,255,255,.2)}
-.tools{position:fixed;top:max(16px,calc(var(--vw) * 2));right:max(16px,calc(var(--vw) * 2));display:flex;gap:8px;pointer-events:auto}.tools button{width:44px;height:44px;border:0;border-radius:12px;background:var(--paper);color:var(--ink);display:grid;place-items:center;cursor:pointer}.tools button:hover{background:#fff}.tools button:disabled{opacity:.4;cursor:default;background:var(--paper)}.tools svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.900;stroke-linejoin:round;stroke-linecap:round}.tools button:focus-visible{outline:3px solid var(--ink)}
+.tools{position:fixed;top:max(16px,calc(var(--vw) * 2));right:max(16px,calc(var(--vw) * 2));display:flex;gap:8px;pointer-events:auto}.tools button{width:44px;height:44px;border:0;border-radius:12px;background:var(--paper);color:var(--ink);display:grid;place-items:center;cursor:pointer}.tools button:hover{background:#fff}.tools button:disabled{opacity:.4;cursor:default;background:var(--paper)}.tools .on svg{fill:currentColor}.me p{margin:10px 0 0;font-size:16px;color:var(--soft)}.me p b{color:var(--ink);font-size:20px}.tools svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.900;stroke-linejoin:round;stroke-linecap:round}.tools button:focus-visible{outline:3px solid var(--ink)}
 #ov .btn.blue{background:#2f6fdb;color:#fff}
 #ov .logo{display:flex;justify-content:center;align-items:baseline;font-size:clamp(40px,calc(var(--vw) * 8),84px);font-weight:900;letter-spacing:.01em;line-height:1}
 .logo .i{border:0;padding:0;background:none;font:inherit;cursor:pointer;position:relative;align-self:stretch;width:.6em;margin:0 .05em 0 .04em}.logo .pc{position:absolute;left:50%;bottom:.075em;height:1.07em;width:auto;max-width:none;margin:0;transform:translateX(-50%);transform-origin:50% 100%;opacity:0;transition:transform .14s}.logo .pc.on{opacity:1}.logo .i:hover .pc.on{transform:translateX(-50%) translateY(-.03em)}
@@ -3352,8 +3352,52 @@ const ACH = [['mercy', '자비', '항복한 폰을 살려준다'], ['fork', '험
   ['sync', '한마음', '한 색을 6장 모아 증강을 끝까지 올린다'], ['rich', '부자', '금화를 100개 모은다'], ['edge', '벼랑 끝', '체력 1로 라운드를 넘긴다'], ['many', '수집가', '카드 여덟 칸을 모두 채운다'], ['hard', '강철 심장', '하드 모드에서 네 번째 보스를 쓰러뜨린다']];
 let got = new Set(); try { got = new Set(JSON.parse(localStorage.getItem('last-pawn-ach') || '[]')); } catch(e) {}
 function achieve(id){
-  if (got.has(id) || !mine()) return; got.add(id); try { localStorage.setItem('last-pawn-ach', JSON.stringify([...got])); } catch(e) {}
+  if (got.has(id) || !mine()) return; got.add(id); try { localStorage.setItem('last-pawn-ach', JSON.stringify([...got])); } catch(e) {} cloudSave();
 }
+/* ---------- login: the records follow the player from one device to the next ---------- */
+// the firebaseConfig of the project; with null there is no login button at all. These keys are public by design, firestore.rules guards the data
+const FB = {apiKey: 'AIzaSyBS0m34wQi5A8NI_Qre4t0rn7YaBYl-Wxs', authDomain: 'pawnight-94209.firebaseapp.com', projectId: 'pawnight-94209', storageBucket: 'pawnight-94209.firebasestorage.app', messagingSenderId: '45370669159', appId: '1:45370669159:web:bbe6019ed7a34bd85e3cc2'};
+const FBV = 'https://www.gstatic.com/firebasejs/12.7.0/firebase-';
+let cloud = null, user = null, cloudT = null;
+const recs = () => ({best, wins: wins(), ach: [...got].filter(k => ACH.some(a => a[0] === k)).sort()});
+const joinRec = (a, b) => ({best: Math.max(a.best, b.best || 0), wins: Math.max(a.wins, b.wins || 0), ach: [...new Set([...a.ach, ...(Array.isArray(b.ach) ? b.ach : [])])].filter(k => ACH.some(q => q[0] === k)).sort()});
+function setRecs(q){
+  best = q.best; got = new Set(q.ach);
+  try { localStorage.setItem('last-pawn-best', best); localStorage.setItem('last-pawn-wins', q.wins); localStorage.setItem('last-pawn-ach', JSON.stringify(q.ach)); } catch(e) {}
+}
+function cloudOpen(){ // the library comes only when it is needed, so a slow line never holds up the game
+  return cloud || (cloud = (async () => {
+    if (window.__fakeCloud && location.search.includes('debug')) return window.__fakeCloud(cloudUser);
+    const [A, U2, D] = await Promise.all(['app', 'auth', 'firestore-lite'].map(k => import(FBV + k + '.js'))), app = A.initializeApp(FB), auth = U2.getAuth(app), db = D.getFirestore(app), at = id => D.doc(db, 'players', id);
+    auth.languageCode = 'ko'; U2.onAuthStateChanged(auth, cloudUser);
+    return {login: () => U2.signInWithPopup(auth, new U2.GoogleAuthProvider()), logout: () => U2.signOut(auth), get: async id => { const d = await D.getDoc(at(id)); return d.exists() ? d.data() : null; }, set: (id, q) => D.setDoc(at(id), q)};
+  })().catch(e => { cloud = null; throw e; }));
+}
+function cloudUser(u){ user = u ? {id: u.uid, name: u.displayName || ''} : null; if (user) cloudSync(); cloudPaint(); }
+let syncing = null, again2 = false;
+function cloudSync(){ // both sides keep the better of the two, so playing on two devices never loses anything
+  if (!user) return; if (syncing){ again2 = true; return; }
+  const u = user; syncing = (async () => {
+    const c = await cloudOpen(), far = await c.get(u.id); if (user !== u) return;
+    // records of another account on this computer are not mixed into this one
+    let was = null; try { was = localStorage.getItem('last-pawn-uid'); } catch(e) {}
+    const q = joinRec(was && was !== u.id ? {best: 0, wins: 0, ach: []} : recs(), far || {}); setRecs(q); try { localStorage.setItem('last-pawn-uid', u.id); } catch(e) {}
+    if (!far || JSON.stringify(joinRec({best: 0, wins: 0, ach: []}, far)) !== JSON.stringify(q)) await c.set(u.id, q);
+  })().catch(() => {}).then(() => { syncing = null; cloudPaint(); if (again2){ again2 = false; cloudSync(); } });
+}
+function cloudSave(){ if (!user) return; clearTimeout(cloudT); cloudT = setTimeout(cloudSync, 1500); }
+function cloudPaint(){ const b = $('acct'); if (b) b.classList.toggle('on', !!user); if (game.state === 'title' && !menu) paintMode(); if (menu === 'me') user ? meUI() : titleUI(); }
+async function loginAct(){
+  au(); if (user) return meUI(); const b = $('acct'); b.disabled = true;
+  try { await (await cloudOpen()).login(); } catch(e) { if (!/popup-closed|cancelled-popup/.test(e && e.code || '')) say(e && e.code === 'auth/popup-blocked' ? '팝업이 막혀 있다' : '로그인하지 못했다', ''); }
+  if ($('acct')) $('acct').disabled = false;
+}
+function meUI(){
+  menu = 'me'; $('ov').className = 'dim';
+  $('ov').innerHTML = `<div class="box me"><h2>${esc(user.name)}</h2><p>최고 라운드 <b>${best}</b></p><p>업적 <b>${recs().ach.length}</b>${lo(' / ' + ACH.length)}</p><div class="menu"><button class="btn" id="bye">로그아웃</button><button class="btn" id="back">닫기</button></div></div>`;
+  $('back').addEventListener('click', titleUI); $('bye').addEventListener('click', async () => { try { await (await cloudOpen()).logout(); } catch(e) {} });
+}
+const canLogin = () => !!FB && /^https?:/.test(location.protocol) || (!!window.__fakeCloud && location.search.includes('debug'));
 
 /* ---------- ui ---------- */
 const INTRO = {b_clock: ['검은 시계탑', '보스 · 시곗바늘처럼 도는 광선을 쏜다'], b_drum: ['검은 북잡이', '보스 · 홀수 칸과 짝수 칸 둘레를 번갈아 울린다'], b_sapper: ['검은 폭파병', '보스 · 폭탄을 던진다 · 자기 폭탄에도 다친다'], b_knight: ['검은 기병대장', '보스 · 높이 뛰어올라 주변 아홉 칸을 짓밟는다'], b_queen: ['검은 여왕', '보스 · 순간이동한 뒤 여러 줄로 광선을 쏜다'], b_rook: ['검은 성벽', '보스 · 세 줄을 한꺼번에 쓸어버린다'], b_king: ['검은 왕', '보스 · 십자로 내려치고 폰을 부른다'], b_bishop: ['검은 주교', '보스 · 내가 선 칸에 커다란 X와 십자를 번갈아 긋는다'], b_legion: ['검은 군단장', '보스 · 폰을 부르고 앞의 세 줄을 밀어버린다'], b_twins: ['쌍둥이 기병', '보스 · 둘이 번갈아 뛰어올라 짓밟는다'], b_arch: ['검은 대주교', '보스 · 내가 선 색의 칸을 전부 친다 · 다른 색 칸으로 옮겨라'], b_siege: ['검은 공성탑', '보스 · 내 주변에 포격을 퍼붓는다'], b_royal: ['왕과 여왕', '보스 · 함께 나타나 십자와 광선을 겹친다'], b_mirror: ['거울 속의 폰', '보스 · 내가 움직이면 반대로 움직인다 · 벽을 이용해 맞춰라'], b_stalker: ['검은 추적자', '보스 · 내가 지나온 칸을 한꺼번에 터뜨린다'], b_hydra: ['검은 히드라', '보스 · 체력이 줄면 둘로, 다시 넷으로 갈라진다'], b_judge: ['검은 심판관', '보스 · 안전한 몇 칸만 남기고 보드 전체를 친다'], b_shade: ['검은 마지막 폰', '보스 · 내 앞에 나타나 칼을 휘두른다'], bomb: ['폭탄 폰', '쓰러지면 1초 뒤 주변 9칸이 터진다 · 적도 휘말린다'], pawn: ['흑 폰', '대각선 옆 칸을 찌른다'], knight: ['흑 나이트', 'L자로 뛰어 덮친다'], bishop: ['흑 비숍', '대각선으로 광선을 쏜다'], rook: ['흑 룩', '일직선으로 돌진한다 · 단단하다'], queen: ['흑 퀸', '직선과 대각선으로 모두 공격한다'], king: ['흑 킹', '보스 · 십자로 내려치고 폰을 부른다 · 체력이 반이 되면 분노'], camel: ['흑 낙타', '앞으로 세 칸, 옆으로 한 칸 뛰어 덮친다'], arch: ['흑 대주교', '나이트처럼 뛰고 비숍처럼 광선을 쏜다'], chanc: ['흑 수상', '나이트처럼 뛰고 룩처럼 돌진한다'], rider: ['흑 나이트라이더', 'L자 도약을 두 번 이어서 멀리서도 덮친다'], bero: ['흑 베롤리나', '대각선으로 걷고 앞, 뒤, 옆 칸을 찌른다'], amazon: ['흑 아마존', '퀸과 나이트를 합친 보스 · 체력 8'], crack: ['균열', '체력이 40% 낮고 이동과 공격이 빠르다'], gild: ['황금', '체력이 2배, 떨구는 금화는 3배'], split: ['분열형', ''], elite: ['엘리트', ''], shield: ['방패', '첫 번째 공격을 막는다']};
@@ -3422,7 +3466,7 @@ function codex(){
     <button class="btn" id="back">돌아가기</button></div>`;
   $('back').addEventListener('click', () => { $('ov').className = 'title'; titleUI(); });
 }
-const VER = '1.0.2', PATCH = [['1.0.2', '2026.12.25', ['보라색 시너지가 공허로 바뀌었다 · 쓰러뜨린 적이 잠시 같은 편이 된다', '백왕의 깃발 유물이 사라졌다', '소매치기의 장갑이 항상 금화 6을 준다', '초반 카드 값이 싸지고 상인이 더 자주 나온다', '가진 카드가 상점에 더 자주 나온다', '강화되는 카드에 화살표가 붙는다', '화면 위 안내문을 없앴다', '열린 창은 바깥을 누르면 닫힌다']], ['1.0.1', '2026.12.25', ['같은 카드를 사면 레벨이 오른다 · 3레벨이 최대', '카드 이름이 2레벨은 은색, 3레벨은 금색이 된다', '메아리 단검의 표식이 세 번에 걸쳐 찬다', '카드나 유물을 골라야 계단이 생긴다', '튜토리얼에서 카드 돌리기를 알려준다', '휴대폰에서 글씨와 버튼이 너무 크던 것을 고쳤다', '앱 아이콘이 생겼다']], ['1.0.0', '2026.12.24', ['게임 이름이 PAWNIGHT가 됐다', '온라인으로 친구와 둘이서 할 수 있다', '하드 모드 추가 · 20라운드를 넘기면 열린다', '폭파병의 폭탄이 진짜 폭탄이 됐다', '카드 능력마다 이펙트가 생겼다', '카드를 60장으로 추리고 세기를 다시 맞췄다', '뛰어넘기와 벽 넘기는 보스 유물이 됐다', '같은 색 카드 효과를 오른쪽 위 아이콘에서 본다']]];
+const VER = '1.1.0', PATCH = [['1.1.0', '2026.12.25', ['구글 로그인이 생겼다 · 최고 라운드와 업적이 다른 기기에서도 이어진다']], ['1.0.2', '2026.12.25', ['보라색 시너지가 공허로 바뀌었다 · 쓰러뜨린 적이 잠시 같은 편이 된다', '백왕의 깃발 유물이 사라졌다', '소매치기의 장갑이 항상 금화 6을 준다', '초반 카드 값이 싸지고 상인이 더 자주 나온다', '가진 카드가 상점에 더 자주 나온다', '강화되는 카드에 화살표가 붙는다', '화면 위 안내문을 없앴다', '열린 창은 바깥을 누르면 닫힌다']], ['1.0.1', '2026.12.25', ['같은 카드를 사면 레벨이 오른다 · 3레벨이 최대', '카드 이름이 2레벨은 은색, 3레벨은 금색이 된다', '메아리 단검의 표식이 세 번에 걸쳐 찬다', '카드나 유물을 골라야 계단이 생긴다', '튜토리얼에서 카드 돌리기를 알려준다', '휴대폰에서 글씨와 버튼이 너무 크던 것을 고쳤다', '앱 아이콘이 생겼다']], ['1.0.0', '2026.12.24', ['게임 이름이 PAWNIGHT가 됐다', '온라인으로 친구와 둘이서 할 수 있다', '하드 모드 추가 · 20라운드를 넘기면 열린다', '폭파병의 폭탄이 진짜 폭탄이 됐다', '카드 능력마다 이펙트가 생겼다', '카드를 60장으로 추리고 세기를 다시 맞췄다', '뛰어넘기와 벽 넘기는 보스 유물이 됐다', '같은 색 카드 효과를 오른쪽 위 아이콘에서 본다']]];
 // the pawn in the name is the switch: click it and the next one is set down in its place
 const MODES = [['일반', 0xffffff], ['하드', 0xe0393e], ['멀티', 0x2f6fdb]]; let mode = 0;
 const svgLock = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 10V7.500a5 5 0 0 1 10 0V10h.500A1.500 1.500 0 0 1 19 11.500v8a1.500 1.500 0 0 1-1.500 1.500h-11A1.500 1.500 0 0 1 5 19.500v-8A1.500 1.500 0 0 1 6.500 10zm2.200 0h5.600V7.500a2.800 2.800 0 0 0-5.600 0z"/></svg>';
@@ -3445,10 +3489,10 @@ function playMode(){
 }
 function titleUI(){
   menu = ''; H2.pg.visible = H2.blob.visible = false; H2.st.x = H2.st.z = -9; $('ov').className = 'title';
-  $('ov').innerHTML = `<div class="tools"><button id="codex" aria-label="도감" title="도감"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 3.500 4.500v13.500c3.500 0 6.500.500 8.500 2 2-1.500 5-2 8.500-2V4.500C17 4.500 14 5 12 6.500zm0 0V20"/></svg></button><button id="patch" aria-label="패치노트" title="패치노트"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.500h9l4 4v13H6zM9.500 11h6M9.500 15h6"/></svg></button><button id="learn" aria-label="튜토리얼" title="튜토리얼"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 9a3.500 3.500 0 1 1 5.200 3c-1.200.7-1.700 1.300-1.700 2.700M12 18.400v.2"/></svg></button></div>
+  $('ov').innerHTML = `<div class="tools">${canLogin() ? `<button id="acct" class="${user ? 'on' : ''}" aria-label="로그인" title="로그인"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.500 20c.6-4 3.600-6 7.500-6s6.900 2 7.500 6z"/></svg></button>` : ''}<button id="codex" aria-label="도감" title="도감"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 3.500 4.500v13.500c3.500 0 6.500.500 8.500 2 2-1.500 5-2 8.500-2V4.500C17 4.500 14 5 12 6.500zm0 0V20"/></svg></button><button id="patch" aria-label="패치노트" title="패치노트"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.500h9l4 4v13H6zM9.500 11h6M9.500 15h6"/></svg></button><button id="learn" aria-label="튜토리얼" title="튜토리얼"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 9a3.500 3.500 0 1 1 5.200 3c-1.200.7-1.700 1.300-1.700 2.700M12 18.400v.2"/></svg></button></div>
     <div class="box"><h2 class="logo" aria-label="PAWNIGHT">PAWN<button class="i" id="flip" aria-label="모드 바꾸기">${['hero', 'red', 'blue'].map(piecePic).join('')}</button>GHT</h2><button id="start"></button><p class="hardp"></p></div>`;
   paintMode(); $('flip').addEventListener('click', () => { au(); pickMode(mode + 1); }); $('start').addEventListener('click', playMode);
-  $('codex').addEventListener('click', codex); $('patch').addEventListener('click', patchUI); $('learn').addEventListener('click', () => { au(); tutGo(); }); $('codex').disabled = $('patch').disabled = !BOOKS;
+  $('codex').addEventListener('click', codex); $('patch').addEventListener('click', patchUI); $('learn').addEventListener('click', () => { au(); tutGo(); }); $('codex').disabled = $('patch').disabled = !BOOKS; if ($('acct')) $('acct').addEventListener('click', loginAct);
 }
 function patchUI(){
   menu = 'patch'; $('ov').className = 'dim'; $('ov').scrollTop = 0;
@@ -3466,7 +3510,7 @@ function firstLook(){
 // the run never ends; the fourth boss opens the awakened mode and counts as beaten
 function mark4(){
   game.won = true; achieve('win'); if (hard) achieve('hard');
-  const n = wins() + 1; try { localStorage.setItem('last-pawn-wins', n); } catch(e) {}
+  const n = wins() + 1; try { localStorage.setItem('last-pawn-wins', n); } catch(e) {} cloudSave();
 }
 function runFacts(){
   const u = Object.entries(game.used || {}).sort((a, b) => b[1] - a[1])[0], out = [], tm = Math.round(game.time || 0);
@@ -3485,7 +3529,7 @@ function drawHelp(){ [H1, H2].forEach((h, i) => { const g = revM[i], on = coop &
 function over(){
   game.state = 'over'; document.body.classList.remove('low');
   const rec = game.wave > best;
-  best = Math.max(best, game.wave); try { localStorage.setItem('last-pawn-best', best); } catch(e) {}
+  best = Math.max(best, game.wave); try { localStorage.setItem('last-pawn-best', best); } catch(e) {} cloudSave();
   later(700, () => {
     if (game.state !== 'over') return; if (!mine()) useH(me()); $('ov').className = 'dim';
     $('ov').innerHTML = `<div class="box"><h2>쓰러졌다</h2>${game.killer && INTRO[game.killer] ? `<p>${game.killAf && INTRO[game.killAf] ? INTRO[game.killAf][0] + ' ' : ''}${`<b class="who">${INTRO[game.killer][0]}</b>`}${lo('에게 당했다')}</p>` : ''}${rec ? '<p class="rec">새 최고 기록</p>' : `<p>${lo('최고 기록 라운드')} <b class="hi">${best}</b></p>`}
@@ -3568,7 +3612,7 @@ function setPause(on){
     $('resume').addEventListener('click', pause);
     $('snd').addEventListener('click', () => { toggleMute(); $('snd').classList.toggle('off', muted); });
     $('shk').addEventListener('click', () => { still = !still; try { localStorage.setItem('last-pawn-still', still ? '1' : '0'); } catch(e) {} $('shk').classList.toggle('off', still); });
-    $('quit').addEventListener('click', () => { best = Math.max(best, game.wave); try { localStorage.setItem('last-pawn-best', best); } catch(e) {} document.body.classList.remove('low'); $('ov').innerHTML = ''; toTitle(); }); }
+    $('quit').addEventListener('click', () => { best = Math.max(best, game.wave); try { localStorage.setItem('last-pawn-best', best); } catch(e) {} cloudSave(); document.body.classList.remove('low'); $('ov').innerHTML = ''; toTitle(); }); }
   else { $('ov').className = ''; $('ov').innerHTML = ''; }
 }
 addEventListener('blur', () => { if (!net && !game.paused && game.state === 'wave') pause(); });
@@ -3603,7 +3647,7 @@ $('pz').addEventListener('pointerdown', e => { e.preventDefault(); if (['wave', 
 // a press outside an open window closes it
 addEventListener('pointerdown', e => {
   if (e.button || e.target.closest('#pz')) return; const inside = [...document.querySelectorAll('#ov .box > *, #cmenu.on')].some(q => { const b = q.getBoundingClientRect(); return e.clientX > b.left - 14 && e.clientX < b.right + 14 && e.clientY > b.top - 14 && e.clientY < b.bottom + 14; }); if (inside) return;
-  if (game.paused) pause(); else if (menu === 'patch' || menu === 'codex') $('back').click(); else if ($('cmenu').classList.contains('on')) $('cmenu').classList.remove('on'); else return;
+  if (game.paused) pause(); else if (menu === 'patch' || menu === 'codex' || menu === 'me') $('back').click(); else if ($('cmenu').classList.contains('on')) $('cmenu').classList.remove('on'); else return;
   e.preventDefault(); e.stopPropagation();
 }, true);
 const ray3 = new T.Raycaster(), mp = new T.Vector2();
@@ -3744,7 +3788,7 @@ function unsnap(t){
 }
 // the other player is gone: the run goes on alone
 function netGone(){
-  if (!net) return; if (game.state !== 'title'){ best = Math.max(best, game.wave); try { localStorage.setItem('last-pawn-best', best); } catch(e) {} document.body.classList.remove('low'); $('ov').innerHTML = ''; } toTitle(); say('상대가 나갔다', '');
+  if (!net) return; if (game.state !== 'title'){ best = Math.max(best, game.wave); try { localStorage.setItem('last-pawn-best', best); } catch(e) {} cloudSave(); document.body.classList.remove('low'); $('ov').innerHTML = ''; } toTitle(); say('상대가 나갔다', '');
 }
 function netLeave(){
   if (net){ if (net.w) net.w.terminate(); net = null; calm = calm0; } $('nets').textContent = ''; lobClose();
@@ -4381,7 +4425,7 @@ function view(real){
 window.claude?.hot?.snapshot?.(() => ({best}));
 if (location.search.includes('debug')) window.__pawn = {allies, hurt, planWave, get cards3(){ return cards3; }, get tut(){ return tut; }, TUT, tutGo, tutStep, tutNext, tutEnd, tintS, tiles, pickMode, playMode, get mode(){ return mode; }, cmd, netGet, takeSnap, get simS(){ return simS; }, get net(){ return net; }, netStart, netTick, netRun, netGone, netLeave, netHash, lob: () => lob, setLob(v){ lob = v; netUI(); }, linkUp, patchUI, titleUI, get hard(){ return hard; }, set hardPref(v){ hardPref = v; }, set still(v){ still = v; }, get still(){ return still; }, speed, unitHP, get H(){ return [H1, H2]; }, me, LAND, toTitle, get clock(){ return clock; }, fx, reap, toll, explode, lightBomb, bombs, fxGuard, fxHeart, fxThorns, fxPhoenix, fxDome, fxCoin, fxBubbles, fxApple, fxArrow, fxStar, heal, pg, blast, graveG, captureBoss, cards3, capture, codex, shelf, growLand, landTiles, quizHits, planWave, R, S, tpos, cardPic, models: {makeMerchant, makeChest, makeFountain, makeAltar, makeDice, makeAnvil, makePot, makeSword, makeTrader, makeWheel, makeTarget, makeDealer, makeTrophy, makeCup, STALL}, BOSS, BK, strike, freeze, closeRest, enterPortal, get P1(){ return H1.st; }, isHaz: (x, z) => bombs.some(b => Math.max(Math.abs(b.x - x), Math.abs(b.z - z)) < 2), think, get freezeT(){ return freezeT; }, game, get U(){ return U; }, get P(){ return P; }, get foes(){ return foes; }, get room(){ return room; }, coins, startWave, openRest, damage, tryMove, slash, reset, spawn, set inv(v){ P.inv = v; }, inB, foeAt, slashTiles, ITEMS, owned, priceOf, grant, hazards: [], RG, landTiles, restAct, priceOf, shopUse, get aug(){ return aug; }, recalc, withH, capAlive, step, sellCard, flipCard, sellOf, symOf, symsOf, full, inks, BK, SYM, get decoy(){ return decoy; }, makeBlock, setRoom(k){ pickRoom = () => k; }, get cam(){ return cam; }, splits};
 pg.position.copy(tpos(P.x, P.z));
-recalc(); ui(); title(); firstLook();
+recalc(); ui(); title(); firstLook(); if (canLogin()) setTimeout(() => cloudOpen().catch(() => {}), 800);
 requestAnimationFrame(frame);
 // nothing is shown until the first picture and the lettering are ready, so a reload never flashes half a page
 Promise.race([document.fonts ? document.fonts.load('900 84px Pretendard', 'PAWNIGHT').catch(() => {}) : 0, new Promise(r => setTimeout(r, 900))]).then(() => requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove('boot'))));

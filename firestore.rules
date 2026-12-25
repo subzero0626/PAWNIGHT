@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // each player reads and writes only their own record, and only in this shape
+    match /players/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['best', 'wins', 'ach'])
+        && request.resource.data.keys().hasAll(['best', 'wins', 'ach'])
+        && request.resource.data.best is int && request.resource.data.best >= 0 && request.resource.data.best < 10000
+        && request.resource.data.wins is int && request.resource.data.wins >= 0 && request.resource.data.wins < 1000000
+        && request.resource.data.ach is list && request.resource.data.ach.size() <= 100;
+    }
+  }
+}
