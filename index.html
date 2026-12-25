@@ -2072,6 +2072,11 @@ const TUT = [
   {s: () => '카드는 <b>들고만 있어도</b> 힘이 돼.<br>그리고 카드마다 <b>무늬</b>가 있어.<br>이건 <b class="u">달</b> 무늬!', f: () => boxEl('#aug .sy'), o: 'lb', a: () => mid2('#aug .sy', 'l')},
   {s: () => '같은 <b class="u">달</b> 무늬로<br><b>한 장 더</b> 사볼래?', f: () => boxEl('#shop', 8), o: 'blra', on(){ game.gold = Math.max(game.gold, 15); room.sel = Math.max(0, room.goods.findIndex(q => !q.sold)); }, ok: () => game.hand.length > 1},
   {s: () => `<b>시너지</b> 발동! 하트가 하나 늘었어.<br>같은 무늬를 <b>2장, 4장, 6장</b><br>모을수록 더 세져.`, f: () => boxEl('#aug .sy'), o: 'lb', a: () => mid2('#aug .sy', 'l')},
+  // a third card with two symbols: turning it over adds a moon
+  {s: () => `이 카드는 <b>선물</b>이야!<br><b class="g">별</b>이랑 <b class="u">달</b>, 무늬가 <b>두 개</b>지?<br>${touchy() ? '<b>두 번 탭</b>해서' : '<b>클릭</b>해서'} <b class="u">달</b>로 돌려봐!`, can: 'f', noshop: 1, o: 'larb',
+    on(){ const l = ITEMS.filter(t => ['axe', 'dagger', 'spear', 'crescent', 'shell', 'leaf', 'bell'].includes(t.id) && !owned(t.id)), it = gpick(l); tut.gift = it.id; game.sym[it.id] = [2, 1]; game.face[it.id] = 0; if (cardT[it.id]){ cardT[it.id].dispose(); delete cardT[it.id]; } cardFrom = room && room.npc ? room.npc.g.position.clone() : null; grant(it); },
+    f: () => { const c = cards3.get(tut.gift); return c && !c.fly ? boxFl([c.o.getWorldPosition(new T.Vector3())], tall ? 46 : 62) : null; }, a: () => { const c = cards3.get(tut.gift); return c && !c.fly ? [...onScr(c.o.getWorldPosition(new T.Vector3()).setY(FY + .9)), 0] : null; }, ok: () => symOf(tut.gift) === 1},
+  {s: () => '좋아, <b class="u">달</b>이 <b>3장</b>이 됐어!<br>무늬가 두 개인 카드는<br><b>쉬는 방</b>에서 언제든 돌릴 수 있어.', noshop: 1, on(){ hideTip(); }, f: () => boxEl('#aug .sy'), o: 'lb', a: () => mid2('#aug .sy', 'l')},
   {s: () => '이건 <b>라운드</b>야.<br>적을 다 잡으면 한 칸씩 나아가.', can: 'R', f: () => boxEl('#track', 14), o: 'rlb', a: () => mid2('#track', 'b')},
   {s: () => '그리고 <b class="r">5라운드마다 보스</b>가 나와!<br>이기면 특별한 <b>유물</b>을 줘.', f: () => boxEl('#track .b', 16), n: () => boxEl('#track', 14), o: 'rlb', a: () => mid2('#track .b', 'b')},
   {s: () => '이제 다 알았어!<br><b>계단</b>으로 내려가면 끝이야.', can: 'fx', on(){ room.px = tut.px; room.t = 0; room.portal.visible = true; if (P.x === room.px && P.z === room.pz) { const o = ORTH.map(([a, b]) => [P.x + a, P.z + b]).find(q => free(...q)); if (o) tryMove(o[0] - P.x, o[1] - P.z); } }, a: () => null, ok: () => false}
@@ -3178,7 +3183,7 @@ function reroll(){
 }
 // the wares are out on the counter: stand beside the keeper and you see them
 function stepShop(){
-  const el = $('shop'), on = !!(room && room.npc && room.npc.merchant && !room.warp && game.state === 'rest' && !game.paused && room.t > .7 && near1(room.npc));
+  const el = $('shop'), on = !!(room && room.npc && room.npc.merchant && !room.warp && game.state === 'rest' && !game.paused && room.t > .7 && near1(room.npc) && !(tut && tut.q && tut.q.noshop));
   if (room){ if (on && !room.open){ room.npc.g.userData.nod = 1; sfx('tick'); hideTip(); room.sel = Math.max(0, room.goods.findIndex(q => !q.sold)); } room.open = on; } el.classList.toggle('on', on); if (!on) return;
   const n = room.goods.length, gold = game.gold || 0, cur = room.goods[room.sel];
   const h = `<div class="wares">${room.goods.map((q, i) => `<button data-i="${i}" class="${q.sold ? 'out' : costOf(q) > gold ? 'poor' : ''}">${q.item === MEND ? `<div class="tile" style="background:#e0393e">${iconSVG('mend')}</div>` : `<img src="${q.blind && !q.sold ? blindPic() : cardPic(q.item)}" alt="">`}<span class="pr">${iconSVG('coin')}${costOf(q)}</span><kbd>${i + 1}</kbd></button>`).join('')}</div><div class="say"></div>
@@ -3546,8 +3551,8 @@ R.domElement.addEventListener('pointerdown', e => {
   }
   // a finger: a swipe is one step, a tap is a slash, nothing else on the screen
   e.preventDefault(); if (touch || game.paused || game.state === 'over') return;
-  const hit = ray3.intersectObjects(tiles)[0], t = touch = {id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, tile: hit && hit.object.userData, card: game.state === 'rest' && !tut ? nearCard(e) : null, was: hoverId};
-  hideTip(); if (t.card){ hoverId = t.card; t.timer = setTimeout(() => { if (touch !== t || t.moved || game.state !== 'rest') return; t.hold = true; sellHold = {id: t.card, t: .22}; sfx('tick'); }, 220); }
+  const hit = ray3.intersectObjects(tiles)[0], t = touch = {id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, tile: hit && hit.object.userData, card: game.state === 'rest' && tutCan('f') ? nearCard(e) : null, was: hoverId};
+  hideTip(); if (t.card){ hoverId = t.card; t.timer = setTimeout(() => { if (touch !== t || t.moved || game.state !== 'rest' || !tutCan('x')) return; t.hold = true; sellHold = {id: t.card, t: .22}; sfx('tick'); }, 220); }
   else if (net && helping(me())){ t.moved = true; swingCmd(); }
 });
 let touch = null;
@@ -4018,6 +4023,7 @@ function sheetHTML(){
   if (game.paused || game.state === 'title' || game.state === 'over') return '';
   const pic = it => `<img src="${cardPic(it)}" alt="">`, tile = (k, c) => `<div class="tile" style="background:${c}">${iconSVG(k)}</div>`, box = (k, c, h, p, a) => `${tile(k, c)}<div class="body"><h4>${h}</h4><p>${num(p)}</p></div>${a}`;
   const ped = p => `${p.item === MEND ? tile('mend', '#e0393e') : pic(p.item)}<div class="body">${cardBody(p.item)}</div>${p.x === P.x && p.z === P.z ? act(p.price ? '사기' : '갖기', p.price || null) : p.price ? `<aside>${price(p.price)}</aside>` : ''}`;
+  if (tut && tut.q && tut.q.noshop) return '';
   if (hoverId && owned(hoverId)) return sheetAt = cards3.get(hoverId)?.o, `${pic(byId[hoverId])}<div class="body">${cardBody(byId[hoverId])}</div>${game.state === 'rest' ? `<aside><small>꾹 눌러 판매</small>${price(sellOf(hoverId))}</aside>` : ''}`;
   if (hoverTr && shelf.includes(hoverTr)){ const q = perkInfo(hoverTr.k); return sheetAt = hoverTr.o, `<div class="body"><h4>${q[0]}</h4><p>${num(q[1])}</p></div>`; }
   if (!room || room.warp) return '';
@@ -4081,7 +4087,7 @@ function cardTip(e){
 function cardClick(e){ // true when the click was meant for a card
   const id = cardUnder(e); if (!id) return false; cardTip(e);
   if (game.state === 'rest'){
-    if (e.button === 2) sellHold = {id, t: 0};
+    if (e.button === 2 && tutCan('x')) sellHold = {id, t: 0};
     else if (e.button === 0) cmd('f', id);
   }
   return true;
