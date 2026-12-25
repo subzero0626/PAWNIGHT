@@ -355,9 +355,8 @@ body.paused #aug,body.paused #track{opacity:0!important;pointer-events:none}
 @media(max-width:560px){.duo img{height:92px}.code i{width:44px}}@media(prefers-reduced-motion:reduce){.duo img{animation:none!important}}
 @media(max-width:600px){#aug,body.floor #aug{top:96px;right:18px;gap:12px;zoom:.72}}@media(max-width:600px) and (max-height:1000px){#aug,body.floor #aug{top:100px;gap:9px;zoom:.62}}
 #ov .box{position:relative}#ov .hardp{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin:14px 0 0;display:flex;gap:18px;white-space:nowrap;font-size:14px;font-weight:600;color:var(--soft)}#ov .hardp b{color:var(--red);font-size:17px;font-weight:900}#ov.net .hardp{top:calc(100% - 22px)}
-.nm .l2,.nm .l3{--a:#c3c8ce;--b:#747b84;--c:#b3b9c0;--d:#565c65;--g:rgba(150,160,172,.45);color:transparent;padding:2px 1px;margin:-2px -1px;-webkit-background-clip:text;background-clip:text;background-image:linear-gradient(105deg,transparent 45%,#fff 49%,#fff 51%,transparent 55%),linear-gradient(180deg,var(--a) 16%,var(--b) 50%,var(--c) 54%,var(--d) 88%);background-size:300% 100%,100% 100%;background-position:120% 0,0 0;-webkit-text-stroke:.35px var(--d);filter:drop-shadow(0 1px 2.5px var(--g));animation:glint 2.6s ease-in-out infinite}
-.nm .l3{--a:#f7c93f;--b:#c08008;--c:#eeb42a;--d:#935d00;--g:rgba(240,178,40,.5)}@keyframes glint{0%{background-position:100% 0,0 0}55%,100%{background-position:0% 0,0 0}}@media(prefers-reduced-motion:reduce){.nm .l2,.nm .l3{animation:none;background-position:62% 0,0 0}}
-.wares button .lvb{position:absolute;top:1px;right:-1px;font-style:normal;font-size:12px;font-weight:800;line-height:1;border-radius:7px;padding:4px 6px;color:#33383f;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.95) 50%,transparent 58%) 100% 0/300% 100%,linear-gradient(180deg,#f1f3f5,#b4bac2 52%,#d3d7dc 56%,#9aa1aa) 0 0/100% 100%;box-shadow:0 0 0 1px #7d858f,0 2px 4px rgba(30,30,40,.25);animation:glintb 2.6s ease-in-out infinite}.wares button .lvb.l3{color:#5a3800;background-image:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.95) 50%,transparent 58%),linear-gradient(180deg,#ffe79a,#eeb42a 52%,#f8cc55 56%,#d08f10);box-shadow:0 0 0 1px #a86f05,0 2px 4px rgba(80,50,0,.25)}@keyframes glintb{0%{background-position:100% 0,0 0}55%,100%{background-position:0% 0,0 0}}@media(prefers-reduced-motion:reduce){.wares button .lvb{animation:none}}
+.wares button .upw{position:absolute;top:13px;right:11px;width:20px;height:20px;fill:#fdfcf9;pointer-events:none}.nm .l2,.nm .l3{--a:#7f858d;--b:#d3d8de;color:transparent;-webkit-background-clip:text;background-clip:text;background-image:linear-gradient(105deg,var(--a) 44%,var(--b) 50%,var(--a) 56%);background-size:300% 100%;background-position:100% 0;animation:glint 2.6s ease-in-out infinite}.nm .l3{--a:#c58a0a;--b:#ffe08a}@keyframes glint{55%,100%{background-position:0% 0}}@media(prefers-reduced-motion:reduce){.nm .l2,.nm .l3{animation:none}}
+
 </style>
 </head>
 <body class="boot">
@@ -476,6 +475,21 @@ function shatter(m){
       gl_FragColor = vec4( outgoingLight + totalEmissiveRadiance, diffuseColor.a );`);
   }; m.customProgramCacheKey = () => 'shatter';
 }
+// a piece the void has eaten into: black flesh, creeping holes of purple, bright along their edge
+function voided(m){
+  m.onBeforeCompile = function(sh){
+    toonHook.call(this, sh); sh.uniforms.uT = voidT;
+    sh.vertexShader = 'varying vec3 vOb;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vOb = position;');
+    sh.fragmentShader = `varying vec3 vOb; uniform float uT;
+      float vh(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+      float vn(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(mix(vh(i), vh(i + vec3(1., 0., 0.)), f.x), mix(vh(i + vec3(0., 1., 0.)), vh(i + vec3(1., 1., 0.)), f.x), f.y), mix(mix(vh(i + vec3(0., 0., 1.)), vh(i + vec3(1., 0., 1.)), f.x), mix(vh(i + vec3(0., 1., 1.)), vh(i + vec3(1.)), f.x), f.y), f.z); }
+    ` + sh.fragmentShader.replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );', `vec3 vp = vOb * 5.5 + vec3(0., -uT * .5, 0.); float vv = vn(vp) * .68 + vn(vp * 2.3) * .32 + (.5 - vOb.y) * .22;
+      float vw = max(fwidth(vv), .004), eat = smoothstep(.5 - vw, .5 + vw, vv), rim = (1. - smoothstep(.035 - vw, .035 + vw, abs(vv - .5)));
+      outgoingLight = mix(outgoingLight, vec3(.075, .04, .13), eat); outgoingLight = mix(outgoingLight, vec3(.80, .52, 1.), rim);
+      gl_FragColor = vec4( outgoingLight, diffuseColor.a );`);
+  }; m.customProgramCacheKey = () => 'voided'; return m;
+}
+const voidT = {value: 0};
 const markG = new T.ConeGeometry(0.13, 0.17, 4), markM = toon(C.red, 0.7); // hangs over the stairs and over a boss
 const goldM = toon(0xe0b048, 0.72);
 
@@ -950,7 +964,7 @@ const CAMEL = [[1,3],[3,1],[-1,3],[-3,1],[1,-3],[3,-1],[-1,-3],[-3,-1]];
 const JUMPS = {knight: KN, camel: CAMEL, arch: KN, chanc: KN, rider: KN, amazon: KN};
 const RL = ['rook', 'queen', 'chanc', 'amazon'], BL = ['bishop', 'queen', 'arch', 'amazon'];
 let foes = [];
-const allies = []; // fallen enemies fighting on your side for a moment (the white banner)
+const allies = []; // fallen enemies fighting on your side for a moment (the void)
 const foeAt = (x, z, skip) => foes.find(f => f !== skip && f.state !== 'dead' && f.x === x && f.z === z);
 const free = (x, z, skip) => inB(x, z) && !holeAt(x, z) && !foeAt(x, z, skip) && !allies.some(a => a !== skip && a.x === x && a.z === z) && !heroAt(x, z) && !(realAt && realAt[0] === x && realAt[1] === z);
 
@@ -1309,7 +1323,7 @@ function stepDying(real){
     d.g.rotation.x = d.az * e * ang; d.g.rotation.z = -d.ax * e * ang; d.g.position.y = ht(d.x, d.z);
     if (!kg && !still){ const l = Math.hypot(d.ax, d.az) || 1; d.g.position.set(d.o.x + d.ax / l * e * 0.5, ht(d.x, d.z) + Math.sin(k * Math.PI) * 0.32, d.o.z + d.az / l * e * 0.5); if (k > 0.75) d.g.scale.multiplyScalar(0.9); }
     if (kg && k >= 0.55 && !d.thud){ d.thud = true; shake(d.boss ? .14 : .3); sfx('land'); dust(d.x, d.z); if (d.boss) fxRing(tpos(d.x, d.z, .05), 0xffffff, 1.7, .45, .7); }
-    if (k >= 1){ burst(d.g.position.clone(), d.ally ? 0xfdfcf8 : C.black, d.boss ? 8 : d.rout ? 3 : d.type === 'queen' || d.type === 'king' ? 30 : 14); S.remove(d.g); dying.splice(i, 1); if (d.ct) d.boss ? captureBoss(d.ct, d.bk) : capture(d.ct, d.boss); }
+    if (k >= 1){ burst(d.g.position.clone(), d.ally ? VIO : C.black, d.boss ? 8 : d.rout ? 3 : d.type === 'queen' || d.type === 'king' ? 30 : 14); S.remove(d.g); dying.splice(i, 1); if (d.ct) d.boss ? captureBoss(d.ct, d.bk) : capture(d.ct, d.boss); }
   }
 }
 const beams = [];
@@ -1446,7 +1460,7 @@ setInterval(music, 100);
 /* ---------- tile ripple ---------- */
 function ripple(x, z){ return; tiles.forEach(tl => { const u = tl.userData; u.rw = Math.hypot(u.x - x, u.z - z) * 0.045; u.rip = 1; }); }
 /* ---------- player actions ---------- */
-const swift = () => 1 + (game.sym ? augV(3) : 0) + (U.gale && P.galeT > 0 ? val('gale') * P.gale : 0), swiftA = () => swift() + (U.plume ? val('plume') : 0); // walking, and slashing
+const swift = () => 1 + (U.gale && P.galeT > 0 ? val('gale') * P.gale : 0), swiftA = () => swift() + (U.plume ? val('plume') : 0); // walking, and slashing
 // the ring that bites its tail: off one edge of the board and in at the other
 function wrap(dx, dz){
   let x = P.x, z = P.z; while (inB(x - dx, z - dz)){ x -= dx; z -= dz; } while ((x !== P.x || z !== P.z) && !free(x, z)){ x += dx; z += dz; } if (x === P.x && z === P.z) return false;
@@ -1814,7 +1828,7 @@ function damage(f, from, amt = 1, why){
   f.hp -= amt; f.flash = 1; f.kick = 1; pips(f);
   if (f.hp > 0){ if (from) push(f, Math.sign(f.x - from[0]), Math.sign(f.z - from[1]), U.trident ? val('trident') : 1); return; }
   f.state = 'dead'; f.anim = null; if (f.ring) S.remove(f.ring, f.dot);
-  if (game.perk.turn && !f.boss && why !== 'ally' && !alone(f)) turnAlly(f);
+  if (aug.t[3] && !f.boss && why !== 'ally' && !alone(f)) turnAlly(f);
   else dying.push({g: f.g, t: 0, x: f.x, z: f.z, ax: Math.sign(f.x - P.x) || 0.01, az: Math.sign(f.z - P.z), type: f.boss ? 'king' : f.type, ct: f.type, boss: f.boss, bk: f.bk});
   game.kills++; gainGold(f); if (game.perk.tally && (game.tally = (game.tally || 0) + 1) % 10 === 0) dropCoins(f.x, f.z, 4, f.g.position.clone().setY(f.g.position.y + .4));
   if (U.gale){ P.gale = Math.min(3, (P.galeT > 0 ? P.gale : 0) + 1); P.galeT = 3; }
@@ -1828,33 +1842,44 @@ function damage(f, from, amt = 1, why){
   if (f.boss){ f.mark.visible = false; slowT = .6; zoomK = Math.max(zoomK, .1); sfx('clear'); if (!game.queue.some(t => t.includes('*boss')) && !foes.some(o => o.boss && o.state !== 'dead')) rout(); }
   else if (!game.queue.length && !foes.some(o => o !== f && o.state !== 'dead' && o.type !== 'block')){ slowT = 0.45; zoomK = Math.max(zoomK, 0.08); }
 }
-// the white banner: a slain piece stands up white, fights for two seconds, then falls for good. What it kills itself stays dead
-const ALLY_T = 2, ALLY_CD = .22;
+// the void: a slain piece stands up again, eaten through with purple, and fights the way its kind does, with its own strength, until its time is up. Nothing can hurt it, and what it kills stays dead
+const ALLY_CD = .22, ATK = {pawn: 1, bero: 1, knight: 2, bishop: 2, camel: 2, arch: 2, rider: 2, rook: 3, chanc: 3, queen: 4, amazon: 4}, allyM = voided(toon(0x7a4cc9, .66));
+const atkOf = type => Math.max(1, Math.round((ATK[type] || 1) * hpUp(game.wave))); // it grows with the rounds, like their health
 function turnAlly(f){
-  const g = piece(f.type, whiteM), big = f.big || 1; g.position.copy(tpos(f.x, f.z)); g.rotation.y = f.face; g.scale.setScalar(PS * big); S.remove(f.g); S.add(g);
-  allies.push({g, type: f.type, big, x: f.x, z: f.z, face: f.face, h: curH, life: ALLY_T, t: ALLY_CD, anim: null}); burst(g.position.clone(), 0xfdfcf8, 8);
+  const g = piece(f.type, allyM), big = f.big || 1; g.position.copy(tpos(f.x, f.z)); g.rotation.y = f.face; g.scale.setScalar(PS * big); S.remove(f.g); S.add(g);
+  allies.push({g, type: f.type, big, x: f.x, z: f.z, face: f.face, h: curH, life: augV(3), t: ALLY_CD, anim: null}); burst(g.position.clone(), VIO, 8); fxRing(tpos(f.x, f.z, .03), VIO, .7, .4, .8);
 }
 function clearAllies(){ while (allies.length) S.remove(allies.pop().g); }
+function allyHit(a, ts){ // everybody on these tiles
+  let hit = false; ts.forEach(([x, z]) => { const f = foeAt(x, z); if (!f || f.type === 'block' || f.npc || f.state === 'dead' || f.state === 'spawn') return; hit = true; withH(a.h, () => damage(f, null, atkOf(a.type), 'ally')); }); if (hit){ sfx('hit'); shake(.06); }
+}
 function allyAct(a){
   const es = foes.filter(f => f.type !== 'block' && !f.npc && f.state !== 'dead' && f.state !== 'spawn'); a.t = .1; if (!es.length) return;
   const d = f => Math.max(Math.abs(f.x - a.x), Math.abs(f.z - a.z)), from = tpos(a.x, a.z), jump = !!JUMPS[a.type];
-  // it strikes the way its kind does, and anything right beside it
   const open = f => { const n = d(f), sx = Math.sign(f.x - a.x), sz = Math.sign(f.z - a.z); for (let i = 1; i < n; i++) if (!free(a.x + sx * i, a.z + sz * i, a)) return false; return true; };
-  const f = es.filter(f => d(f) <= 1 || attackFrom(a.type, f.x, f.z).some(([x, z]) => x === a.x && z === a.z) && (jump || open(f))).sort((p, q) => d(p) - d(q))[0];
+  const leap = f => jump && JUMPS[a.type].some(([x, z]) => a.x + x === f.x && a.z + z === f.z);
+  const f = es.filter(f => attackFrom(a.type, f.x, f.z).some(([x, z]) => x === a.x && z === a.z) && (leap(f) || open(f))).sort((p, q) => d(p) - d(q))[0];
   if (f){
-    const n = d(f); a.look = [f.x, f.z];
-    if (n > 1){ const to = jump ? settle(a, f.x, f.z) : [f.x - Math.sign(f.x - a.x), f.z - Math.sign(f.z - a.z)]; a.x = to[0]; a.z = to[1]; }
-    const home = tpos(a.x, a.z), hit = tpos(f.x, f.z).lerp(home, n > 1 && jump ? 0 : .55);
-    animate(a, from, hit, .12 + n * .03, jump ? .6 : .1, () => {
-      if (f.state !== 'dead') withH(a.h, () => { damage(f, null, Math.max(1, hitAmt({}, true)), 'ally'); }); sfx('hit'); shake(.06);
-      animate(a, hit, home, .14, .1, () => { land(a); a.t = ALLY_CD; });
-    });
+    const sx = Math.sign(f.x - a.x), sz = Math.sign(f.z - a.z), rest = () => { land(a); a.t = ALLY_CD; }; a.look = [f.x, f.z];
+    if (leap(f)){ // lands on it, then springs back
+      const hit = tpos(f.x, f.z), at = [f.x, f.z]; animate(a, from, hit, .26, .9, () => { allyHit(a, [at]); animate(a, hit, tpos(a.x, a.z), .22, .5, rest); });
+    } else if (a.type === 'pawn' || a.type === 'bero'){ // all four sides at once
+      const ts = (a.type === 'pawn' ? DIAG : ORTH).map(([x, z]) => [a.x + x, a.z + z]).filter(q => inB(...q)), to = from.clone().add(new T.Vector3(sx * .3, 0, sz * .3));
+      animate(a, from, to, .1, .05, () => { ts.forEach(q => tileFlash(...q)); allyHit(a, ts); animate(a, to, from, .16, 0, rest); });
+    } else if (sx && sz){ // a line of light through everyone on the diagonal
+      const ts = []; for (let i = 1; i < N && inB(a.x + sx * i, a.z + sz * i); i++){ const o = foeAt(a.x + sx * i, a.z + sz * i); if (o && o.type === 'block') break; ts.push([a.x + sx * i, a.z + sz * i]); }
+      animate(a, from, from.clone(), .2, .14, () => { beam(a, ts, VIO); allyHit(a, ts); rest(); });
+    } else { // charges up to it
+      const n = d(f), at = [f.x, f.z]; a.x = f.x - sx; a.z = f.z - sz; const home = tpos(a.x, a.z), hit = home.clone().lerp(tpos(f.x, f.z), .4);
+      animate(a, from, hit, .08 + n * .035, 0, () => { allyHit(a, [at]); shake(.08); animate(a, hit, home, .14, .05, rest); });
+    }
     return;
   }
   const goals = es.flatMap(f => attackFrom(a.type, f.x, f.z).concat([[f.x, f.z]])), far = ([x, z]) => Math.min(...goals.map(([p, q]) => Math.abs(p - x) + Math.abs(q - z))), to = moves(a).sort((p, q) => far(p) - far(q))[0]; if (!to) return;
   a.look = to; [a.x, a.z] = to; animate(a, from, tpos(...to), .18, jump ? .6 : .16, () => { land(a); a.t = .08; });
 }
 function stepAllies(dt){
+  if (allies.length){ voidT.value += dt; if (!still) solo1(() => allies.forEach(a => { if (Math.random() > dt * 9) return; const m = new T.Mesh(GB.box, fxFlat(Math.random() < .5 ? VIO : 0x1a1024)), p = a.g.position, x = p.x + rnd(-.22, .22), z = p.z + rnd(-.22, .22), y = p.y + rnd(.05, .55); fxAdd(m, .7, k => { m.position.set(x, y + .45 * k, z); m.scale.setScalar(.06 * (1 - k) + .001); m.rotation.set(k * 3, k * 4, 0); }); })); }
   for (let i = allies.length - 1; i >= 0; i--){
     const a = allies[i]; a.life -= dt; a.t -= dt; if (a.anim) stepAnim(a, dt);
     if (!a.anim && (a.life <= 0 || game.state !== 'wave')){ allies.splice(i, 1); dying.push({g: a.g, t: 0, x: a.x, z: a.z, ax: Math.sin(a.face) || .01, az: Math.cos(a.face), type: a.type, ct: a.type, ally: true}); continue; }
@@ -2355,7 +2380,7 @@ const SYM = [
   {n: '해', c: '#e0393e', p: 'M12 7.2a4.8 4.8 0 1 0 0 9.6 4.8 4.8 0 0 0 0-9.6zM12.00 0.60L14.36 5.73L9.64 5.73zM20.06 3.94L18.10 9.24L14.76 5.90zM23.40 12.00L18.27 14.36L18.27 9.64zM20.06 20.06L14.76 18.10L18.10 14.76zM12.00 23.40L9.64 18.27L14.36 18.27zM3.94 20.06L5.90 14.76L9.24 18.10zM0.60 12.00L5.73 9.64L5.73 14.36zM3.94 3.94L9.24 5.90L5.90 9.24z', v: [0, 1, 2, 3], d: v => `공격력 +${v}`, w: '공격력', s: v => '+' + v},
   {n: '달', c: '#2f6bd0', p: 'M15.8 1.9A10.2 10.2 0 1 0 22 17.2 8.6 8.6 0 0 1 15.8 1.9z', v: [0, 1, 2, 4], d: v => `최대 체력 +${v}`, w: '최대 체력', s: v => '+' + v},
   {n: '별', c: '#dc9a12', p: 'M12 1.6l3.1 6.8 7.4.8-5.5 5 1.6 7.3L12 17.8l-6.6 3.7L7 14.2l-5.5-5 7.4-.8z', v: [0, .1, .2, .4], d: v => `치명타 확률 ${Math.round(v * 100)}%`, w: '치명타 확률', s: v => Math.round(v * 100) + '%'},
-  {n: '혜성', c: '#7a4cc9', p: 'M22.6 1.4L13 19.6A6 6 0 1 1 4.4 11z', v: [0, .1, .2, .35], d: v => `이동·베기 속도 +${Math.round(v * 100)}%`, w: '이동·베기 속도', s: v => '+' + Math.round(v * 100) + '%'}
+  {n: '공허', c: '#7a4cc9', p: 'M22.6 1.4L13 19.6A6 6 0 1 1 4.4 11z', v: [0, 1.5, 2.5, 4], d: v => `쓰러뜨린 적이 ${v}초 동안 같은 편`, w: '쓰러뜨린 적이 같은 편으로', s: v => v + '초'}
 ];
 const SLOTS = 8, HORN = 3, BOOM = 3, OBOL = 15;
 // cards go up to level 3 by getting the same one again. Level 1, 2, 3 of every number a card uses:
@@ -2767,7 +2792,6 @@ const TROPHY = {
   heart: ['흑왕의 심장', '최대 체력 +1, 체력 1 회복', () => { game.maxBase++; recalc(); heal(1); }], edge: ['부러진 흑검', '공격력 +1', null], get vault(){ return ['흑왕의 금고', `금화 ${vaultPay()}`, n => dropCoins(n.x, n.z, vaultPay(), n.g.position.clone().setY(n.g.position.y + .5))]; },
   deed: ['상인의 빚문서', '상점 가격 15% 할인', null], seal: ['재상의 인장', '상점의 새 물건 보기가 금화 0부터 시작', null], cloak: ['검은 망토', '맞은 뒤 무적 시간 +0.8초', null],
   key: ['성문 열쇠', '보물 상자에서 고를 카드 +1장', null], medal: ['기사단 훈장', '한 대도 맞지 않고 라운드를 넘기면 금화 4', null], tally: ['처형인의 장부', '적 10명을 처치할 때마다 금화 4', null],
-  turn: ['백왕의 깃발', '쓰러뜨린 적이 2초 동안 하얀 편이 되어 함께 싸운다', null],
   sandal: ['헤르메스의 샌들', '막아선 적과 돌기둥을 뛰어넘는다<br>바라보고 한 번 더 걸으면 넘는다', null], ouro: ['우로보로스의 고리', '보드 끝에서 한 번 더 걸으면 반대쪽 끝으로 나온다', null]};
 const FRIEND = ['항복한 폰', '다음 보스가 체력 80%로 시작한다'], perkInfo = k => TROPHY[k] || FRIEND;
 const chestN = () => Math.min(4, 2 + (U.lamp ? 1 : 0) + (game.perk.key ? 1 : 0));
@@ -2780,10 +2804,6 @@ function makeTrophy(k){
   if (k === 'seal'){ turned(q, 0x6a3b8f, [[0, .1], [.09, .1], [.05, .17], [.045, .24], [.085, .32], [.07, .4], [0, .43]]); rbox(q, GOLD1, .24, .07, .24, 0, .03, 0, .015); rbox(q, C.red, .2, .02, .2, 0, .015, 0, .004); }
   if (k === 'cloak'){ bit(q, 'cyl', WOOD2, .025, .5, .025, 0, .26, 0); turned(q, 0x34343f, [[.26, .02], [.2, .16], [.13, .34], [.15, .42], [.1, .48], [0, .5]]); bit(q, 'ball', GOLD1, .035, .035, .03, 0, .4, .14); bit(q, 'cyl', C.red, .265, .025, .265, 0, .03, 0); }
   if (k === 'friend'){ const p = piece('pawn', foeMat()); p.scale.setScalar(.62); p.rotation.x = .1; q.add(p); bit(q, 'cyl', WOOD1, .016, .62, .016, .21, .31, .08, 0, 0, -.14); const c = new T.Mesh(new T.ShapeGeometry(new T.Shape([[0, 0], [.27, .02], [.23, .1], [.27, .2], [0, .19]].map(v => new T.Vector2(...v)))), toon(0xfdfcf8, .8)); c.material.side = T.DoubleSide; c.position.set(.245, .43, .08); g.userData.cloth = c; q.add(c); }
-  if (k === 'turn'){ // a white standard hung from a gold crossbar, a black pawn on it
-    bit(q, 'cyl', WOOD2, .02, .66, .02, 0, .3, -.03); bit(q, 'cyl', GOLD1, .018, .4, .018, 0, .56, 0, 0, 0, Math.PI / 2); for (const x of [-1, 1]) bit(q, 'ball', GOLD1, .03, .03, .03, x * .2, .56, 0); bit(q, 'cone', GOLD1, .035, .09, .035, 0, .67, -.03);
-    solid(q, new T.Shape([[-.17, .55], [.17, .55], [.17, .14], [0, .05], [-.17, .14]].map(v => new T.Vector2(...v))), 0xfdfcf8, .025, 1, 0, 0, .01, 0, .002);
-    solid(q, new T.Shape([[-.085, .18], [.085, .18], [.085, .215], [.05, .235], [.028, .325], [.06, .325], [.06, .35], [-.06, .35], [-.06, .325], [-.028, .325], [-.05, .235], [-.085, .215]].map(v => new T.Vector2(...v))), INKY, .008, 1, 0, 0, .04, 0, .001); bit(q, 'ball', INKY, .055, .055, .012, 0, .39, .04); }
   if (k === 'loot'){ turned(q, 0xc39a5e, [[0, 0], [.17, .01], [.2, .1], [.16, .22], [.07, .28], [.1, .34], [0, .34]]); bit(q, 'cyl', C.red, .078, .035, .078, 0, .275, 0); coinsAt(q, 4, .26, 0, .05, .07); coinsAt(q, 2, -.2, 0, .18, .07); }
   if (k === 'key'){ const ringT = new T.Mesh(new T.TorusGeometry(.1, .028, 10, 28), tone(GOLD1)); ringT.position.y = .4; q.add(ringT); bit(q, 'cyl', GOLD1, .026, .3, .026, 0, .16, 0); bit(q, 'cyl', GOLD1, .042, .035, .042, 0, .285, 0); rbox(q, GOLD1, .11, .045, .04, .06, .03, 0, .008); rbox(q, GOLD1, .08, .045, .04, .045, .105, 0, .008); bit(q, 'ball', C.red, .035, .035, .035, 0, .4, 0); q.rotation.z = -.12; }
   if (k === 'medal'){ for (const x of [-1, 1]) rbox(q, C.red, .1, .26, .016, x * .055, .24, -.005, .004, 0, 0, x * -.22); bit(q, 'cyl', GOLD1, .15, .035, .15, 0, .15, .01, Math.PI / 2); for (let i = 0; i < 8; i++) bit(q, 'cone', GOLD1, .035, .07, .018, Math.sin(i * Math.PI / 4) * .165, .15 + Math.cos(i * Math.PI / 4) * .165, .01, 0, 0, -i * Math.PI / 4); bit(q, 'cyl', INKY, .1, .045, .1, 0, .15, .012, Math.PI / 2); bit(q, 'box', CREAM, .09, .09, .012, 0, .15, .036, 0, 0, Math.PI / 4); }
@@ -3232,7 +3252,7 @@ function stepShop(){
   const el = $('shop'), on = !!(room && room.npc && room.npc.merchant && !room.warp && game.state === 'rest' && !game.paused && room.t > .7 && near1(room.npc) && !(tut && tut.q && tut.q.noshop));
   if (room){ if (on && !room.open){ room.npc.g.userData.nod = 1; sfx('tick'); hideTip(); room.sel = Math.max(0, room.goods.findIndex(q => !q.sold)); } room.open = on; } el.classList.toggle('on', on); if (!on) return;
   const n = room.goods.length, gold = game.gold || 0, cur = room.goods[room.sel];
-  const h = `<div class="wares">${room.goods.map((q, i) => `<button data-i="${i}" class="${q.sold ? 'out' : costOf(q) > gold ? 'poor' : ''}">${q.item === MEND ? `<div class="tile" style="background:#e0393e">${iconSVG('mend')}</div>` : `<img src="${q.blind && !q.sold ? blindPic() : cardPic(q.item)}" alt="">${!q.blind && !q.sold && canUp(q.item.id) ? `<em class="lvb l${lev(q.item.id) + 1}">Lv${lev(q.item.id) + 1}</em>` : ''}`}<span class="pr">${iconSVG('coin')}${costOf(q)}</span><kbd>${i + 1}</kbd></button>`).join('')}</div><div class="say"></div>
+  const h = `<div class="wares">${room.goods.map((q, i) => `<button data-i="${i}" class="${q.sold ? 'out' : costOf(q) > gold ? 'poor' : ''}">${q.item === MEND ? `<div class="tile" style="background:#e0393e">${iconSVG('mend')}</div>` : `<img src="${q.blind && !q.sold ? blindPic() : cardPic(q.item)}" alt="">${!q.blind && !q.sold && canUp(q.item.id) ? '<svg class="upw" viewBox="0 0 24 24" aria-label="레벨 업"><path d="M12 3l8.500 9H15v9H9v-9H3.500z"/></svg>' : ''}`}<span class="pr">${iconSVG('coin')}${costOf(q)}</span><kbd>${i + 1}</kbd></button>`).join('')}</div><div class="say"></div>
     <div class="acts"><span class="pr">${iconSVG('coin')}${gold}</span><button data-i="${n}" class="${room.reroll > gold ? 'poor' : ''}">새 물건 ${iconSVG('coin')}${room.reroll}</button></div>`;
   const say = cur && !cur.sold ? cur.blind ? `<div><h4>밀봉된 카드</h4><p>무슨 카드인지는 사야 안다 · 값은 절반</p></div>` : `<div>${offer(cur.item)}</div>` : '';
   if (el.h !== h){ el.innerHTML = el.h = h; el.say = null; }
