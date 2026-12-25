@@ -355,7 +355,9 @@ body.paused #aug,body.paused #track{opacity:0!important;pointer-events:none}
 @media(max-width:560px){.duo img{height:92px}.code i{width:44px}}@media(prefers-reduced-motion:reduce){.duo img{animation:none!important}}
 @media(max-width:600px){#aug,body.floor #aug{top:96px;right:18px;gap:12px;zoom:.72}}@media(max-width:600px) and (max-height:1000px){#aug,body.floor #aug{top:100px;gap:9px;zoom:.62}}
 #ov .box{position:relative}#ov .hardp{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin:14px 0 0;display:flex;gap:18px;white-space:nowrap;font-size:14px;font-weight:600;color:var(--soft)}#ov .hardp b{color:var(--red);font-size:17px;font-weight:900}#ov.net .hardp{top:calc(100% - 22px)}
-.nm .l2{color:#7d8794}.nm .l3{color:#bd8206}.wares button .lvb{position:absolute;top:2px;right:0;font-style:normal;font-size:11px;font-weight:800;line-height:1;background:var(--red);color:#fff;border-radius:6px;padding:4px 6px}
+.nm .l2,.nm .l3{--a:#c3c8ce;--b:#747b84;--c:#b3b9c0;--d:#565c65;--g:rgba(150,160,172,.45);color:transparent;padding:2px 1px;margin:-2px -1px;-webkit-background-clip:text;background-clip:text;background-image:linear-gradient(105deg,transparent 45%,#fff 49%,#fff 51%,transparent 55%),linear-gradient(180deg,var(--a) 16%,var(--b) 50%,var(--c) 54%,var(--d) 88%);background-size:300% 100%,100% 100%;background-position:120% 0,0 0;-webkit-text-stroke:.35px var(--d);filter:drop-shadow(0 1px 2.5px var(--g));animation:glint 2.6s ease-in-out infinite}
+.nm .l3{--a:#f7c93f;--b:#c08008;--c:#eeb42a;--d:#935d00;--g:rgba(240,178,40,.5)}@keyframes glint{0%{background-position:100% 0,0 0}55%,100%{background-position:0% 0,0 0}}@media(prefers-reduced-motion:reduce){.nm .l2,.nm .l3{animation:none;background-position:62% 0,0 0}}
+.wares button .lvb{position:absolute;top:1px;right:-1px;font-style:normal;font-size:12px;font-weight:800;line-height:1;border-radius:7px;padding:4px 6px;color:#33383f;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.95) 50%,transparent 58%) 100% 0/300% 100%,linear-gradient(180deg,#f1f3f5,#b4bac2 52%,#d3d7dc 56%,#9aa1aa) 0 0/100% 100%;box-shadow:0 0 0 1px #7d858f,0 2px 4px rgba(30,30,40,.25);animation:glintb 2.6s ease-in-out infinite}.wares button .lvb.l3{color:#5a3800;background-image:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.95) 50%,transparent 58%),linear-gradient(180deg,#ffe79a,#eeb42a 52%,#f8cc55 56%,#d08f10);box-shadow:0 0 0 1px #a86f05,0 2px 4px rgba(80,50,0,.25)}@keyframes glintb{0%{background-position:100% 0,0 0}55%,100%{background-position:0% 0,0 0}}@media(prefers-reduced-motion:reduce){.wares button .lvb{animation:none}}
 </style>
 </head>
 <body class="boot">
@@ -2376,7 +2378,7 @@ const TXT = {
   aegis: x => `짝수 라운드마다 방어막으로 공격을 ${x}번 막는다<br>막아도 맞았을 때 효과가 발동한다`, obol: l => `맞으면 체력 대신 {금화 -${VAL.obol[l] + VAL.toll[l] * (game.tolls || 0)}}<br>{쓸 때마다 ${VAL.toll[l]}씩 비싸진다}`, apple: x => `적의 공격에 맞은 다른 적도 피해 ${x}`, ghost: [pc, x => `0.5초 뒤 ${x} 피해로 한 번 더 벤다`],
   bow: [pc, x => `벨 적이 없으면 화살을 쏴 ${x} 피해`], hydra: x => `벤 적은 3초 동안 1초마다 피해 ${x}`, sisy: x => `라운드마다 돌기둥 2개 추가<br>돌기둥을 밀어 적을 맞히면 피해 ${x}`, cerb: x => `한 번에 적 2명 이상을 베면 피해 +${x}`, leaf: x => `한 대도 안 맞고 라운드를 넘기면 체력 ${x} 회복`,
   midas: [pc, x => `처치한 적이 ${x} 확률로 금화 8을 더 떨군다`], scarab: x => `카드를 팔 때마다 체력 ${x} 회복`, banner: x => `체력이 1이면 베기 피해 ${x}배`, egg: x => `라운드를 넘길 때마다 이 카드의 판매가 +${x}`, cornu: x => `체력이 가득 찼을 때 회복하면 대신 금화 ${x}`, chain: [pc, x => `벤 적과 같은 종류의 적 모두에게 ${x} 피해`],
-  gale: [pc, x => `처치하면 3초 동안 이동·베기 속도 +${x}<br>최대 3번 중첩`], plume: [pc, x => `베기 속도 +${x}<br>{베기 피해 -1 (최소 1)}`], echo: [v => '+' + v.join(' / +'), x => `같은 적을 연달아 벨 때마다 피해가 커진다<br>${x}<br>다른 적을 베면 처음부터`], whet: x => `${x}번째 베기는 무조건 치명타`,
+  gale: [pc, x => `처치하면 3초 동안 이동·베기 속도 +${x}<br>최대 3번 중첩`], plume: [pc, x => `베기 속도 +${x}<br>{베기 피해 -1 (최소 1)}`], echo: [v => v[2], x => `같은 적을 벨 때마다 추가 데미지 ${x}까지`], whet: x => `${x}번째 베기는 무조건 치명타`,
   pick: [pc, x => `적을 벨 때마다 ${x} 확률로 금화 ${PICK}`], bolt: x => `4번 벨 때마다 가까운 적 3명에게 피해 ${x}`, sand: x => `처치하면 모든 적이 ${x}초 멈춘다 (5초에 1번)`, medusa: x => `맞거나 막으면 모든 적이 ${x}초 멈춘다`, boots: x => `적에게 부딪히면 그 적을 1칸 밀어내고 피해 ${x} (보스 제외)`,
   lyre: l => `연속 처치 제한 시간 2배<br>${['3연속부터 처치마다', '2연속부터 처치마다', '처치할 때마다'][l]} 금화 1`, anchor: x => `1초 멈춰 있다가 베면 피해 +${x}`, ring: x => `지닌 금화 25마다 베기 피해 +1 (최대 +${x})<br>{상점 가격 +50%}`, glass: x => `베기 피해 +${x}<br>{최대 체력 -2}`, contract: x => `베기 피해 ${x}배<br>{맞으면 체력 -2}`,
   curse: x => `적이 떨구는 금화 ${x}배<br>{적 속도 +15%}`, mask: x => `베기 피해 +${x}, 연속 처치마다 +1 더 (최대 +2)<br>{체력을 회복할 수 없다}`, pandora: x => `라운드를 넘길 때마다 금화 ${x}<br>{라운드마다 폰 3명 추가}`, flip: [pc, x => `베기 피해 2배<br>{${x} 확률로 빗나감}`]
@@ -2384,9 +2386,9 @@ const TXT = {
 const BYLV = ['spear', 'crescent', 'obol', 'lyre']; // these change their wording, not just a number
 function textOf(it, l, up){
   const t = TXT[it.id]; if (!t) return it.d0; if (BYLV.includes(it.id)) return t((up ? l + 1 : l) - 1);
-  const [f, w] = Array.isArray(t) ? t : [v => v, t], v = VAL[it.id]; return w(up ? it.id === 'echo' ? f(v[l]) : `${f(v[l - 1])} \u2192 ${f(v[l])}` : f(v[l - 1]));
+  const [f, w] = Array.isArray(t) ? t : [v => v, t], v = VAL[it.id]; return w(up ? `${f(v[l - 1])} \u2192 ${f(v[l])}` : f(v[l - 1]));
 }
-const allText = it => { const t = TXT[it.id]; if (!t || BYLV.includes(it.id) || it.id === 'echo') return textOf(it, 1); const [f, w] = Array.isArray(t) ? t : [v => v, t]; return w(VAL[it.id].map(f).join(' / ')); };
+const allText = it => { const t = TXT[it.id]; if (!t || BYLV.includes(it.id)) return textOf(it, 1); const [f, w] = Array.isArray(t) ? t : [v => v, t]; return w(VAL[it.id].map(f).join(' / ')); };
 const ITEMS = [
   {id: 'axe', name: '야만전사의 도끼', k: 's'},
   {id: 'dagger', name: '암살자의 단검', k: 's'},
@@ -3230,7 +3232,7 @@ function stepShop(){
   const el = $('shop'), on = !!(room && room.npc && room.npc.merchant && !room.warp && game.state === 'rest' && !game.paused && room.t > .7 && near1(room.npc) && !(tut && tut.q && tut.q.noshop));
   if (room){ if (on && !room.open){ room.npc.g.userData.nod = 1; sfx('tick'); hideTip(); room.sel = Math.max(0, room.goods.findIndex(q => !q.sold)); } room.open = on; } el.classList.toggle('on', on); if (!on) return;
   const n = room.goods.length, gold = game.gold || 0, cur = room.goods[room.sel];
-  const h = `<div class="wares">${room.goods.map((q, i) => `<button data-i="${i}" class="${q.sold ? 'out' : costOf(q) > gold ? 'poor' : ''}">${q.item === MEND ? `<div class="tile" style="background:#e0393e">${iconSVG('mend')}</div>` : `<img src="${q.blind && !q.sold ? blindPic() : cardPic(q.item)}" alt="">${!q.blind && !q.sold && canUp(q.item.id) ? '<em class="lvb">강화</em>' : ''}`}<span class="pr">${iconSVG('coin')}${costOf(q)}</span><kbd>${i + 1}</kbd></button>`).join('')}</div><div class="say"></div>
+  const h = `<div class="wares">${room.goods.map((q, i) => `<button data-i="${i}" class="${q.sold ? 'out' : costOf(q) > gold ? 'poor' : ''}">${q.item === MEND ? `<div class="tile" style="background:#e0393e">${iconSVG('mend')}</div>` : `<img src="${q.blind && !q.sold ? blindPic() : cardPic(q.item)}" alt="">${!q.blind && !q.sold && canUp(q.item.id) ? `<em class="lvb l${lev(q.item.id) + 1}">Lv${lev(q.item.id) + 1}</em>` : ''}`}<span class="pr">${iconSVG('coin')}${costOf(q)}</span><kbd>${i + 1}</kbd></button>`).join('')}</div><div class="say"></div>
     <div class="acts"><span class="pr">${iconSVG('coin')}${gold}</span><button data-i="${n}" class="${room.reroll > gold ? 'poor' : ''}">새 물건 ${iconSVG('coin')}${room.reroll}</button></div>`;
   const say = cur && !cur.sold ? cur.blind ? `<div><h4>밀봉된 카드</h4><p>무슨 카드인지는 사야 안다 · 값은 절반</p></div>` : `<div>${offer(cur.item)}</div>` : '';
   if (el.h !== h){ el.innerHTML = el.h = h; el.say = null; }
