@@ -355,7 +355,7 @@ body.paused #aug,body.paused #track{opacity:0!important;pointer-events:none}
 @media(max-width:560px){.duo img{height:92px}.code i{width:44px}}@media(prefers-reduced-motion:reduce){.duo img{animation:none!important}}
 @media(max-width:600px){#aug,body.floor #aug{top:96px;right:18px;gap:12px;zoom:.72}}@media(max-width:600px) and (max-height:1000px){#aug,body.floor #aug{top:100px;gap:9px;zoom:.62}}
 #ov .box{position:relative}#ov .hardp{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin:14px 0 0;display:flex;gap:18px;white-space:nowrap;font-size:14px;font-weight:600;color:var(--soft)}#ov .hardp b{color:var(--red);font-size:17px;font-weight:900}#ov.net .hardp{top:calc(100% - 22px)}
-.lv{font-style:normal;font-size:12px;font-weight:800;background:var(--ink);color:var(--paper);border-radius:6px;padding:2px 7px;margin-left:6px;vertical-align:2px;white-space:nowrap}.lv.mx{background:#e0a21f}.wares button .lvb{position:absolute;top:2px;right:0;font-style:normal;font-size:11px;font-weight:800;line-height:1;background:var(--red);color:#fff;border-radius:6px;padding:4px 6px}
+.nm .l2{color:#7d8794}.nm .l3{color:#bd8206}.wares button .lvb{position:absolute;top:2px;right:0;font-style:normal;font-size:11px;font-weight:800;line-height:1;background:var(--red);color:#fff;border-radius:6px;padding:4px 6px}
 </style>
 </head>
 <body class="boot">
@@ -2363,7 +2363,7 @@ const VAL = {axe: [2, 3, 4], dagger: [2, 3, 4], scythe: [.3, .37, .45], eye: [.2
   bow: [.5, .65, .8], hydra: [1, 2, 3], sisy: [6, 8, 10], cerb: [2, 3, 4], leaf: [1, 2, 3], midas: [.1, .13, .16], scarab: [1, 2, 3], banner: [2, 2.3, 2.6], egg: [4, 6, 8], cornu: [4, 6, 8], chain: [.5, .6, .7], gale: [.1, .13, .16], plume: [.4, .5, .6], echo: [[1, 2, 3], [2, 3, 4], [2, 4, 6]], whet: [5, 4, 3], pick: [.1, .13, .16], bolt: [3, 4, 5], sand: [1, 1.3, 1.6], medusa: [2, 2.4, 2.8], boots: [1, 2, 3], lyre: [3, 2, 1], anchor: [5, 6, 8],
   ring: [3, 4, 5], glass: [3, 4, 5], contract: [2, 2.3, 2.6], curse: [2, 2.3, 2.6], mask: [2, 3, 4], pandora: [8, 12, 16], flip: [.3, .25, .2], spear: [1, 2, 2], crescent: [1, 2, 3]};
 const maxLv = id => ['bell', 'ariad', 'valh', 'lamp'].includes(id) ? 1 : 3, val = (id, l = U[id]) => VAL[id][Math.max(0, Math.min(3, l) - 1)];
-const lev = id => owned(id) ? (game.lvs && game.lvs[id]) || 1 : 0, canUp = id => !!owned(id) && lev(id) < maxLv(id), nextLv = it => it === MEND ? 1 : lev(it.id) + 1;
+const lev = id => owned(id) ? (game.lvs && game.lvs[id]) || 1 : 0, canUp = id => !!owned(id) && lev(id) < maxLv(id);
 const pc = v => Math.round(v * 100) + '%';
 // how a card reads: x is its number at one level, or "now \u2192 next" when it is about to go up
 const TXT = {
@@ -2900,7 +2900,7 @@ function pickRoom(){
 }
 const occupy = (x, z, g, extra) => { const f = Object.assign({type: 'block', npc: true, x, z, g, state: 'block', hp: 1, maxhp: 1}, extra || {}); foes.push(f); return f; };
 function addPed(x, z, item, price){
-  const g = new T.Group(), sp = new T.Group(), f = flatPlane(0.84, 1.15, cardTex(item, nextLv(item)), Math.PI / 4), sh = flatPlane(0.84, 1.15, cardSh, Math.PI / 4);
+  const g = new T.Group(), sp = new T.Group(), f = flatPlane(0.84, 1.15, cardTex(item), Math.PI / 4), sh = flatPlane(0.84, 1.15, cardSh, Math.PI / 4);
   sh.material.opacity = 0.22; sh.position.set(0.04, 0.006, -0.04); f.position.y = 0.01; f.renderOrder = 1; sp.add(f); sp.position.y = 0.02; g.add(sh, sp); g.userData.flat = true; if (item !== MEND && symsOf(item.id).length) { const c = SYM[symOf(item.id)].c, m = k => new T.Color(c).lerp(new T.Color(CREAM), k); Object.assign(g.userData, {ground: [m(.62), m(.42), '', '']}); }
   g.position.copy(tpos(x, z)); S.add(g); room.objs.push(g); if (game.state === 'rest' && room.t > 0) place(g, 0, x, z);
   const p = {x, z, g, sp, sh, item, price, sold: false, gone: false}; room.peds.push(p);
@@ -3231,7 +3231,7 @@ function stepShop(){
   const el = $('shop'), on = !!(room && room.npc && room.npc.merchant && !room.warp && game.state === 'rest' && !game.paused && room.t > .7 && near1(room.npc) && !(tut && tut.q && tut.q.noshop));
   if (room){ if (on && !room.open){ room.npc.g.userData.nod = 1; sfx('tick'); hideTip(); room.sel = Math.max(0, room.goods.findIndex(q => !q.sold)); } room.open = on; } el.classList.toggle('on', on); if (!on) return;
   const n = room.goods.length, gold = game.gold || 0, cur = room.goods[room.sel];
-  const h = `<div class="wares">${room.goods.map((q, i) => `<button data-i="${i}" class="${q.sold ? 'out' : costOf(q) > gold ? 'poor' : ''}">${q.item === MEND ? `<div class="tile" style="background:#e0393e">${iconSVG('mend')}</div>` : `<img src="${q.blind && !q.sold ? blindPic() : cardPic(q.item, q.sold ? undefined : nextLv(q.item))}" alt="">${!q.blind && !q.sold && canUp(q.item.id) ? '<em class="lvb">강화</em>' : ''}`}<span class="pr">${iconSVG('coin')}${costOf(q)}</span><kbd>${i + 1}</kbd></button>`).join('')}</div><div class="say"></div>
+  const h = `<div class="wares">${room.goods.map((q, i) => `<button data-i="${i}" class="${q.sold ? 'out' : costOf(q) > gold ? 'poor' : ''}">${q.item === MEND ? `<div class="tile" style="background:#e0393e">${iconSVG('mend')}</div>` : `<img src="${q.blind && !q.sold ? blindPic() : cardPic(q.item)}" alt="">${!q.blind && !q.sold && canUp(q.item.id) ? '<em class="lvb">강화</em>' : ''}`}<span class="pr">${iconSVG('coin')}${costOf(q)}</span><kbd>${i + 1}</kbd></button>`).join('')}</div><div class="say"></div>
     <div class="acts"><span class="pr">${iconSVG('coin')}${gold}</span><button data-i="${n}" class="${room.reroll > gold ? 'poor' : ''}">새 물건 ${iconSVG('coin')}${room.reroll}</button></div>`;
   const say = cur && !cur.sold ? cur.blind ? `<div><h4>밀봉된 카드</h4><p>무슨 카드인지는 사야 안다 · 값은 절반</p></div>` : `<div>${offer(cur.item)}</div>` : '';
   if (el.h !== h){ el.innerHTML = el.h = h; el.say = null; }
@@ -3892,12 +3892,12 @@ const handC = mkCanvas(256, 128), handTx = canvasTex(handC[0]), handP = flatPlan
 // relics: cards laid along the board; hover reads them
 let pileOrder = [], cardFrom = null; const sold3 = [];
 const cards3 = new Map(), cardT = {}, cardSh = (() => { const [c, g] = mkCanvas(128, 176); g.fillStyle = '#000'; g.beginPath(); g.roundRect(2, 2, 124, 172, 16); g.fill(); return canvasTex(c); })();
-function cardTex(it, l = lev(it.id) || 1){
+function cardTex(it){
   const sy = symsOf(it.id), act = sy.length ? symOf(it.id) : -1, oth = sy.find(q => q !== act);
-  const key = [it.id, act, oth, l].join(); if (cardT[key]) return cardT[key];
+  const key = [it.id, act, oth].join(); if (cardT[key]) return cardT[key];
   const [c, g] = mkCanvas(384, 528), ip = ICON_D[it.id] && new Path2D(ICON_D[it.id]), z = 262, ix = 192 - z / 2, iy = 214 - z / 2;
   const icon = (dy, f) => { if (!ip) return; g.save(); g.translate(ix, iy + dy); g.scale(z / 512, z / 512); g.fillStyle = f; g.fill(ip); g.restore(); };
-  g.fillStyle = l > 2 ? '#f2bd3c' : '#faf8f3'; g.beginPath(); g.roundRect(3, 3, 378, 522, 46); g.fill(); g.save(); g.beginPath(); g.roundRect(20, 20, 344, 488, 31); g.clip();
+  g.fillStyle = '#faf8f3'; g.beginPath(); g.roundRect(3, 3, 378, 522, 46); g.fill(); g.save(); g.beginPath(); g.roundRect(20, 20, 344, 488, 31); g.clip();
   const side = (s, low) => {
     const col = s < 0 ? '#1c1c1f' : SYM[s].c; g.save();
     if (oth != null){ g.beginPath(); g.moveTo(0, 304); g.lineTo(384, 224); g.lineTo(384, low ? 528 : 0); g.lineTo(0, low ? 528 : 0); g.closePath(); g.clip(); }
@@ -3905,10 +3905,9 @@ function cardTex(it, l = lev(it.id) || 1){
     icon(9, 'rgba(0,0,0,.24)'); icon(0, '#fdfcf9'); g.restore();
   };
   side(act, false); if (oth != null) side(oth, true);
-  if (l > 1) for (let i = 0; i < l; i++){ const x = 192 + (i - (l - 1) / 2) * 74; g.beginPath(); g.arc(x, 440, 25, 0, 7); g.fillStyle = 'rgba(0,0,0,.28)'; g.fill(); g.beginPath(); g.arc(x, 435, 25, 0, 7); g.fillStyle = '#fdfcf9'; g.fill(); }
   g.restore(); return cardT[key] = canvasTex(c);
 }
-const cardPic = (it, l) => { const t = cardTex(it, l); return t.url || (t.url = t.image.toDataURL()); };
+const cardPic = it => { const t = cardTex(it); return t.url || (t.url = t.image.toDataURL()); };
 // a card can fill up with red stripes while it is being sold, and catch the light when it is picked up
 function cardSkin(m){
   const u = m.userData.u = {uFill: {value: 0}, uSheen: {value: 9}};
@@ -4019,8 +4018,8 @@ const tierOf = n => n >= 6 ? 3 : n >= 4 ? 2 : n >= 2 ? 1 : 0;
 const num = t => t.replace(/[+-]?\d+(\.\d+)?(%|배|칸|장|초|명|개|번째|번|연속)?/g, '<i>$&</i>').replace(/\{([^}]*)\}/g, '<strong class="bad">$1</strong>').replace(/남은 (횟수|기회)/g, m => lo(m));
 // a card only says which colour it is; what the colours do is in the list on the right
 const suitLines = id => symsOf(id).map(s => symSVG(s, owned(id) && symOf(id) !== s ? 'dim' : '')).join('');
-const lvTag = l => l > 1 ? `<em class="lv${l > 2 ? ' mx' : ''}">${l > 2 ? '최대 레벨' : '레벨 ' + l}</em>` : '';
-const cardBody = (it, up) => `<h4 class="nm">${it.name}${it === MEND ? '' : suitLines(it.id) + lvTag(lev(it.id) + (up ? 1 : 0))}</h4><p>${num(it === MEND ? it.d : textOf(it, lev(it.id) || 1, up))}</p>`, offer = it => cardBody(it, it !== MEND && canUp(it.id));
+// the level shows in the name alone: silver at 2, gold at 3
+const cardBody = (it, up) => `<h4 class="nm"><span class="l${it === MEND ? 1 : lev(it.id) + (up ? 1 : 0)}">${it.name}</span>${it === MEND ? '' : suitLines(it.id)}</h4><p>${num(it === MEND ? it.d : textOf(it, lev(it.id) || 1, up))}</p>`, offer = it => cardBody(it, it !== MEND && canUp(it.id));
 const KEY = touchOnly ? '탭' : 'Space', price = n => `<span class="pr">${iconSVG('coin')}${n}</span>`;
 const act = (label, n) => `<aside>${n != null ? price(n) : ''}<kbd>${KEY}</kbd><small>${label}</small></aside>`;
 // portraits for the book: every boss and every trophy as it stands on the board
@@ -4076,7 +4075,7 @@ let sheetAt = null; // the object the panel sits beside
 function sheetHTML(){
   if (game.paused || game.state === 'title' || game.state === 'over') return '';
   const pic = it => `<img src="${cardPic(it)}" alt="">`, tile = (k, c) => `<div class="tile" style="background:${c}">${iconSVG(k)}</div>`, box = (k, c, h, p, a) => `${tile(k, c)}<div class="body"><h4>${h}</h4><p>${num(p)}</p></div>${a}`;
-  const ped = p => `${p.item === MEND ? tile('mend', '#e0393e') : `<img src="${cardPic(p.item, nextLv(p.item))}" alt="">`}<div class="body">${offer(p.item)}</div>${p.x === P.x && p.z === P.z ? act(p.item !== MEND && canUp(p.item.id) ? '강화' : p.price ? '사기' : '갖기', p.price || null) : p.price ? `<aside>${price(p.price)}</aside>` : ''}`;
+  const ped = p => `${p.item === MEND ? tile('mend', '#e0393e') : `<img src="${cardPic(p.item)}" alt="">`}<div class="body">${offer(p.item)}</div>${p.x === P.x && p.z === P.z ? act(p.item !== MEND && canUp(p.item.id) ? '강화' : p.price ? '사기' : '갖기', p.price || null) : p.price ? `<aside>${price(p.price)}</aside>` : ''}`;
   if (tut && tut.q && tut.q.noshop) return '';
   if (hoverId && owned(hoverId)) return sheetAt = cards3.get(hoverId)?.o, `${pic(byId[hoverId])}<div class="body">${cardBody(byId[hoverId])}</div>${game.state === 'rest' ? `<aside><small>꾹 눌러 판매</small>${price(sellOf(hoverId))}</aside>` : ''}`;
   if (hoverTr && shelf.includes(hoverTr)){ const q = perkInfo(hoverTr.k); return sheetAt = hoverTr.o, `<div class="body"><h4>${q[0]}</h4><p>${num(q[1])}</p></div>`; }
