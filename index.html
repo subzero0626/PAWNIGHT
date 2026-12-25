@@ -695,7 +695,6 @@ function setTheme(i){
     else { g.position.set(X(x), PLATE_Y, X(z)); g.rotation.y = Math.floor(rnd(0, 4)) * Math.PI / 2; }
     S.add(g); props.push({o: g, x, z}); place(g, wait + 0.15 + rand() * 0.05, null, null, true);
   });
-  if (!first) say(th.name, th.sub);
 }
 function stepScenery(real){
   for (let i = lifting.length - 1; i >= 0; i--){
@@ -1150,7 +1149,7 @@ function splitHydra(f){
 function think(f){
   if (f.bk === 'hydra' && (f.gen || 0) < 2 && f.hp <= f.maxhp * .55 && f.hp >= 4) splitHydra(f);
   if (f.boss){
-    if (!f.rage && f.hp <= f.maxhp / 2 && !(f.bk === 'hydra' && (f.gen || 0) < 2)){ f.rage = true; f.flash = 1.6; shake(0.3); sfx('start'); burst(f.g.position.clone(), C.red, 30); say(BOSS[f.bk], '분노했다 · 공격이 거세진다'); }
+    if (!f.rage && f.hp <= f.maxhp / 2 && !(f.bk === 'hydra' && (f.gen || 0) < 2)){ f.rage = true; f.flash = 1.6; shake(0.3); sfx('start'); burst(f.g.position.clone(), C.red, 30); }
     if ((f.sp = (f.sp || 0) + 1) >= (f.rage || f.gen || f.bk === 'stalker' || f.bk === 'drum' || f.bk === 'clock' ? 2 : 3)){
       f.sp = 0; const p = bossPlan(f);
       if (p === 'done'){ f.t = 0.9; return; }
@@ -2047,9 +2046,8 @@ function startWave(){
   formation(nx.form); heroes().forEach(h => withH(h, () => { recalc(); Object.assign(P, {ward: U.aegis && game.wave % 2 === 0 ? val('aegis') : 0, stay: 0, shellUp: false, riposte: false}); }));
   game.total = game.queue.length + foes.filter(f => f.state === 'spawn').length; game.qt = 0.4;
   const bossQ = nx.queue.concat(foes.filter(f => f.boss).map(f => f.type + '*boss:' + f.bk)).filter(t => t.includes('*boss')), bossW = bossQ.length > 0;
-  banner(roundH(game.wave), bossW ? `${[...new Set(bossQ)].map(t => BOSS[t.split(':')[1]]).filter((t, i, a) => a.indexOf(t) === i).join(', ')}${game.aid === game.wave ? ' · 항복한 폰의 도움' : ''}` : ''); ui(); bar(); sfx('start'); ripple(P.x, P.z);
+  $('ov').innerHTML = ''; ui(); bar(); sfx('start'); ripple(P.x, P.z);
   if (bossW){ document.body.classList.add('bosswave'); setTimeout(() => document.body.classList.remove('bosswave'), 1400); shake(0.15); }
-  if (game.wave === 1 && !tipped && !best){ tipped = true; say('빨간 칸', '곧 공격받는 칸이다. 비켜서라');  }
 }
 /* ---------- the first visit: the pawn itself shows how to play ---------- */
 // each step says something. With ok() it waits until the player has really done it, without it Space or a click goes on
@@ -2535,7 +2533,7 @@ function grant(c, paid = 0){
   if (c === MEND){ heal(2); sfx('clear'); return; }
   if (owned(c.id)){ if (!canUp(c.id)) return; // the same card once more: it goes up a level
     const l = game.lvs[c.id] = lev(c.id) + 1, k = mine() && cards3.get(c.id); game.paid[c.id] = (game.paid[c.id] || 0) + (paid || Math.round(cardPrice())); recalc(); cardFrom = null; sfx('clear'); ripple(P.x, P.z);
-    if (k){ k.spin = 1; k.u.uSheen.value = -.4; burst(k.o.getWorldPosition(new T.Vector3()), GOLD1, 8 + l * 5); if (!met.has('lvup')){ meet('lvup'); say('레벨 업', '같은 카드를 다시 얻으면 3레벨까지 강해진다'); } } ui(); return; }
+    if (k){ k.spin = 1; k.u.uSheen.value = -.4; burst(k.o.getWorldPosition(new T.Vector3()), GOLD1, 8 + l * 5); } ui(); return; }
   game.lvs[c.id] = 1; game.hand.push(c.id); game.paid[c.id] = paid || Math.round(cardPrice()); const was = aug.t.slice(); recalc();
   sfx('clear'); ripple(P.x, P.z); augNews(was); ui();
   if (game.hand.length >= SLOTS) achieve('many'); if (aug.t.includes(3)) achieve('sync');
@@ -3247,9 +3245,11 @@ function reroll(){
   game.gold -= room.reroll; room.reroll++; sfx('tick'); room.npc.g.userData.nod = 1;
   room.goods = seal1(wares(Math.min(U.lamp ? 4 : 3, room.goods.length)).map(item => ({item}))); ui();
 }
+const shutShop = () => { if (!room || !room.open || tut) return; room.off = me().st.x + ',' + me().st.z; sfx('tick'); };
 // the wares are out on the counter: stand beside the keeper and you see them
 function stepShop(){
-  const el = $('shop'), on = !!(room && room.npc && room.npc.merchant && !room.warp && game.state === 'rest' && !game.paused && room.t > .7 && near1(room.npc) && !(tut && tut.q && tut.q.noshop));
+  const el = $('shop'), on = !!(room && room.npc && room.npc.merchant && !room.warp && game.state === 'rest' && !game.paused && room.t > .7 && near1(room.npc) && !(tut && tut.q && tut.q.noshop)) && room.off !== P.x + ',' + P.z;
+  if (room && room.off && room.off !== P.x + ',' + P.z) room.off = null;
   if (room){ if (on && !room.open){ room.npc.g.userData.nod = 1; sfx('tick'); hideTip(); room.sel = Math.max(0, room.goods.findIndex(q => !q.sold)); } room.open = on; } el.classList.toggle('on', on); if (!on) return;
   const n = room.goods.length, gold = game.gold || 0, cur = room.goods[room.sel];
   const h = `<div class="wares">${room.goods.map((q, i) => `<button data-i="${i}" class="${q.sold ? 'out' : costOf(q) > gold ? 'poor' : ''}">${q.item === MEND ? `<div class="tile" style="background:#e0393e">${iconSVG('mend')}</div>` : `<img src="${q.blind && !q.sold ? blindPic() : cardPic(q.item)}" alt="">${!q.blind && !q.sold && canUp(q.item.id) ? '<svg class="upw" viewBox="0 0 24 24" aria-label="레벨 업"><path d="M12 3l8.500 9H15v9H9v-9H3.500z"/></svg>' : ''}`}<span class="pr">${iconSVG('coin')}${costOf(q)}</span><kbd>${i + 1}</kbd></button>`).join('')}</div><div class="say"></div>
@@ -3353,7 +3353,6 @@ const ACH = [['mercy', '자비', '항복한 폰을 살려준다'], ['fork', '험
 let got = new Set(); try { got = new Set(JSON.parse(localStorage.getItem('last-pawn-ach') || '[]')); } catch(e) {}
 function achieve(id){
   if (got.has(id) || !mine()) return; got.add(id); try { localStorage.setItem('last-pawn-ach', JSON.stringify([...got])); } catch(e) {}
-  const a = ACH.find(q => q[0] === id); say('업적 · ' + a[1], a[2]); sfx('clear');
 }
 
 /* ---------- ui ---------- */
@@ -3361,9 +3360,9 @@ const INTRO = {b_clock: ['검은 시계탑', '보스 · 시곗바늘처럼 도�
 const seen = new Set(); let toastT = null, met = new Set(); try { met = new Set(JSON.parse(localStorage.getItem('last-pawn-met') || '[]')); } catch(e) {}
 function meet(t){ if (met.has(t)) return; met.add(t); try { localStorage.setItem('last-pawn-met', JSON.stringify([...met])); } catch(e) {} }
 function toast(type){
-  if (met.has(type)) return; meet(type); say(INTRO[type][0], INTRO[type][1].replace('보스 · ', ''));
+  meet(type);
 }
-const sayQ = [];
+const sayQ = []; // only for losing the other player online
 function say(a, b){ if (tut) return; sayQ.push([a, b]); if (sayQ.length === 1) nextSay(); }
 function nextSay(){
   const el = $('toast'), m = sayQ[0]; if (!m) return;
@@ -3385,11 +3384,6 @@ function ui(){
   const ah = game.sym ? SYM.map((q, i) => { const n = aug.n[i], t = aug.t[i]; return n ? `<div class="sy${performance.now() - augUp[i] < 700 && augUp[i] ? ' up' : ''}"><em style="background:${q.c}">${symSVG(i)}<span class="tp got"><b style="color:${q.c}">${q.n}</b>${q.w}</span></em><span class="ga">${[1, 2, 3].map(k => `<span class="z" style="color:${q.c}">${gauge(i, k - 1)}<span class="tp${k <= t ? ' got' : ''}"><b><i style="color:${q.c}">${q.n}</i> ${lo(`${k * 2}장 이상`)}</b>${q.w} ${q.s(q.v[k])}</span></span>`).join('')}</span>${ofN(Math.min(n, 6), 6)}</div>` : ''; }).join('') : '';
   if ($('aug').h !== ah) $('aug').innerHTML = $('aug').h = ah;
   if (!$('gold').querySelector('svg')) $('gold').firstChild.innerHTML = iconSVG('coin');
-}
-let bannerT = null;
-function banner(t, sub){
-  $('ov').innerHTML = `<div class="box"><div class="banner">${t}</div>${sub ? `<p class="sub">${sub}</p>` : ''}</div>`;
-  clearTimeout(bannerT); bannerT = setTimeout(() => { if (game.state === 'wave' && !game.paused) $('ov').innerHTML = ''; }, 1300);
 }
 const decor = [];
 function setDecor(on){
@@ -3473,7 +3467,6 @@ function firstLook(){
 function mark4(){
   game.won = true; achieve('win'); if (hard) achieve('hard');
   const n = wins() + 1; try { localStorage.setItem('last-pawn-wins', n); } catch(e) {}
-  if (n === 1) say('하드 모드 해금', '처음 화면에서 켤 수 있다');
 }
 function runFacts(){
   const u = Object.entries(game.used || {}).sort((a, b) => b[1] - a[1])[0], out = [], tm = Math.round(game.time || 0);
@@ -3607,6 +3600,12 @@ addEventListener('keydown', e => {
   else if (k === 't' && game.state === 'over') toTitle();
 });
 $('pz').addEventListener('pointerdown', e => { e.preventDefault(); if (['wave', 'clear', 'rest'].includes(game.state)) pause(); });
+// a press outside an open window closes it
+addEventListener('pointerdown', e => {
+  if (e.button || e.target.closest('#pz')) return; const inside = [...document.querySelectorAll('#ov .box > *, #cmenu.on')].some(q => { const b = q.getBoundingClientRect(); return e.clientX > b.left - 14 && e.clientX < b.right + 14 && e.clientY > b.top - 14 && e.clientY < b.bottom + 14; }); if (inside) return;
+  if (game.paused) pause(); else if (menu === 'patch' || menu === 'codex') $('back').click(); else if ($('cmenu').classList.contains('on')) $('cmenu').classList.remove('on'); else return;
+  e.preventDefault(); e.stopPropagation();
+}, true);
 const ray3 = new T.Raycaster(), mp = new T.Vector2();
 addEventListener('pointerdown', () => au(), true);
 R.domElement.addEventListener('contextmenu', e => e.preventDefault());
@@ -3618,7 +3617,7 @@ R.domElement.addEventListener('pointerdown', e => {
   if (e.pointerType === 'mouse'){
     // mouse: left click slashes, same as Space
     if (game.state === 'title' || game.paused || cardClick(e) || e.button !== 0) return;
-    if (room && room.open) return; // a stray click on the board never buys anything
+    if (room && room.open) return void shutShop(); // a click on the board puts the wares away and never buys anything
     swingCmd();
     return;
   }
@@ -3661,6 +3660,8 @@ addEventListener('pointermove', e => {
 addEventListener('pointerup', e => {
   if (!touch || e.pointerId !== touch.id) return; const t = touch; touch = null; clearTimeout(t.timer); if (t.moved || game.paused) return;
   if (t.card){ hoverId = t.card; if (!t.hold && t.was === t.card) cmd('f', t.card); return; } // first tap reads the card, the next one changes its colour
+  if (room && room.open && !tut) return void shutShop();
+  if (t.was && game.state === 'rest') return; // that tap only put the card's text away
   tapSlash(t.tile);
 });
 addEventListener('pointercancel', e => { if (touch && e.pointerId === touch.id){ clearTimeout(touch.timer); touch = null; hideTip(); }
@@ -3688,7 +3689,7 @@ function runCmd(h, a){
 // a swing beside the merchant buys what this player has picked
 let holding = false; const endHold = () => { if (holding){ holding = false; cmd('h', 0); } };
 addEventListener('keyup', e => { if (e.key === ' ' || e.key.toLowerCase() === 'j') endHold(); }); for (const q of ['pointerup', 'pointercancel', 'blur']) addEventListener(q, endHold);
-const swingCmd = () => { const st = me().st, n = room && room.npc; if (net && helping(me())){ if (!holding){ holding = true; cmd('h', 1); } if (game.state === 'rest') return; } if (net && game.state === 'rest' && n && n.merchant && !room.warp && Math.max(Math.abs(st.x - n.x), Math.abs(st.z - n.z)) === 1) cmd('u', room.sel); else cmd('s'); };
+const swingCmd = () => { const st = me().st, n = room && room.npc; if (room && room.off){ room.off = null; return; } if (net && helping(me())){ if (!holding){ holding = true; cmd('h', 1); } if (game.state === 'rest') return; } if (net && game.state === 'rest' && n && n.merchant && !room.warp && Math.max(Math.abs(st.x - n.x), Math.abs(st.z - n.z)) === 1) cmd('u', room.sel); else cmd('s'); };
 
 /* ---------- online ---------- */
 // Both computers play the same game from the same numbers and only trade key presses, each one booked a few ticks ahead.
@@ -4237,7 +4238,7 @@ function step(real){
   // waves
   if (game.state === 'wave'){
     if (game.queue.length){ game.qt -= dt; if (game.qt <= 0){ if (foes.filter(o => o.state !== 'dead' && o.type !== 'block').length < capAlive() && spawn(game.queue[0])) game.queue.shift(); game.qt = rnd(.4, 1.1) * (coop ? .6 : 1); } }
-    else if (!tut && !foes.some(f => f.state !== 'dead' && f.type !== 'block') && !dying.some(d => d.type === 'king')){ game.state = 'clear'; const prize = game.prize; game.prize = null; heroes().forEach(h => withH(h, () => { givePrize(prize); if (game.perk.medal && game.hurtW !== game.wave) dropCoins(P.x, P.z, 4); if (P.hp === 1) achieve('edge'); if (game.wave % 5 === 0 && game.hurtW !== game.wave) achieve('clean'); })); foes = foes.filter(f => f.type === 'block'); if (game.wave % 5 === 0) banner(bossesAt(game.wave).map(k => BOSS[k]).join(', ') + ' 격파'); else $('ov').innerHTML = ''; sfx('clear'); ripple(P.x, P.z); game.extra = game.wave % 5 === 0 ? 1 : 0; heroes().forEach((h, i) => withH(h, () => { const c = (i ? 0 : 3) + (U.pandora ? val('pandora') : 0); if (c) dropCoins(P.x, P.z, c, tpos(P.x, P.z, 2.2)); if (U.egg) game.paid.egg = (game.paid.egg || 0) + 2 * val('egg'); if (U.leaf && game.hurtW !== game.wave) heal(val('leaf')); recalc(); if (game.extra) heal(1); if (U.grail && game.wave % 2 === 0) heal(val('grail')); })); clearFx(); ui(); const after = () => { if (game.state !== 'clear') return; if (game.wave === 20 && !game.won) mark4(); showShop(); }; later(1300, after); }
+    else if (!tut && !foes.some(f => f.state !== 'dead' && f.type !== 'block') && !dying.some(d => d.type === 'king')){ game.state = 'clear'; const prize = game.prize; game.prize = null; heroes().forEach(h => withH(h, () => { givePrize(prize); if (game.perk.medal && game.hurtW !== game.wave) dropCoins(P.x, P.z, 4); if (P.hp === 1) achieve('edge'); if (game.wave % 5 === 0 && game.hurtW !== game.wave) achieve('clean'); })); foes = foes.filter(f => f.type === 'block'); $('ov').innerHTML = ''; sfx('clear'); ripple(P.x, P.z); game.extra = game.wave % 5 === 0 ? 1 : 0; heroes().forEach((h, i) => withH(h, () => { const c = (i ? 0 : 3) + (U.pandora ? val('pandora') : 0); if (c) dropCoins(P.x, P.z, c, tpos(P.x, P.z, 2.2)); if (U.egg) game.paid.egg = (game.paid.egg || 0) + 2 * val('egg'); if (U.leaf && game.hurtW !== game.wave) heal(val('leaf')); recalc(); if (game.extra) heal(1); if (U.grail && game.wave % 2 === 0) heal(val('grail')); })); clearFx(); ui(); const after = () => { if (game.state !== 'clear') return; if (game.wave === 20 && !game.won) mark4(); showShop(); }; later(1300, after); }
   }
 
   if (game.state === 'wave' || game.state === 'clear') game.time = (game.time || 0) + real;
