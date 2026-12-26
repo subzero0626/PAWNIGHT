@@ -2118,12 +2118,12 @@ function damage(f, from, amt = 1, why){
   else if (!game.queue.length && !foes.some(o => o !== f && o.state !== 'dead' && o.type !== 'block')){ slowT = 0.45; zoomK = Math.max(zoomK, 0.08); }
 }
 // the void: a slain piece stands up again, eaten through with purple, and fights the way its kind does, with its own strength, until its time is up. Nothing can hurt it, and what it kills stays dead
-const ALLY_CD = .22, ATK = {pawn: 1, bero: 1, knight: 2, bishop: 2, camel: 2, arch: 2, rider: 2, rook: 3, chanc: 3, queen: 4, amazon: 4}, allyM = voided(toon(0x7a4cc9, .66));
+const ALLY_CD = .55, ATK = {pawn: 1, bero: 1, knight: 2, bishop: 2, camel: 2, arch: 2, rider: 2, rook: 3, chanc: 3, queen: 4, amazon: 4}, allyM = voided(toon(0x7a4cc9, .66));
 const ALLY_K = .7; // the void hits a little softer than the piece did in life
 const atkOf = type => Math.max(1, Math.round((ATK[type] || 1) * hpUp(game.wave) * ALLY_K)); // it grows with the rounds, like their health
 function turnAlly(f){
   const g = piece(f.type, allyM), big = f.big || 1; g.position.copy(tpos(f.x, f.z)); g.rotation.y = f.face; g.scale.setScalar(PS * big); S.remove(f.g); S.add(g);
-  allies.push({g, type: f.type, big, x: f.x, z: f.z, face: f.face, h: curH, life: augV(3), t: ALLY_CD, anim: null}); burst(g.position.clone(), VIO, 8); fxRing(tpos(f.x, f.z, .03), VIO, .7, .4, .8);
+  allies.push({g, type: f.type, big, x: f.x, z: f.z, face: f.face, h: curH, life: augV(3), t: .22, anim: null}); burst(g.position.clone(), VIO, 8); fxRing(tpos(f.x, f.z, .03), VIO, .7, .4, .8);
 }
 function clearAllies(){ while (allies.length) S.remove(allies.pop().g); }
 function allyHit(a, ts){ // everybody on these tiles
