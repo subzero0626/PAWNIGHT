@@ -328,7 +328,18 @@ h4.nm{display:flex;align-items:center;gap:6px}h4.nm .sym{width:21px;height:21px;
 .patch ul{text-align:left;list-style:none;margin:18px auto 0;padding:20px 24px;background:var(--paper);border-radius:12px;max-width:440px;display:grid;gap:9px;font-size:15px}.patch li{display:flex;gap:10px}.patch li::before{content:'';flex:none;width:7px;height:7px;margin-top:7px;background:var(--ink);transform:rotate(45deg)}
 #nets{left:50%;top:50%;transform:translate(-50%,-50%);background:var(--ink);color:var(--paper);font-weight:700;padding:10px 18px;border-radius:10px;z-index:9}#nets:empty{display:none}
 #ov.dim:has(.patch){background:rgba(228,226,221,.97)}
-#pz{position:fixed;top:118px;left:max(16px,calc(var(--vw) * 2));width:44px;height:44px;border:0;padding:0;background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer;z-index:3}#pz svg{width:30px;height:30px;transition:transform .15s}#pz:hover svg{transform:scale(1.12)}#pz:focus-visible{outline:3px solid var(--red);border-radius:10px}body.floor #pz{top:max(16px,calc(var(--vw) * 2))}body.t #pz,body:has(#ov.dim) #pz{display:none}
+#pz{position:fixed;top:118px;left:max(16px,calc(var(--vw) * 2));width:44px;height:44px;border:0;padding:0;background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer;z-index:3}#pz svg{width:30px;height:30px;transition:transform .15s}#pz:hover svg{transform:scale(1.12)}#pz:focus-visible{outline:3px solid var(--red);border-radius:10px}body.floor #pz{top:max(16px,calc(var(--vw) * 2))}body.t #pz,body:has(#ov.dim) #pz,body.t #mate,body:has(#ov.dim) #mate{display:none}
+#mate{position:fixed;top:170px;left:max(16px,calc(var(--vw) * 2));display:flex;align-items:center;gap:8px;z-index:3;pointer-events:none}#mate:empty{display:none}body.floor #mate{top:calc(max(16px,calc(var(--vw) * 2)) + 54px)}#mate img{width:44px;height:50px;object-fit:contain;display:block}#mate span{display:flex;flex-wrap:wrap;gap:3px;max-width:105px}#mate i{width:18px;height:18px}#mate svg{display:block;width:100%;height:100%;fill:var(--red)}#mate i.e svg{fill:rgba(0,0,0,.14)}#mate.dn img{transform:rotate(90deg)}
+.end{width:min(440px,calc(var(--vw) * 100 - 32px));box-sizing:border-box;background:#fbfaf7;border-radius:24px;box-shadow:0 6px 0 #cfccc4;padding:22px 24px 24px;animation:endc .34s cubic-bezier(.2,.8,.3,1)}@keyframes endc{from{opacity:0;transform:translateY(26px)}}
+.end .hd{display:flex;align-items:flex-end;justify-content:center;gap:22px}.end.co .hd{justify-content:space-between}.end .pw{width:96px;display:grid;justify-items:center;gap:4px;font-size:14px;font-weight:800;color:var(--ink)}.end .pw img{height:96px;width:96px;object-fit:contain;box-sizing:border-box;padding:4px 0 8px;display:block;border-radius:16px;background:#dcd9d2}.end .pw:first-child img{background:#bfd2f4}.end .pw:last-child img{transform:scaleX(-1)}
+.end .rd{display:grid;justify-items:center;align-self:center;font-size:14px;font-weight:700;color:var(--soft)}#ov .end h2{color:var(--ink);font-size:76px;font-weight:900;line-height:.98}.end .rd em{font-style:normal;font-size:12px;font-weight:800;color:#fff;background:#2f6fdb;border-radius:20px;padding:4px 11px;margin-top:5px}
+#ov .end .by{margin:12px 0 0;font-size:14px;color:var(--soft)}#ov .end .by b{color:var(--ink)}
+.end .tl{display:grid;grid-template-columns:repeat(3,1fr);margin-top:16px;border-radius:14px;overflow:hidden;font-size:12px;font-weight:600;color:#65625c}.end .tl div{background:#efede7;padding:10px 4px 9px}.end .tl div:nth-child(2){background:#e0ddd5}.end .tl b{display:block;font-size:22px;font-weight:800;color:var(--ink);line-height:1.15}
+.shr{display:grid;gap:12px;margin-top:18px}#ov .shr p{display:grid;grid-template-columns:1fr auto 1fr;align-items:baseline;margin:0 4px 5px;font-size:13px;color:var(--ink)}.shr p i{font-style:normal;text-align:left;font-weight:600;color:#65625c}.shr p i:last-child{text-align:right}
+.shr u{display:flex;justify-content:space-between;align-items:center;height:30px;border-radius:9px;overflow:hidden;text-decoration:none;padding:0 11px;color:#fff;font-size:15px;font-weight:800;position:relative;background:#6f6c66}.shr u::before{content:'';position:absolute;left:0;top:0;bottom:0;width:var(--q);background:#2f6fdb;border-right:3px solid #fbfaf7;box-sizing:border-box;animation:shr .6s calc(.2s + var(--i) * .08s) backwards cubic-bezier(.2,.8,.3,1)}@keyframes shr{from{width:50%}}.shr s{position:relative;text-decoration:none}
+.end .fan{margin:20px 0 0}.end .fan img{width:58px}.end .bs{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:8px;margin-top:20px}.end .bs button{border:0;border-radius:13px;height:50px;padding:0 4px;background:#e2dfd8;color:var(--ink);font:800 15px Pretendard,sans-serif;cursor:pointer;white-space:nowrap}.end .bs button:hover{background:#d8d4cb}.end .bs .b0{background:var(--ink);color:#fff}.end .bs .b0:hover{background:#33312e}.end .bs button:focus-visible{outline:3px solid #2f6fdb;outline-offset:2px}
+@media(max-height:640px) and (min-width:640px){.end{width:min(760px,calc(var(--vw) * 100 - 32px));display:grid;grid-template-columns:1fr 1fr;column-gap:26px;grid-auto-flow:row;align-items:center;padding:16px 22px 18px}.end>*{grid-column:1}.end .shr{grid-column:2;grid-row:1/span 4;margin:0;gap:8px}.end:not(.co) .fan{grid-column:2;grid-row:1/span 3}.end .bs{grid-column:1/-1;margin-top:12px}.end .bs button{height:42px}.end .pw img{height:80px}#ov .end h2{font-size:58px}#ov .end .by{margin-top:6px}.end .tl{margin-top:10px}.end .fan{margin-top:10px}.end .fan img{width:42px}}
+@media(max-width:440px){.end{padding:20px 16px 18px}.end .bs button{font-size:14px}.end .fan img{width:52px}}@media(prefers-reduced-motion:reduce){.end,.shr u::before{animation:none}}
 .seg{display:inline-flex;background:var(--paper);border-radius:12px;padding:4px;margin-top:14px}.seg button{border:0;background:none;border-radius:9px;padding:9px 24px;font:700 15px Pretendard,sans-serif;color:var(--soft);cursor:pointer}.seg button.on{background:var(--ink);color:var(--paper)}.seg button.r.on{background:var(--red)}
 .go{margin-top:34px;height:60px;min-width:232px;padding:0 26px;border:0;border-radius:16px;display:inline-flex;align-items:center;justify-content:center;gap:12px;font:800 20px Pretendard,sans-serif;cursor:pointer;background:#fbfaf7;color:var(--ink);box-shadow:0 5px 0 #cfccc4;transition:background .18s,color .18s,box-shadow .18s,transform .12s}.go:hover{transform:translateY(-2px)}.go:active{transform:translateY(4px);box-shadow:0 1px 0 #cfccc4}.go:focus-visible,.logo .i:focus-visible{outline:3px solid var(--ink);outline-offset:4px;border-radius:14px}
 .go.m1{background:#e0393e;color:#fff;box-shadow:0 5px 0 #a8262b}.go.m2{background:#2f6fdb;color:#fff;box-shadow:0 5px 0 #1f4f9f}.go.shut{background:#c9a4a2;box-shadow:0 5px 0 #a98482}.go svg{width:20px;height:20px}.go.no{animation:no .3s}
@@ -371,6 +382,7 @@ body.down #stage canvas{filter:grayscale(.75) brightness(.92);transition:filter 
 #ov.net #jf{display:flex;gap:0;width:232px;height:60px;border-radius:16px;background:#fbfaf7;box-shadow:0 5px 0 #cfccc4}#ov.net #code{flex:1;min-width:0;width:auto;background:none;border-radius:16px 0 0 16px;font-size:20px;padding:0 0 0 20px;text-align:left}#ov.net #code::placeholder{font-size:17px}#ov.net #code:focus-visible{outline:0}#ov.net #jf:focus-within{outline:3px solid #2f6fdb}#ov.net #jf button{width:54px;border:0;background:none;color:#2f6fdb;cursor:pointer;display:grid;place-items:center}#jf svg{width:24px;height:24px}#code.nick{text-transform:none;letter-spacing:0}
 .duo{display:flex;justify-content:center;gap:10px}.duo img{display:block;height:112px;width:auto}.duo .wait img{filter:brightness(0);opacity:.1;animation:duo 1.1s ease-in-out infinite alternate}@keyframes duo{to{opacity:.2}}.duo .drop img{transform-origin:50% 100%;animation:ddrop .36s cubic-bezier(.5,0,1,.6)}@keyframes ddrop{0%{transform:translateY(-60px) rotate(-5deg);opacity:0}45%{transform:rotate(-4deg);opacity:1}72%{transform:rotate(1.500deg)}}
 #ov.net .code{display:flex;justify-content:center;gap:7px;margin:14px 0 0;letter-spacing:0}.code i{font-style:normal;font-size:28px;font-weight:800;width:48px;height:54px;border-radius:10px;display:grid;place-items:center;background:#fbfaf7;box-shadow:0 4px 0 #cfccc4}.code i:nth-child(even){background:#d9d6cf;box-shadow:0 4px 0 #b5b1a8}
+#ov .lt{position:absolute;bottom:0;width:340px;padding:20px 18px 18px;visibility:hidden;opacity:0;transform:translateY(8px);transition:opacity .14s,transform .14s,visibility .14s;pointer-events:none;z-index:4}#ov .lt.a{right:calc(50% + 152px)}#ov .lt.b{left:calc(50% + 152px)}.duo .on{cursor:pointer}@media(hover:hover){#ov .duo:has(.a:hover)~.lt.a,#ov .duo:has(.b:hover)~.lt.b{visibility:visible;opacity:1;transform:none}}#ov .duo:has(.a.tap)~.lt.a,#ov .duo:has(.b.tap)~.lt.b{visibility:visible;opacity:1;transform:none}@media(max-width:960px){#ov .lt.a,#ov .lt.b{left:50%;right:auto;margin-left:-170px;bottom:calc(100% + 12px)}}
 #ov.net .duo~.go{margin-top:24px}#ov.net .seg{display:flex;width:max-content;margin:16px auto 0}
 body.paused #aug,body.paused #track{opacity:0!important;pointer-events:none}
 #ov.lite h2{font-weight:900}#ov.lite .go{margin-top:26px}
@@ -398,7 +410,7 @@ body.paused #aug,body.paused #track{opacity:0!important;pointer-events:none}
 <div class="hud" id="aug"></div>
 <div id="cmenu"></div>
 <div class="hud" id="keys"><i style="grid-area:a">A</i><i style="grid-area:w">W</i><i style="grid-area:s">S</i><i style="grid-area:d">D</i></div>
-<div class="hud" id="nets"></div><div id="sheet"></div><div id="shop"></div><div id="flash"></div><div id="low"></div>
+<div id="mate"></div><div class="hud" id="nets"></div><div id="sheet"></div><div id="shop"></div><div id="flash"></div><div id="low"></div>
 <div id="ov"></div><div id="ver"></div><div id="note" role="status"></div><div id="got" role="status"></div>
 <div id="spot"></div><div id="guide"><div class="bub"><div id="gsay" role="status"></div><i class="nx"></i></div><div class="who"><div id="gpic"></div></div></div><div id="point"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 8h26L20 33z" fill="#e0393e" stroke="#fdfcf8" stroke-width="5" stroke-linejoin="round" paint-order="stroke"/></svg></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -930,7 +942,7 @@ function makeHero(bodyM, st){
 const H1 = makeHero(whiteM, {x: 5, z: 6, fx: 0, fz: -1, hp: 5, max: 5, inv: 0, anim: null, cd: 0, dcd: 0, face: Math.PI, q: null});
 const H2 = makeHero(grayM, {x: 6, z: 6, fx: 0, fz: 1, hp: 5, max: 5, inv: 0, anim: null, cd: 0, dcd: 0, face: 0, q: null});
 // what belongs to one player: cards, relics, coins and all they count. game.hand and the like always mean the acting player's
-const OWN = () => ({gold: 0, hand: [], lvs: {}, paid: {}, face: {}, sym: null, blade: 0, perk: {}, tally: 0, tolls: 0, moonPeak: 0, maxBase: 5, hurtW: 0, peak: 0, sandT: 0});
+const OWN = () => ({gold: 0, hand: [], lvs: {}, paid: {}, face: {}, sym: null, blade: 0, perk: {}, tally: 0, tolls: 0, moonPeak: 0, maxBase: 5, hurtW: 0, peak: 0, sandT: 0, dealt: 0, felled: 0, spent: 0, hits: 0});
 for (const h of [H1, H2]) h.kit = {v: OWN(), U: {}, aug: {n: [0, 0, 0, 0], t: [0, 0, 0, 0]}};
 let U, aug;
 H2.pg.visible = H2.blob.visible = false;
@@ -1319,7 +1331,9 @@ const shake = a => { if (!still){ shakeA = Math.max(shakeA, a); zoomK = Math.max
 let zoomK = 0, slowT = 0;
 const parts = [];
 const partG = new T.BoxGeometry(0.07, 0.07, 0.07), partM = {};
-function burst(pos, color, n = 14){
+// sparks never draw from the numbers both players share: some of them fly on one screen only
+function burst(pos, color, n = 14){ solo1(() => burst1(pos, color, n)); }
+function burst1(pos, color, n){
   for (let i = 0; i < n; i++){
     const m = new T.Mesh(partG, partM[color] || (partM[color] = std(color, 0.6))); m.castShadow = true;
     m.position.copy(pos).add(new T.Vector3(rnd(-.15, .15), rnd(.2, .7), rnd(-.15, .15)));
@@ -1396,7 +1410,7 @@ let AC = null, muted = false;
 try { muted = localStorage.getItem('last-pawn-mute') === '1'; } catch(e) {}
 function au(){ if (!AC){ try { AC = new (window.AudioContext || window.webkitAudioContext)(); for (const k of ['sb', 'mb']){ AC[k] = AC.createGain(); AC[k].connect(AC.destination); } volSet(); } catch(e) { return null; } } if (AC.state === 'suspended') AC.resume().catch(() => {}); return AC; }
 let noiseBuf = null;
-function noise(){ if (!noiseBuf){ noiseBuf = AC.createBuffer(1, AC.sampleRate * 0.5, AC.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = rand() * 2 - 1; } return noiseBuf; }
+function noise(){ if (!noiseBuf) solo1(() => { noiseBuf = AC.createBuffer(1, AC.sampleRate * 0.5, AC.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = rand() * 2 - 1; }); return noiseBuf; }
 function sfx(kind, v = 1){ solo1(() => sfx1(kind, v)); }
 function sfx1(kind, v){
   if (muted || !AC || AC.state !== 'running') return;
@@ -1566,7 +1580,7 @@ function doHits(){
   ts.map(([a, b]) => [a, b, foeAt(a, b)]).forEach(([a, b, f]) => {
     tileFlash(a, b); if (f && f.pot){ breakPot(f); any = true; return; } if (f && f.aim && room && room.aim){ hitAim(f); any = true; return; }
     if (f && f.type !== 'block' && f.state !== 'spawn' && f.state !== 'dead'){
-      const n = hitAmt(f) + (many ? val('cerb') : 0); cut.set(f, n); at = f; if (U.hydra){ f.pois = 3; f.poisT = 1; f.poisD = val('hydra'); } damage(f, [P.x, P.z], n); any = hit = true;
+      const n = hitAmt(f) + (many ? val('cerb') : 0); cut.set(f, n); at = f; if (U.hydra){ f.pois = 3; f.poisT = 1; f.poisD = val('hydra'); f.poisH = curH; } damage(f, [P.x, P.z], n); any = hit = true;
     }
   });
   if (U.echo && real){ const i = curH === H1 ? 0 : 1; foes.forEach(o => { if (cut.has(o)){ o.ec = o.ec || [0, 0]; o.ec[i] = Math.min(3, o.ec[i] + 1); } else if (o.ec) o.ec[i] = 0; }); }
@@ -1625,7 +1639,8 @@ function stepFx(dt){
 const fxRingG = new T.RingGeometry(.84, 1, 56), discG = new T.CircleGeometry(1, 40), arcG = new T.RingGeometry(.42, .98, 40, 1, 0, 1.9); [fxRingG, discG, arcG].forEach(g => g.rotateX(-Math.PI / 2));
 function fxRing(p, color, r, d = .4, o = .8, wait = 0){ const m = new T.Mesh(fxRingG, fxFlat(color, o)); m.position.copy(p); m.renderOrder = 3; return fxAdd(m, d, k => { m.scale.setScalar(Math.max(.01, r * ease3(k))); m.material.opacity = o * (1 - k * k); }, wait); }
 const starG = (() => { const s = new T.Shape(); for (let i = 0; i < 8; i++){ const a = i * Math.PI / 4, q = i % 2 ? .3 : 1; s[i ? 'lineTo' : 'moveTo'](Math.sin(a) * q, Math.cos(a) * q); } s.closePath(); const g = new T.ExtrudeGeometry(s, {depth: .16, bevelEnabled: true, bevelThickness: .05, bevelSize: .05, bevelSegments: 1}); g.translate(0, 0, -.08); return g; })();
-function fxStar(p, color, r = .3, d = .3){ const m = new T.Mesh(starG, fxFlat(color)); m.position.copy(p).add(new T.Vector3(.3, .2, .3)); m.renderOrder = 4; const a = rnd(-.4, .4); return fxAdd(m, d, k => { m.scale.setScalar(Math.max(.001, r * popK(k))); m.rotation.set(-.5, Math.PI / 4, a + k * .7, 'YXZ'); }); }
+function fxStar(p, color, r = .3, d = .3){ return solo1(() => fxStar1(p, color, r, d)); }
+function fxStar1(p, color, r, d){ const m = new T.Mesh(starG, fxFlat(color)); m.position.copy(p).add(new T.Vector3(.3, .2, .3)); m.renderOrder = 4; const a = rnd(-.4, .4); return fxAdd(m, d, k => { m.scale.setScalar(Math.max(.001, r * popK(k))); m.rotation.set(-.5, Math.PI / 4, a + k * .7, 'YXZ'); }); }
 const fire = [[0, 0xfff6cf], [.14, 0xffd24a], [.32, 0xff8a2b], [.52, 0xd8412f], [.72, 0x5b5552], [1, 0x8d8983]].map(([k, c]) => [k, new T.Color(c)]);
 function fireAt(k, out){ let i = 1; while (i < fire.length - 1 && fire[i][0] < k) i++; const a = fire[i - 1], b = fire[i]; return out.copy(a[1]).lerp(b[1], Math.min(1, Math.max(0, (k - a[0]) / (b[0] - a[0])))); }
 // a white flash, a ball of fire that turns to smoke, a ring along the floor, sparks and a scorched tile
@@ -1664,9 +1679,11 @@ function fxThorns(p){ for (let i = 0; i < 12; i++){ const a = i * Math.PI / 6, m
 function fxPhoenix(p){ for (let i = 0; i < 16; i++){ const m = new T.Mesh(GB.cone, fxToon([0xffd24a, 0xff8a2b, 0xe0393e][i % 3])), a = i * 2.4; fxAdd(m, .7, k => { const q = .55 * (1 - k * .5); m.position.set(p.x + Math.cos(a + k * 5) * q, p.y + .15 + k * 1.7, p.z + Math.sin(a + k * 5) * q); m.scale.set(.075, Math.max(.001, .4 * Math.sin(k * Math.PI)), .075); }, i * .03); } fxRing(p.clone().setY(p.y + .05), 0xffb02e, 1.7, .6); fxRing(p.clone().setY(p.y + .05), C.red, 1.3, .6, .8, .15); }
 function fxDome(g, color, d){ const m = new T.Mesh(GB.ball, fxFlat(color, .3)); m.renderOrder = 3; fxAdd(m, d, k => { m.position.set(g.position.x, g.position.y + .45, g.position.z); m.scale.setScalar(.68 * Math.min(1, k * 14 + .2)); m.material.opacity = (.2 + .1 * Math.sin(k * d * 9)) * Math.min(1, (1 - k) * 6); }); }
 function fxCoin(p){ const g = new T.Group(); bit(g, 'cyl', GOLD1, .16, .035, .16); bit(g, 'cyl', 0xf0cf74, .11, .045, .11); fxAdd(g, .6, k => { g.position.set(p.x, p.y + 1.1 + Math.sin(k * Math.PI) * .6, p.z); g.rotation.set(k * 16, Math.PI / 4, 0); g.scale.setScalar(k > .85 ? Math.max(.001, (1 - k) / .15) : 1); }); }
-function fxBubbles(p, color){ for (let i = 0; i < 6; i++){ const m = new T.Mesh(GB.ball, fxToon(color)), a = i * 1.05, q = rnd(.12, .3), w = rnd(.06, .12); fxAdd(m, rnd(.45, .75), k => { m.position.set(p.x + Math.cos(a) * q, p.y + .3 + k * .9, p.z + Math.sin(a) * q); m.scale.setScalar(Math.max(.001, w * Math.sin(Math.min(1, k + .15) * Math.PI))); }, i * .04); } }
+function fxBubbles(p, color){ solo1(() => fxBubbles1(p, color)); }
+function fxBubbles1(p, color){ for (let i = 0; i < 6; i++){ const m = new T.Mesh(GB.ball, fxToon(color)), a = i * 1.05, q = rnd(.12, .3), w = rnd(.06, .12); fxAdd(m, rnd(.45, .75), k => { m.position.set(p.x + Math.cos(a) * q, p.y + .3 + k * .9, p.z + Math.sin(a) * q); m.scale.setScalar(Math.max(.001, w * Math.sin(Math.min(1, k + .15) * Math.PI))); }, i * .04); } }
 function fxApple(p){ const g = new T.Group(); bit(g, 'ball', GOLD1, .13, .12, .13); bit(g, 'cyl', WOOD2, .012, .09, .012, 0, .14, 0); bit(g, 'ball', 0x6f9a3e, .05, .015, .025, .05, .16, 0, 0, 0, .4); fxAdd(g, .5, k => { g.position.set(p.x, p.y + 1.15 + ease3(k) * .3, p.z); g.rotation.y = k * 7; g.scale.setScalar(Math.max(.001, popK(k))); }); }
-function strike(f){ // lightning: a jagged bar from above
+function strike(f){ solo1(() => strike1(f)); }
+function strike1(f){ // lightning: a jagged bar from above
   const at = tpos(f.x, f.z); let p = at.clone().setY(at.y + 3.2);
   for (let i = 1; i <= 5; i++){ const q = at.clone().setY(at.y + 3.2 * (1 - i / 5)); if (i < 5){ q.x += rnd(-.22, .22); q.z += rnd(-.22, .22); } const m = new T.Mesh(new T.BoxGeometry(.07, .07, p.distanceTo(q) + .04), basic(0xffd45e, .95)); m.position.copy(p).lerp(q, .5); m.lookAt(q); S.add(m); beams.push({m, life: .26, o: 4}); p = q; }
   fxRing(at.clone().setY(at.y + .05), 0xffd45e, .95, .35); fxStar(at.clone().setY(at.y + .35), 0xfff3c4, .5, .22); burst(at.setY(at.y + .3), 0xffd45e, 9); sfx('hit'); shake(.08);
@@ -1838,12 +1855,12 @@ function damage(f, from, amt = 1, why){
   dmgText(Math.round(amt), f.g.position.clone().setY(f.g.position.y + 1.2 * f.g.scale.y), crit); // just above the health bar
   if (U.bell && !f.boss && f.hp > amt && alone(f)){ amt = f.hp; toll(f); }
   if (exec) reap(f); if (crit) fxStar(f.g.position.clone().setY(f.g.position.y + .6), 0xffc83a, .42, .34); if (why === 'bump') fxStar(f.g.position.clone().setY(f.g.position.y + .4), 0xffffff, .26); if (why === 'apple') fxApple(f.g.position);
-  f.hp -= amt; f.flash = 1; f.kick = 1; pips(f);
+  game.dealt += Math.max(0, Math.min(amt, f.hp)); f.hp -= amt; f.flash = 1; f.kick = 1; pips(f);
   if (f.hp > 0){ if (from) push(f, Math.sign(f.x - from[0]), Math.sign(f.z - from[1]), U.trident ? 2 : 1); return; }
   f.state = 'dead'; f.anim = null; if (f.ring) S.remove(f.ring, f.dot);
   if (aug.t[3] && !f.boss && why !== 'ally' && !alone(f)) turnAlly(f);
   else dying.push({g: f.g, t: 0, x: f.x, z: f.z, ax: Math.sign(f.x - P.x) || 0.01, az: Math.sign(f.z - P.z), type: f.boss ? 'king' : f.type, ct: f.type, boss: f.boss, bk: f.bk});
-  game.kills++; gainGold(f); if (game.perk.tally && (game.tally = (game.tally || 0) + 1) % 10 === 0) dropCoins(f.x, f.z, 10, f.g.position.clone().setY(f.g.position.y + .4));
+  game.kills++; game.felled++; gainGold(f); if (game.perk.tally && (game.tally = (game.tally || 0) + 1) % 10 === 0) dropCoins(f.x, f.z, 10);
   if (U.gale){ P.gale = Math.min(3, (P.galeT > 0 ? P.gale : 0) + 1); P.galeT = 3; }
   if (U.cup && rand() < val('cup')) heal(1);
   if (U.midas && rand() < val('midas')){ dropCoins(f.x, f.z, 10); burst(f.g.position.clone().setY(f.g.position.y + .4), GOLD1, 20); }
@@ -1913,11 +1930,12 @@ function rout(){
   });
   bar(); ui();
 }
-const hpUp = w => w > 20 ? hpUp(20) + (w - 20) * .25 : 1 + (w - 1) * 0.06 + (w - 1) ** 2 * 0.006; // enemy health by wave, a steady climb once the run is won
+const TOUGH = 1.35, FEW = .7, COOPB = 2; // fewer pieces, each one sturdier; bosses have twice the health for two
+const hpUp = w => w > 20 ? hpUp(20) + (w - 20) * .25 * TOUGH : (1 + (w - 1) * 0.06 + (w - 1) ** 2 * 0.006) * TOUGH; // enemy health by wave, a steady climb once the run is won
 const GOLD = {pawn: 1, knight: 2, bishop: 2, rook: 3, queen: 5, king: 10};
 function gainGold(f){
   let g = (GOLD[f.type] || 1) * (f.af === 'gild' ? 3 : 1) + (f.boss ? 6 : 0);
-  g = g * (U.tooth ? 1 + val('tooth') : 1) * (U.curse ? val('curse') : 1) * (coop ? .55 : 1); g = coop ? Math.floor(g) + (gr() < g % 1 ? 1 : 0) : Math.round(g); if (!g) return; // for two there are twice the foes and each coin counts for both
+  g = g * (U.tooth ? 1 + val('tooth') : 1) * (U.curse ? val('curse') : 1) * (f.boss ? (coop ? .55 : 1) : coop ? .8 : 1.4); g = Math.floor(g) + (gr() < g % 1 ? 1 : 0); if (!g) return; // fewer pieces, so each is worth more; for two each coin counts for both
  
   dropCoins(f.x, f.z, g);
 }
@@ -1928,7 +1946,7 @@ const coins = [];
 let coinPitch = 0, coinPT = 0;
 function dropCoins(x, z, total, from){
   const n = Math.max(1, Math.min(total, 7)); let left = total;
-  const o = from ? from.clone() : tpos(x, z, 0.45);
+  const o = from ? net ? tpos(x, z, .9) : from.clone() : tpos(x, z, 0.45); // online never from a drawn height, that differs with the player's settings
   for (let i = 0; i < n; i++){
     const val = i === n - 1 ? left : Math.floor(total / n); left -= val;
     const m = new T.Group(); m.add(new T.Mesh(coinG, coinM), new T.Mesh(coinEdgeG, coinM)); m.children[0].castShadow = true;
@@ -1986,7 +2004,7 @@ function hurt(src){
     P.inv = safe(0.8); shake(0.12); sfx('land'); burst(pg.position.clone(), 0xffd45e, 8); fxGuard(pg.position.clone()); thorns(); return;
   }
   if (U.obol && game.gold >= obolCost()){ const cost = obolCost(); game.gold -= cost; game.tolls = (game.tolls || 0) + 1; P.inv = safe(1.1); shake(0.16); sfx('coin'); burst(pg.position.clone(), 0xe0b048, 14); ui(); thorns(); return; }
-  game.hurtW = game.wave; P.hp = Math.max(0, P.hp - (U.contract ? 2 : 1)); game.killer = src && src.type; game.killAf = src && src.af; P.inv = safe(1.1); P.blink = 1.1; ui(); hurtFlash(); shake(0.28); stopT = 0.12; sfx('hurt');
+  game.hits++; game.hurtW = game.wave; P.hp = Math.max(0, P.hp - (U.contract ? 2 : 1)); game.killer = src && src.type; game.killAf = src && src.af; P.inv = safe(1.1); P.blink = 1.1; ui(); hurtFlash(); shake(0.28); stopT = 0.12; sfx('hurt');
   burst(pg.position.clone(), C.white, 8); thorns();
   if (P.hp <= 0 && U.feather){ const n = val('feather'); dropCard('feather'); P.hp = Math.min(n, P.max); P.inv = P.blink = 2; fxPhoenix(pg.position.clone()); sfx('clear'); ui(); }
   if (P.hp > 0) return; if (!heroes().some(h => h !== curH && !h.st.down)) return void over();
@@ -1995,7 +2013,7 @@ function hurt(src){
 
 /* ---------- waves ---------- */
 const game = {state: 'title', wave: 0, kills: 0, score: 0, combo: 0, comboT: 0, queue: [], qt: 0, banner: 0, total: 0};
-for (const k of Object.keys(OWN())) Object.defineProperty(game, k, {get: () => curH.kit.v[k], set: v => { curH.kit.v[k] = v; }});
+for (const k of Object.keys(OWN())) Object.defineProperty(game, k, {get: () => curH.kit.v[k], set: v => { const o = curH.kit.v; if (k === 'gold' && v < o.gold) o.spent += o.gold - v; o[k] = v; }});
 let best = 0; try { best = +localStorage.getItem('last-pawn-best') || 0; } catch(e) {}
 let hardPref = false, hard = false;
 const wins = () => { try { return +localStorage.getItem('last-pawn-wins') || 0; } catch(e) { return 0; } };
@@ -2009,7 +2027,7 @@ const BK = {
 };
 const BPOOL = [['knight', 'bishop', 'legion', 'drum', 'sapper'], ['queen', 'twins', 'arch', 'rook', 'siege', 'mirror', 'stalker', 'hydra'], ['king', 'royal', 'shade', 'judge', 'clock']], BOSS = Object.fromEntries(Object.entries(BK).map(([k, b]) => [k, b.n]));
 const BOSS_HP = {5: 15, 10: 45, 15: 80, 20: 120};
-const unitHP = (k, w) => Math.round((BOSS_HP[w] || 120) * .8 * (hard ? HARD.boss : 1) * BK[k].hp * (w > 20 ? 1 + (w - 20) * 0.05 : 1)), bossHP = (k, w) => BK[k].u.length > 1 ? `${unitHP(k, w)} + ${unitHP(k, w)}` : unitHP(k, w);
+const unitHP = (k, w) => Math.round((BOSS_HP[w] || 120) * .8 * (hard ? HARD.boss : 1) * (coop ? COOPB : 1) * BK[k].hp * (w > 20 ? 1 + (w - 20) * 0.05 : 1)), bossHP = (k, w) => BK[k].u.length > 1 ? `${unitHP(k, w)} + ${unitHP(k, w)}` : unitHP(k, w);
 function dealBosses(){ const b = gshuffle(BPOOL[1].slice()); game.bosses = {5: gpick(BPOOL[0]), 10: b[0], 15: b[1], 20: gpick(BPOOL[2])}; game.second = {};
   const all = Object.keys(BK); let last = game.bosses[20];
   for (let w = 25; w <= 1000; w += 5){ last = game.bosses[w] = gpick(all.filter(k => k !== last)); if (w >= 30) game.second[w] = gpick(all.filter(k => k !== last)); }
@@ -2018,15 +2036,16 @@ const bossesAt = w => [bossAt(w), game.second && game.second[w]].filter(Boolean)
 const bossAt = w => (game.bosses && game.bosses[w]) || (game.bosses ? game.bosses[w] = gpick(Object.keys(BK)) : 'knight');
 const bossTok = k => BK[k].u.map(t => `${t}*boss:${k}`);
 const COST = {pawn: 1, knight: 2, bishop: 2, rook: 3, queen: 5};
-const capAlive = () => Math.min(8, 3 + Math.ceil(game.wave / 3)) + (coop ? COOPA + Math.floor(game.wave / 4) : 0);
+const capAlive = () => Math.min(6, 3 + Math.ceil(game.wave / 5)) + (coop ? COOPA + Math.floor(game.wave / 8) : 0);
 function compose(w){
   const out = [];
   if (w % 5 === 0) out.push(...bossTok(bossAt(w)));
   if (w % 5 === 0 && bossesAt(w)[1]) out.push(...bossTok(bossesAt(w)[1]));
-  let budget = Math.round(((out.length ? 1 : 3) + w * (out.length ? 0.6 : 1.05)) * .88 * (w > 2 && !out.length ? .85 + gr() * .3 : 1));
+  let budget = Math.round(((out.length ? 1 : 3) + w * (out.length ? 0.6 : 1.05)) * .88 * FEW * (w > 2 && !out.length ? .85 + gr() * .3 : 1));
+  if (!out.length) budget = Math.max(3, budget);
   const pool = ['pawn', 'pawn', 'pawn', ...(w >= 2 ? ['knight', 'knight'] : []), ...(w >= 3 ? ['bishop', 'bishop'] : []), ...(w >= 4 ? ['rook'] : []), ...(w >= 9 ? ['queen'] : [])];
   if (w >= 3 && gr() < .6){ const k = gpick([...new Set(pool)].filter(t => t !== 'queen')); pool.push(k, k, k, k); } // most rounds lean towards one kind of piece
-  const maxN = Math.min(16, 3 + Math.ceil(w * 0.65));
+  const maxN = Math.min(11, 3 + Math.ceil(w * 0.4));
   while (budget >= 1 && out.length < maxN){
     const c = pool.filter(k => COST[k] <= budget); if (!c.length) break;
     const t = gpick(c); out.push(t); budget -= COST[t];
@@ -2034,7 +2053,7 @@ function compose(w){
   return out;
 }
 const AFS = ['crack', 'shield', 'gild'];
-const COOPN = 1.9, COOPA = 3;
+const COOPN = .9, COOPA = 2;
 function planWave(w){
   const boss = w % 5 === 0;
   const queue = compose(w);
@@ -2365,7 +2384,7 @@ function updateFoe(f, dt){
     if (f.anim.fall){ const a = f.anim; a.t += dt / a.dur; const t = Math.min(a.t, 1); f.g.position.lerpVectors(a.from, a.to, t * t); if (t >= 1){ f.anim = null; f.ld = null; a.cb(); } }
     else stepAnim(f, dt);
   }
-  if (f.pois > 0 && (f.poisT -= dt) <= 0){ f.poisT = 1; f.pois--; fxBubbles(f.g.position.clone(), 0x7fae45); damage(f, null, f.poisD || 1, 'poison'); if (f.state === 'dead') return; }
+  if (f.pois > 0 && (f.poisT -= dt) <= 0){ f.poisT = 1; f.pois--; fxBubbles(f.g.position.clone(), 0x7fae45); withH(f.poisH || curH, () => damage(f, null, f.poisD || 1, 'poison')); if (f.state === 'dead') return; }
   const st = freezeT > 0 ? 0 : dt; // stone keeps no time
   if (f.state === 'idle'){ f.t -= st; if (f.t <= 0) lured(f); }
   else if (f.state === 'tele'){ f.t -= st; if (f.t <= 0) execute(f); }
@@ -3579,12 +3598,17 @@ async function cardTick(){ // friends see a new record or an open room a moment 
 setInterval(cardTick, 2000);
 async function cardBye(){ const u = user; if (!u || !u.card || !u.named || u.clash || dropping) return; u.bye = true; try { await (await cloudOpen()).setCard(u.id, {...cardNow(u), room: ''}); } catch(e) {} }
 addEventListener('pagehide', cardBye); addEventListener('pageshow', () => { if (user && user.bye){ user.bye = false; user.cardAt = 0; } }); // when it does not get through, the sign simply grows old
+const linkSig = l => l.map(q => q.who.join('_') + q.ok).sort().join();
+let actAt = Date.now(); for (const k of ['pointerdown', 'pointermove', 'keydown', 'focus']) addEventListener(k, () => { actAt = Date.now(); }, {capture: true, passive: true});
+async function linkLook(){ // only asks whether a request came or was answered; the cards are read again when something did
+  const u = user; if (u.linkP || u.palP) return; u.linkP = true; u.linkAt = Date.now(); try { const g = linkSig(await (await cloudOpen()).links(u.id)); if (user === u && g !== u.sig) palLoad(); } catch(e) {} u.linkP = false;
+}
 async function palLoad(){
   const u = user; if (!u || !u.ready || u.palP) return u && u.palP; u.palAt = Date.now();
   return u.palP = (async () => {
     const c = await cloudOpen(); if (u.skew === undefined && u.cardAt){ const at = u.cardAt, me1 = await c.card(u.id); if (me1 && me1.at && at === u.cardAt) u.skew = me1.at - at; } // how far this clock is off
-    const l = (await c.links(u.id)).map(q => ({...q, id: q.who[0] === u.id ? q.who[1] : q.who[0]})), cards = await Promise.all(l.map(q => c.card(q.id).catch(() => null)));
-    if (user !== u) return; const rank = q => !q.ok && q.from !== u.id ? 0 : roomOf(q) ? 1 : !q.ok ? 5 : {on: 2, play: 3}[liveOf(q)] || 4;
+    const raw = await c.links(u.id), l = raw.map(q => ({...q, id: q.who[0] === u.id ? q.who[1] : q.who[0]})), cards = await Promise.all(l.map(q => c.card(q.id).catch(() => null)));
+    if (user !== u) return; u.sig = linkSig(raw); u.linkAt = Date.now(); const rank = q => !q.ok && q.from !== u.id ? 0 : roomOf(q) ? 1 : !q.ok ? 5 : {on: 2, play: 3}[liveOf(q)] || 4;
     l.forEach((q, i) => { q.card = cards[i]; }); u.pals = l.filter(q => q.card).sort((a, b) => rank(a) - rank(b) || b.card.best - a.card.best); u.palFail = false;
   })().catch(() => { u.palFail = true; }).then(() => { u.palP = null; if (user === u) palPaint(); });
 }
@@ -3592,8 +3616,8 @@ const fresh = q => q.ok && q.card && Date.now() + (user && user.skew || 0) - q.c
 const liveOf = q => fresh(q) && ['on', 'play'].includes(q.card.on) ? q.card.on : '', LIVE = {on: '접속 중', play: '게임 중', '': '오프라인'}; // green, orange, grey
 const palNews = () => user && user.pals ? user.pals.filter(q => !q.ok && q.from !== user.id || roomOf(q)).length : 0;
 function palPaint(){ const b = $('pal'); if (b) b.classList.toggle('new', palNews() > 0); if (menu === 'pal'){ palRows(); friendUI(); } }
-setInterval(() => { // often while the window is open, seldom on the first screen, never during a game
-  if (!user || !user.ready || document.hidden || game.state !== 'title' || tut || dropping) return; const age = Date.now() - (user.palAt || 0); if (age > (menu === 'pal' ? 12000 : 180000)) palLoad();
+setInterval(() => { // everything often while the window is open; on the first screen new requests within seconds, the rest seldom; never during a game
+  if (!user || !user.ready || document.hidden || game.state !== 'title' || tut || dropping) return; const age = Date.now() - (user.palAt || 0); if (age > (menu === 'pal' ? 12000 : 180000)) palLoad(); else if (menu !== 'pal' && Date.now() - (user.linkAt || 0) > (Date.now() - actAt < 120000 ? 15000 : 60000)) linkLook();
 }, 1500);
 function palUI(){
   menu = 'pal'; palSee = ''; clearTimeout(palHold); palHold = 0; $('ov').className = 'dim'; const u = user;
@@ -3672,6 +3696,7 @@ function ui(){
   $('kills').textContent = game.gold || 0; $('gold').style.visibility = game.gold ? '' : 'hidden';
   const hs = st => Array.from({length: st.max}, (_, i) => `<i class="${i < st.hp ? '' : 'e'}"><svg viewBox="0 0 24 24"><path d="M12 21.2s-7.6-4.7-9.9-9.4C.6 8.6 2.4 4.6 6.3 4.3c2.3-.2 4.1 1.1 5.7 3.1 1.6-2 3.4-3.3 5.7-3.1 3.9.3 5.7 4.3 4.2 7.5-2.3 4.7-9.9 9.4-9.9 9.4z"/></svg></i>`).join('');
   $('hearts').innerHTML = hs(P);
+  { const o = coop && game.state !== 'title' && mate(me()), t = o ? `${piecePic(o === H1 ? 'hero' : 'mate')}<span>${hs({hp: o.st.down ? 0 : o.st.hp, max: o.st.max})}</span>` : '', el = $('mate'); if (el.h !== t) el.innerHTML = el.h = t; el.classList.toggle('dn', !!(o && o.st.down)); }
   $('bl').innerHTML = game.sym ? game.hand.map(id => `<span class="rl" data-id="${id}" style="background:${symsOf(id).length > 1 ? `linear-gradient(163deg,${SYM[symOf(id)].c} 50%,${SYM[symsOf(id).find(q => q !== symOf(id))].c} 50%)` : SYM[symOf(id)].c}">${iconSVG(id)}</span>`).join('') : '';
   const ah = game.sym ? SYM.map((q, i) => { const n = aug.n[i], t = aug.t[i]; return n ? `<div class="sy${performance.now() - augUp[i] < 700 && augUp[i] ? ' up' : ''}"><em style="background:${q.c}">${symSVG(i)}<span class="tp got"><b style="color:${q.c}">${q.n}</b>${q.w}</span></em><span class="ga">${[1, 2, 3].map(k => `<span class="z" style="color:${q.c}">${gauge(i, k - 1)}<span class="tp${k <= t ? ' got' : ''}"><b><i style="color:${q.c}">${q.n}</i> ${lo(`${k * 2}장 이상`)}</b>${q.w} ${q.s(q.v[k])}</span></span>`).join('')}</span>${ofN(Math.min(n, 6), 6)}</div>` : ''; }).join('') : '';
   if ($('aug').h !== ah) $('aug').innerHTML = $('aug').h = ah;
@@ -3744,7 +3769,7 @@ function headOn(){
 function netShut(){ lobClose(); titleUI(); }
 let backAt = -1e9, downAt = [0, 0]; addEventListener('focus', e => { backAt = e.timeStamp; }); addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; }, true);
 document.addEventListener('click', e => { // a click anywhere else goes back; not the one that only brings the window to the front, and not the end of a drag
-  if (game.state !== 'title' || !e.target.closest || e.target.closest('button,form,.code,.seg,#al li') || e.timeStamp - backAt < 350 || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 12) return;
+  if (game.state !== 'title' || !e.target.closest || e.target.closest('button,form,.code,.seg,.duo .on,#al li') || e.timeStamp - backAt < 350 || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 12) return;
   if (menu === 'net'){ sfx('tick'); netShut(); } else if (menu === 'ach' && achK === 1 && !onBoard(e.clientX, e.clientY)) achShut();
 });
 function titleUI(){
@@ -3772,10 +3797,17 @@ function mark4(){
   game.won = true; achieve('win'); if (hard) achieve('hard');
   const n = wins() + 1; try { localStorage.setItem('last-pawn-wins', n); } catch(e) {} cloudSave();
 }
-function runFacts(){
-  const u = Object.entries(game.used || {}).sort((a, b) => b[1] - a[1])[0], out = [], tm = Math.round(game.time || 0);
-  if (tm > 0) out.push(tm < 60 ? `${tm}초 버팀` : `${Math.floor(tm / 60)}분 ${tm % 60}초 버팀`);
-  return out.length ? `<p class="facts">${out.join(' · ')}</p>` : '';
+// who did how much, for two: one bar each, blue is the player at this screen
+function shares(){
+  const a = me().kit.v, b = mate(me()).kit.v, num = v => Math.round(v).toLocaleString();
+  return `<div class="shr">${[['피해', 'dealt'], ['처치', 'felled'], ['쓴 금화', 'spent'], ['맞은 횟수', 'hits']].map(([n, k], i) => { const x = a[k] || 0, y = b[k] || 0, t = x + y, q = t ? Math.round(x / t * 100) : 50; return `<div><p><i>${num(x)}</i><b>${n}</b><i>${num(y)}</i></p><u style="--q:${Math.max(14, Math.min(86, q))}%;--i:${i}"><s>${t ? q : 0}%</s><s>${t ? 100 - q : 0}%</s></u></div>`; }).join('')}</div>`;
+}
+function endCard(rec){
+  const tm = Math.round(game.time || 0), who = game.killer && INTRO[game.killer] ? `<p class="by">${game.killAf && INTRO[game.killAf] ? INTRO[game.killAf][0] + ' ' : ''}<b>${INTRO[game.killer][0]}</b>에게 당함</p>` : '', pc = (k, n) => `<div class="pw">${piecePic(k)}${n ? `<span>${n}</span>` : ''}</div>`, m = me() === H1;
+  return `<div class="end${coop ? ' co' : ''}"><div class="hd">${coop ? pc(m ? 'hero' : 'mate', '나') : pc('hero')}<div class="rd"><span>라운드</span><h2>${game.wave}</h2>${rec ? '<em>새 최고 기록</em>' : ''}</div>${coop ? pc(m ? 'mate' : 'hero', '팀원') : ''}</div>${who}
+    <div class="tl"><div><b>${game.kills}</b>처치</div><div><b>${Math.floor(tm / 60)}:${String(tm % 60).padStart(2, '0')}</b>시간</div><div><b>${best}</b>최고 기록</div></div>
+    ${coop ? shares() : ''}${deckList()}
+    <div class="bs"><button class="b0" id="again">다시 하기<i class="kk"> · R</i></button><button id="menu">처음으로<i class="kk"> · T</i></button><button id="share">결과 복사</button></div></div>`;
 }
 // a fallen partner gets up with one heart after somebody next to them has held the key long enough
 const REV_T = 1.5, mate = h => heroes().find(o => o !== h), helping = h => { const o = mate(h); return !!o && !!o.st.down && !h.st.down && Math.max(Math.abs(h.st.x - o.st.x), Math.abs(h.st.z - o.st.z)) <= 1; };
@@ -3784,18 +3816,15 @@ function stepHelp(dt){
   if (!coop || game.state === 'over') return;
   heroes().forEach(h => { const q = h.st, o = mate(h); if (!q.down) return; q.rev = o.st.hold && helping(o) && !(room && room.warp) ? (q.rev || 0) + dt : 0; if (q.rev >= REV_T) withH(h, getUp); });
 }
-const revM = [H1, H2].map(() => { const g = new T.Group(), a = new T.RingGeometry(.44, .56, 60); a.rotateX(-Math.PI / 2); const f = a.clone(); g.add(new T.Mesh(a, basic(0x1c1c1f, .16)), new T.Mesh(f, basic(0x2f6fdb))); g.children.forEach((m, i) => { m.renderOrder = 20 + i; m.material.depthTest = false; }); g.visible = false; S.add(g); return g; });
-function drawHelp(){ [H1, H2].forEach((h, i) => { const g = revM[i], on = coop && !!h.st.down && game.state !== 'over'; g.visible = on; if (!on) return; g.position.copy(tpos(h.st.x, h.st.z, .012)); const n = Math.round(60 * Math.min(1, (h.st.rev || 0) / REV_T)); g.children[1].visible = n > 0; g.children[1].geometry.setDrawRange(0, n * 6); }); document.body.classList.toggle('down', !!P.down && game.state !== 'over'); }
+const revM = [H1, H2].map(() => { const g = new T.Group(), a = new T.RingGeometry(.44, .56, 60); a.rotateX(-Math.PI / 2); const f = a.clone(); g.add(new T.Mesh(a, basic(0x1c1c1f, .16)), new T.Mesh(f, basic(0x2f6fdb))); g.children.forEach((m, i) => { m.renderOrder = 20 + i; m.material.depthTest = false; }); const mk = new T.Mesh(markG, markM); mk.rotation.set(Math.PI, Math.PI / 4, 0); mk.scale.setScalar(1.7); g.add(mk); g.visible = false; S.add(g); return g; }); // the red mark over the stairs and the boss also hangs over whoever has fallen
+function drawHelp(){ [H1, H2].forEach((h, i) => { const g = revM[i], on = coop && !!h.st.down && game.state !== 'over'; g.visible = on; if (!on) return; g.position.copy(tpos(h.st.x, h.st.z, .012)); g.children[2].position.y = .85 + (calm ? 0 : Math.abs(Math.sin(clock * 2.6)) * .13); const n = Math.round(60 * Math.min(1, (h.st.rev || 0) / REV_T)); g.children[1].visible = n > 0; g.children[1].geometry.setDrawRange(0, n * 6); }); document.body.classList.toggle('down', coop && !!P.down && game.state !== 'over'); }
 function over(){
   game.state = 'over'; document.body.classList.remove('low');
   const rec = game.wave > best;
   best = Math.max(best, game.wave); try { localStorage.setItem('last-pawn-best', best); } catch(e) {} runDone(); cloudSave();
   later(700, () => {
     if (game.state !== 'over') return; if (!mine()) useH(me()); $('ov').className = 'dim';
-    $('ov').innerHTML = `<div class="box"><h2>쓰러짐</h2>${game.killer && INTRO[game.killer] ? `<p>${game.killAf && INTRO[game.killAf] ? INTRO[game.killAf][0] + ' ' : ''}${`<b class="who">${INTRO[game.killer][0]}</b>`}${lo('에게 당함')}</p>` : ''}${rec ? '<p class="rec">새 최고 기록</p>' : `<p>${lo('최고 기록 라운드')} <b class="hi">${best}</b></p>`}
-      <div class="stats"><div><b>${game.wave}</b>라운드</div><div><b>${game.kills}</b>처치</div></div>
-      ${runFacts()}${deckList()}
-      <div class="row"><button class="btn ghost" id="share">결과 복사</button> <button class="btn" id="again">다시 하기<i class="kk"> · R</i></button> <button class="btn ghost" id="menu">처음으로<i class="kk"> · T</i></button></div></div>`;
+    $('ov').innerHTML = `<div class="box">${endCard(rec)}</div>`;
     $('share')?.addEventListener('click', () => {
       const txt = `PAWNIGHT${hard ? ' · 하드 모드' : ''}\n${roundOf(game.wave)} · ${game.kills}처치\n${'♟'.repeat(Math.min(20, game.wave))}`;
       const ok = () => { $('share').textContent = '복사됨'; }, no = () => { $('share').textContent = '복사 안 됨'; };
@@ -3806,7 +3835,7 @@ function over(){
 }
 function toTitle(){
   if (tut) tutEnd();
-  netLeave(); clearAllies(); coop = hard = false; timers = []; game.paused = false; document.body.classList.remove('paused'); useH(H1);
+  netLeave(); clearAllies(); coop = hard = false; timers = []; game.paused = false; document.body.classList.remove('paused', 'low', 'down'); for (const h of [H1, H2]) Object.assign(h.st, {down: 0, rev: 0, hold: 0, lie: 0}); useH(H1);
   clearGrave(); Object.assign(game, {prize: null, perk: {}, gold: 0}); clearTray(); closeShop(); clearCoins(); clearFx(); game.hand = []; recalc(); setTerrain(true); foes.forEach(f => { S.remove(f.g); if (f.ring) S.remove(f.ring, f.dot); }); foes = [];
   Object.assign(P, {x: 5, z: 6, fx: 0, fz: -1, face: Math.PI}); pg.position.copy(tpos(5, 6)); pg.visible = true; P.dead = false; H2.pg.visible = H2.blob.visible = false; H2.st.x = H2.st.z = -9;
   game.state = 'title'; title();
@@ -4011,9 +4040,9 @@ function netTick(){
   try { for (const [h, list] of n.host ? [[H1, A], [H2, B]] : [[H1, B], [H2, A]]) for (const c of list) runCmd(h, c); if (!game.paused) step(TICK); } finally { simOn = false; simH = curH; useH(me()); }
   n.tick++; if (n.tick % 30 === 0){ n.hs.set(n.tick, netHash()); n.hs.delete(n.tick - 1200); netCheck(); }
 }
-function netCheck(){ // the same tick must look the same on both sides; if it ever does not, the host's last rest is dealt out again
+function netCheck(){ // the same tick must look the same on both sides; if it ever does not, the host's last rest is dealt out again, and if that same rest goes wrong twice the game goes on from where the host is instead of going round for ever
   const n = net, p = n.peerH; if (!p || !n.hs.has(p[0])) return; n.peerH = null; if (p[0] <= n.fix) return;
-  if (n.hs.get(p[0]) !== p[1]){ n.bad = (n.bad || 0) + 1; if (n.host && n.snap){ n.q.push(['y', n.snap]); n.fix = n.sent + 1; } }
+  if (n.hs.get(p[0]) !== p[1]){ n.bad = (n.bad || 0) + 1; if (n.host && n.snap){ const again = n.sore === n.snap && ['rest', 'wave', 'clear'].includes(game.state); n.sore = n.snap; n.q.push(['y', again ? takeSnap() : n.snap]); n.fix = n.sent + 1; } }
 }
 const book = n => { while (n.sent < n.tick + n.delay){ if (n.q.length){ n.mine.set(n.sent, n.q); n.q = []; } n.sent++; } };
 function netRun(now){
@@ -4027,7 +4056,7 @@ function netSend(n, now, hk){
   n.send({d: n.want, e: n.sent, a: n.got, m, t: n.tick, h: n.hs.has(hk) ? [hk, n.hs.get(hk)] : 0, p: now, q: n.pp ? [n.pp, now - n.ppAt] : 0});
 }
 function netGet(d){
-  const n = net, now = performance.now(); if (!n || !Number.isInteger(d.e) || !Array.isArray(d.m)) return; n.heard = now;
+  const n = net, now = performance.now(); if (!n || !Number.isInteger(d.e) || !Array.isArray(d.m)) return; n.heard = now; n.met = true;
   for (const e of d.m) if (Array.isArray(e) && Array.isArray(e[1]) && e[0] >= n.got && e[0] < d.e) n.theirs.set(e[0], e[1].filter(Array.isArray).slice(0, 40));
   if (d.e > n.got && d.e < n.tick + 600) n.got = d.e; n.ack = Math.max(n.ack, Math.min(n.sent, d.a | 0)); if (d.p > n.pp){ n.pp = d.p; n.ppAt = now; }
   if (d.h){ n.peerH = d.h; netCheck(); }
@@ -4062,29 +4091,36 @@ const peerLib = () => window.Peer ? Promise.resolve() : new Promise((ok, no) => 
 function lobClose(){ const l = lob; lob = null; if (!l) return; clearTimeout(l.to); try { l.conn && l.conn.close(); } catch(e) {} try { l.peer && l.peer.destroy(); } catch(e) {} }
 const lobSay = (l, t) => { if (lob === l){ l.say = t; if (menu === 'net') netUI(); } };
 function lobFail(l, t){ if (lob !== l) return; if (net) return netGone(); lobClose(); lob = {say: t, fail: true}; if (menu === 'net') netUI(); }
-async function lobOpen(host, code){
+async function lobOpen(host, code, again = 0){
   lobClose(); const l = lob = {host, code: code || Array.from({length: 5}, () => ABC[Math.floor(Math.random() * ABC.length)]).join(''), say: host ? '방을 만드는 중' : '방을 찾는 중'}; netUI();
   try { await peerLib(); } catch(e) { return lobFail(l, '연결 도구 불러오지 못함 · 인터넷 확인 필요'); } if (lob !== l) return;
-  const name = c => 'last-pawn-' + c.toLowerCase(), p = l.peer = host ? new Peer(name(l.code)) : new Peer();
+  const name = c => 'last-pawn-' + c.toLowerCase(), p = l.peer = host ? new Peer(name(l.code)) : new Peer(); let up = false; setTimeout(() => { if (lob !== l || up) return; if (again < 2) lobOpen(host, l.code, again + 1); else lobFail(l, '연결 실패 · 잠시 뒤에 다시 시도'); }, 10000); // the meeting place did not answer
   p.on('error', e => { if (lob !== l) return; if (e.type === 'unavailable-id' && host) return void lobOpen(true); if ((net || l.link) && e.type !== 'webrtc') return; lobFail(l, e.type === 'peer-unavailable' ? '없는 방 · 코드 확인 필요' : '연결 실패 · 잠시 뒤에 다시 시도'); });
-  p.on('open', () => { if (lob !== l) return; if (host) lobSay(l, '친구를 기다리는 중'); else { linkUp(l, p.connect(name(l.code), {serialization: 'raw', reliable: false})); l.to = setTimeout(() => { if (!l.link) lobFail(l, '연결 실패 · 다른 인터넷에서 시도'); }, 20000); } });
-  p.on('connection', c => { if (l.conn){ c.on('open', () => { c.send('{"full":1}'); setTimeout(() => c.close(), 500); }); return; } linkUp(l, c); });
+  p.on('open', () => { up = true; if (lob !== l) return; if (host) lobSay(l, '친구를 기다리는 중'); else { linkUp(l, p.connect(name(l.code), {serialization: 'raw', reliable: false})); l.to = setTimeout(() => { if (!l.link) lobFail(l, '연결 실패 · 다른 인터넷에서 시도'); }, 30000); } });
+  p.on('connection', c => { if (l.conn && !l.conn.open){ const o = l.conn; l.conn = null; try { o.close(); } catch(e) {} } /* a try that never got through must not keep the seat */ if (l.conn){ c.on('open', () => { c.send('{"full":1}'); setTimeout(() => c.close(), 500); }); return; } linkUp(l, c); });
+}
+// what the two in a room see of each other: the nickname and the profile, never the account's own name or mail
+const lobMe = () => ({name: user && user.nick || '', look: myLook.p + '.' + myLook.c, pins: pinsOf(), best, runs: stat.runs, time: stat.time, kills: stat.kills, wins: wins(), ach: allHad()});
+function lobCard(c, side){
+  c = c && typeof c === 'object' ? c : {}; const l = lookOk(c.look, c.pins), n = k => Math.max(0, Math.min(1e9, Math.floor(+c[k] || 0)));
+  return `<section class="me lt ${side}" aria-hidden="true"><header>${faceH(l)}<div><h3>${esc(String(c.name || '게스트').slice(0, 10))}</h3><p>${side === 'a' ? '나' : '팀원'}</p></div></header>${pinH(l.a)}${statH({best: n('best'), runs: n('runs'), time: n('time'), kills: n('kills'), wins: n('wins'), ach: n('ach')})}</section>`;
 }
 function linkUp(l, conn){
   l.conn = conn; const send = o => { try { if (conn.open) conn.send(JSON.stringify(o)); } catch(e) {} }; l.send = send;
-  const lost = () => { if (lob !== l) return; if (net) return netGone(); if (l.host){ l.conn = l.link = null; lobSay(l, '친구를 기다리는 중'); } else lobFail(l, l.say2 || '방 닫힘'); };
-  conn.on('open', () => send({hi: BUILD, calm: calm0, p: performance.now()}));
+  const lost = () => { if (lob !== l || l.conn !== conn) return; if (net) return netGone(); if (l.host){ l.conn = l.link = null; lobSay(l, '친구를 기다리는 중'); } else lobFail(l, l.say2 || '방 닫힘'); };
+  // this line may lose a message, so the greeting is said again until the game starts
+  const hi = () => { if (lob !== l || l.conn !== conn || net) return clearInterval(tm); send({hi: BUILD, calm: calm0, p: performance.now(), me: lobMe()}); }; let tm = 0; conn.on('open', () => { clearInterval(tm); hi(); tm = setInterval(hi, 700); });
   conn.on('close', lost); conn.on('error', lost);
   conn.on('data', t => { if (lob !== l || l.conn !== conn) return; let d; try { d = JSON.parse(t); } catch(e) { return; } if (!d || typeof d !== 'object') return;
     if (d.full) return lobFail(l, '꽉 찬 방');
-    if (d.hi){ if (d.hi !== BUILD) return l.host ? lobSay(l, '친구와 게임 버전이 다름 · 둘 다 새로고침') : lobFail(l, '게임 버전이 다름 · 둘 다 새로고침'); clearTimeout(l.to); l.link = true; l.calm = !!d.calm; send({pong: d.p}); sfx('clear'); lobSay(l, l.host ? '' : '방장이 시작하면 바로 입장'); }
+    if (d.hi){ if (net) return; if (l.link){ l.calm = !!d.calm; return send({pong: d.p}); } if (d.hi !== BUILD) return l.host ? lobSay(l, '친구와 게임 버전이 다름 · 둘 다 새로고침') : lobFail(l, '게임 버전이 다름 · 둘 다 새로고침'); clearTimeout(l.to); l.link = true; l.calm = !!d.calm; l.card = d.me; send({pong: d.p}); sfx('clear'); lobSay(l, l.host ? '' : '방장이 시작하면 바로 입장'); }
     else if (d.pong) l.rtt = performance.now() - d.pong;
     else if (d.start && !l.host && !net) netStart(send, {host: false, seed: d.start, hard: d.hard, calm: d.calm, rtt: l.rtt});
     else if (net) netGet(d); });
 }
 function lobStart(){
   const l = lob; if (!l || !l.link || !l.host) return; const o = {start: 1 + Math.floor(Math.random() * 2e9), hard: hardPref && hardOpen(), calm: calm0 || l.calm};
-  l.send(o); netStart(l.send, {...o, host: true, seed: o.start, rtt: l.rtt});
+  l.send(o); netStart(l.send, {...o, host: true, seed: o.start, rtt: l.rtt}); const n = net, tm = setInterval(() => { if (net !== n || n.met) return clearInterval(tm); l.send(o); }, 250); // until the other side is in
 }
 addEventListener('pagehide', () => { if (lob) lobClose(); });
 const esc5 = v => v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
@@ -4093,11 +4129,12 @@ function netUI(){
   menu = 'net'; $('ov').className = 'title net'; const l = lob, web = /^https?:/.test(location.protocol), idle = !l || l.fail, wait = !idle && !l.link, ready = !idle && l.host && l.say !== '방을 만드는 중', kb = '<kbd class="kk">Space</kbd>', drop = !idle && l.link && !l.seen; if (drop) l.seen = 1;
   $('ov').innerHTML = `${headH()}<div class="box">${idle
     ? `<h2 class="logo" aria-label="PAWNIGHT">PAWN<button class="i" id="flip" aria-label="모드 바꾸기">${piecePic('blue').replace('class="pc"', 'class="pc on"')}</button>GHT</h2><div class="two"><button class="go m2" id="mk">방 만들기</button><form id="jf"><input id="code" maxlength="5" placeholder="코드 입력" aria-label="방 코드" autocomplete="off" spellcheck="false"><button aria-label="들어가기" title="들어가기">${svgGo}</button></form></div><p class="msg">${l ? l.say : ''}</p>`
-    : `<div class="duo"><span class="on">${piecePic('hero')}</span><span class="${l.link ? 'on' + (drop ? ' drop' : '') : 'wait'}">${piecePic('mate')}</span></div>
+    : `<div class="duo"><span class="on a${l.tip === 'a' ? ' tap' : ''}" data-t="a">${piecePic('hero')}</span><span class="${l.link ? 'on b' + (drop ? ' drop' : '') + (l.tip === 'b' ? ' tap' : '') : 'wait'}" data-t="b">${piecePic('mate')}</span></div>${lobCard(lobMe(), 'a')}${l.link ? lobCard(l.card, 'b') : ''}
       ${ready && !l.link ? `<div class="code" aria-label="방 코드 ${l.code}">${[...l.code].map(c => `<i>${c}</i>`).join('')}</div>` : ''}${ready && l.link && hardOpen() ? `<div class="seg"><button data-h="" class="${hardPref ? '' : 'on'}">일반</button><button data-h="1" class="r${hardPref ? ' on' : ''}">하드</button></div>` : ''}
       ${ready ? l.link ? `<button class="go m2" id="go">시작${kb}</button>` : `<button class="go" id="cp">${svgCopy}<span>${web ? '초대 링크' : '코드'} 복사</span></button>` : ''}<p class="msg">${ready ? l.link && l.say ? l.say : '' : l.say}</p>${ready && l.link && hardPref && hardOpen() ? `<p class="hardp">${hardLine}</p>` : ''}`}</div>`;
   $('flip')?.addEventListener('click', () => { au(); titleUI(); pickMode(mode + 1); });
   headOn();
+  document.querySelectorAll('.duo .on').forEach(q => q.addEventListener('pointerup', e => { if (e.pointerType === 'mouse') return; l.tip = l.tip === q.dataset.t ? '' : q.dataset.t; document.querySelectorAll('.duo .on').forEach(o => o.classList.toggle('tap', o.dataset.t === l.tip)); }));
   $('mk')?.addEventListener('click', () => { au(); lobOpen(true); });
   $('jf')?.addEventListener('submit', e => { e.preventDefault(); au(); const c = esc5($('code').value); if (c.length === 5) lobOpen(false, c); else { $('code').classList.remove('no'); void $('code').offsetWidth; $('code').classList.add('no'); $('code').focus(); } });
   document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => { hardPref = !!b.dataset.h; sfx('tick'); netUI(); }));
