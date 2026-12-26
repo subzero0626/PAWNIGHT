@@ -829,6 +829,7 @@ function piece(type, mat, acc){
     g.add(lathe([...BASE, [.09, .58], [.16, .58], [.16, .64], [.1, .64], [.165, .84], [0, .84]], mat), sphere(.06, acc, .95));
     for (let i = 0; i < 5; i++){ const a = i * Math.PI * 2 / 5, sp = new T.Mesh(new T.ConeGeometry(.055, .17, 4), acc); sp.position.set(Math.sin(a) * .135, .9, Math.cos(a) * .135); sp.rotation.set(Math.cos(a) * .3, 0, -Math.sin(a) * .3); g.add(sp); }
   }
+  if (SPAN[type]) machine(g, type, mat);
   if (g.children.length) return g;
   if (type === 'pawn'){
     g.add(lathe([[0,0],[.3,0],[.3,.07],[.22,.12],[.15,.46],[.21,.5],[.21,.54],[0,.54]], mat), sphere(.16, mat, .68));
@@ -871,6 +872,32 @@ function piece(type, mat, acc){
     for (let i = 0; i < 8; i++){ const s = sphere(.035, mat, .92); const a = i * Math.PI / 4; s.position.x = Math.cos(a) * .2; s.position.z = Math.sin(a) * .2; g.add(s); }
   }
   return g;
+}
+
+// what is no chess piece any more: big plain black shapes with one red light, told apart by outline alone. Built in squares, front towards +z
+const SPAN = {titan: 2, laser: 2, sky: 2, tank: 2, sun: 3};
+function machine(g, type, mat){
+  const red = basic(C.red), n = SPAN[type], pad = (r, h = .07) => bit(g, 'cyl', mat, r, h, r, 0, h / 2, 0);
+  if (type === 'titan'){ // a giant: legs, a broad chest, long arms ending in fists, a small head
+    for (const x of [-1, 1]){ rbox(g, mat, .36, .62, .42, x * .27, 0, 0, .05); rbox(g, mat, .46, .14, .58, x * .28, 0, .05, .04); bit(g, 'ball', mat, .27, .25, .27, x * .66, 1.42, 0); rbox(g, mat, .25, .62, .28, x * .74, .72, .06, .05); rbox(g, mat, .42, .42, .44, x * .74, .34, .12, .08); }
+    rbox(g, mat, .74, .26, .46, 0, .56, 0, .05); rbox(g, mat, 1.1, .72, .62, 0, .8, 0, .1); rbox(g, mat, .36, .32, .36, 0, 1.55, .04, .06);
+    rbox(g, red, .26, .07, .04, 0, 1.68, .215, .012); bit(g, 'cyl', red, .13, .05, .13, 0, 1.18, .315, Math.PI / 2);
+  } else if (type === 'laser'){ // a round turret with one long barrel
+    pad(.82, .16); bit(g, 'cyl', mat, .5, .36, .5, 0, .32, 0); bit(g, 'ball', mat, .56, .5, .56, 0, .86, -.05); bit(g, 'cyl', mat, .2, .95, .2, 0, .88, .55, Math.PI / 2);
+    bit(g, 'cyl', mat, .28, .2, .28, 0, .88, .98, Math.PI / 2); bit(g, 'cyl', red, .19, .03, .19, 0, .88, 1.09, Math.PI / 2); for (const x of [-1, 1]) rbox(g, mat, .14, .5, .5, x * .56, .5, -.05, .04); bit(g, 'cyl', red, .565, .035, .565, 0, .86, -.05);
+  } else if (type === 'sky'){ // a satellite on its mast: a fat body, two wide wings and an eye that looks down. It always shows its broad side
+    pad(.62, .12); bit(g, 'cyl', mat, .12, .9, .12, 0, .5, 0); bit(g, 'cone', mat, .34, .4, .34, 0, .3, 0); bit(g, 'cyl', mat, .34, .74, .34, 0, 1.3, 0); bit(g, 'cone', mat, .34, .26, .34, 0, 1.8, 0); bit(g, 'cyl', red, .352, .07, .352, 0, 1.52, 0); bit(g, 'ball', red, .15, .15, .08, 0, 1.24, .32);
+    for (const x of [-1, 1]){ bit(g, 'cyl', mat, .045, .3, .045, x * .42, 1.3, 0, 0, 0, Math.PI / 2); const w = new T.Group(); rbox(w, mat, .74, .06, .8, 0, -.03, 0, .02); for (const q of [-.12, .12]) rbox(w, CREAM, .025, .012, .7, q, .03, 0, .003); rbox(w, CREAM, .64, .012, .025, 0, .03, 0, .003); w.position.set(x * .9, 1.3, 0); w.rotation.x = .75; g.add(w); }
+    bit(g, 'cyl', mat, .025, .26, .025, 0, 2.02, 0); bit(g, 'ball', red, .06, .06, .06, 0, 2.17, 0);
+  } else if (type === 'tank'){ // two tracks, a wedge of a body and a drill as wide as itself
+    for (const x of [-1, 1]){ rbox(g, mat, .36, .5, 1.3, x * .62, 0, -.12, .12); for (const z of [-.56, -.12, .32]) bit(g, 'cyl', CREAM, .13, .03, .13, x * .8, .25, z, 0, 0, Math.PI / 2); }
+    rbox(g, mat, .96, .56, 1.1, 0, .2, -.18, .08); rbox(g, mat, .6, .3, .6, 0, .74, -.3, .07); rbox(g, red, .4, .08, .04, 0, .86, .01, .012); for (const x of [-1, 1]) bit(g, 'cyl', mat, .07, .36, .07, x * .24, 1.1, -.46);
+    bit(g, 'cyl', mat, .46, .14, .46, 0, .48, .42, Math.PI / 2); bit(g, 'cone', mat, .42, .62, .42, 0, .48, .78, Math.PI / 2); for (const [z, r] of [[.6, .335], [.78, .215], [.94, .11]]){ const m = new T.Mesh(new T.TorusGeometry(r, .025, 8, 32), red); m.position.set(0, .48, z); m.rotation.y = .18; g.add(m); }
+  } else { // a black sun with a burning rim over a bowl
+    pad(1.25, .12); bit(g, 'cyl', mat, .85, .16, .85, 0, .2, 0); bit(g, 'cone', mat, .55, .5, .55, 0, .5, 0); bit(g, 'ball', mat, .86, .86, .86, 0, 1.5, 0);
+    for (let i = 0; i < 12; i++){ const a = i * Math.PI / 6; bit(g, 'cone', i % 2 ? mat : red, .13, i % 2 ? .3 : .42, .13, Math.sin(a) * 1.04, 1.5 + Math.cos(a) * 1.04, 0, 0, 0, -a); }
+    bit(g, 'ball', red, .36, .36, .16, 0, 1.5, .78); bit(g, 'ball', mat, .13, .26, .1, 0, 1.5, .9);
+  }
 }
 
 /* ---------- player ---------- */
@@ -961,7 +988,7 @@ useH(H1);
 const upH = () => { const l = heroes().filter(h => !h.st.down); return l.length ? l : heroes(); };
 const heroAt = (x, z) => heroes().find(h => h.st.x === x && h.st.z === z);
 const hurtAt = (x, z, f) => { const h = heroAt(x, z); if (h) withH(h, () => hurt(f)); return !!h; };
-const nearestH = f => upH().reduce((b, h) => Math.max(Math.abs(h.st.x - f.x), Math.abs(h.st.z - f.z)) < Math.max(Math.abs(b.st.x - f.x), Math.abs(b.st.z - f.z)) ? h : b);
+const nearestH = f => upH().reduce((b, h) => farOf(f, h.st.x, h.st.z) < farOf(f, b.st.x, b.st.z) ? h : b);
 const vA = new T.Vector3(), vB = new T.Vector3();
 function sampleTrail(){
   pg.updateMatrixWorld(true);
@@ -989,7 +1016,12 @@ const TYPES = {
   chanc:  {hp: 3, think: [1.4, 2.0], tele: 1.0},
   rider:  {hp: 1, think: [1.3, 1.9], tele: 1.0},
   bero:   {hp: 1, think: [1.0, 1.6], tele: 0.9},
-  amazon: {hp: 8, think: [0.9, 1.3], tele: 0.95}
+  amazon: {hp: 8, think: [0.9, 1.3], tele: 0.95},
+  titan:  {hp: 30, think: [0.5, 0.7], tele: 0.7},
+  laser:  {hp: 30, think: [0.5, 0.7], tele: 0.7},
+  sky:    {hp: 30, think: [0.5, 0.7], tele: 0.7},
+  tank:   {hp: 30, think: [0.3, 0.4], tele: 0.7},
+  sun:    {hp: 30, think: [0.5, 0.7], tele: 0.7}
 };
 const AFX = f => (f.af === 'crack' ? 0.62 : 1) * (f.rage ? 0.68 : 1);
 const ORTH = [[1,0],[-1,0],[0,1],[0,-1]], DIAG = [[1,1],[1,-1],[-1,1],[-1,-1]];
@@ -999,8 +1031,15 @@ const JUMPS = {knight: KN, camel: CAMEL, arch: KN, chanc: KN, rider: KN, amazon:
 const RL = ['rook', 'queen', 'chanc', 'amazon'], BL = ['bishop', 'queen', 'arch', 'amazon'];
 let foes = [];
 const allies = []; // fallen enemies fighting on your side for a moment (the void)
-const foeAt = (x, z, skip) => foes.find(f => f !== skip && f.state !== 'dead' && f.x === x && f.z === z);
-const free = (x, z, skip) => inB(x, z) && !holeAt(x, z) && !foeAt(x, z, skip) && !allies.some(a => a !== skip && a.x === x && a.z === z) && !heroAt(x, z) && !(realAt && realAt[0] === x && realAt[1] === z);
+// the great machines stand on more than one square: x, z is their corner, span how many squares a side
+const spanOf = f => (f && f.span) || 1;
+const covers = (f, x, z) => { const n = spanOf(f); return x >= f.x && x < f.x + n && z >= f.z && z < f.z + n; };
+const cellsOf = (f, x = f.x, z = f.z) => { const n = spanOf(f), o = []; for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) o.push([x + a, z + b]); return o; };
+const fpos = (f, y = 0, x = f.x, z = f.z) => { const k = (spanOf(f) - 1) / 2; return tpos(x + k, z + k, y); };
+const farOf = (f, x, z) => { const n = spanOf(f) - 1; return Math.max(f.x - x, x - f.x - n, f.z - z, z - f.z - n, 0); }; // king's steps from a square to the nearest part of it
+const foeAt = (x, z, skip) => foes.find(f => f !== skip && f.state !== 'dead' && covers(f, x, z));
+const free = (x, z, skip) => spanOf(skip) > 1 ? cellsOf(skip, x, z).every(([a, b]) => free1(a, b, skip)) : free1(x, z, skip);
+const free1 = (x, z, skip) => inB(x, z) && !holeAt(x, z) && !foeAt(x, z, skip) && !allies.some(a => a !== skip && a.x === x && a.z === z) && !heroAt(x, z) && !(realAt && realAt[0] === x && realAt[1] === z);
 
 function ray(x, z, dx, dz, self){
   const out = [];
@@ -1015,6 +1054,8 @@ function attackFrom(type, x, z){
   // tiles from which this type could hit the player standing at (x,z)
   const out = [];
   if (type === 'pawn') DIAG.forEach(([a, b]) => out.push([x + a, z + b]));
+  if (type === 'titan') out.push([x - 2, z], [x + 1, z], [x, z - 2], [x, z + 1]);
+  if (type === 'tank') for (let i = 0; i < N; i++) out.push([i, z], [i, z - 1], [x, i], [x - 1, i]); // wherever one of its two tracks lines up
   if (type === 'bero') ORTH.forEach(([a, b]) => out.push([x + a, z + b]));
   if (type === 'rider') KN.forEach(([a, b]) => { for (let k = 1; k <= 2; k++) out.push([x + a * k, z + b * k]); });
   if (JUMPS[type]) JUMPS[type].forEach(([a, b]) => out.push([x + a, z + b]));
@@ -1052,7 +1093,7 @@ function plan(f){
 }
 function moves(f){
   const out = [];
-  if (f.type === 'pawn') ORTH.forEach(([a, b]) => out.push([f.x + a, f.z + b]));
+  if (f.type === 'pawn' || f.type === 'titan' || f.type === 'tank') ORTH.forEach(([a, b]) => out.push([f.x + a, f.z + b]));
   if (f.type === 'bero') DIAG.forEach(([a, b]) => out.push([f.x + a, f.z + b]));
   if (JUMPS[f.type]) JUMPS[f.type].forEach(([a, b]) => out.push([f.x + a, f.z + b]));
   if (f.type === 'arch') DIAG.forEach(([a, b]) => out.push([f.x + a, f.z + b]));
@@ -1068,11 +1109,11 @@ function bossPlan(f){
   const lines = dirs => dirs.map(([a, b]) => ray(f.x, f.z, a, b, f)).filter(r => r.length);
   const cyc = () => f.cyc = (f.cyc || 0) + 1, alive = foes.filter(o => o.state !== 'dead' && o.type !== 'block').length;
   const blink = ok => { if (!ok.length) return false; const [tx, tz] = pick(ok); burst(tpos(f.x, f.z), C.black, 16); f.x = tx; f.z = tz; f.g.position.copy(tpos(tx, tz)); burst(f.g.position.clone(), C.black, 16); sfx('land'); f.flash = 1; return true; };
-  // every tile of the hero's color: step onto the other color
-  const checker = () => landTiles().filter(([a, b]) => (a + b) % 2 === (P.x + P.z) % 2);
+  const around = (x, z, r) => { const t = []; for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) t.push([x + a, z + b]); return t; };
+  if (SPAN[f.bk]) return machinePlan(f, cyc, around);
   if (f.bk === 'bishop'){
     const cyc0 = cyc() % 2, t = [[P.x, P.z]]; for (let i = 1; i < N; i++) (cyc0 ? DIAG : ORTH).forEach(([a, b]) => t.push([P.x + a * i, P.z + b * i]));
-    const own = f.rage ? lines(DIAG) : []; return {kind: 'zone', tiles: t.concat(own.flat()), beams: own, slow: f.rage ? 0.95 : 1.1};
+    return {kind: 'zone', tiles: t, slow: f.rage ? 0.95 : 1.1};
   }
   if (f.bk === 'legion'){
     if (cyc() % 2 && alive < capAlive()){
@@ -1083,47 +1124,11 @@ function bossPlan(f){
     for (let i = 1; i <= (f.rage ? N : 5); i++) for (let d = -1; d <= 1; d++) t.push([f.x + sx * i + (h ? 0 : d), f.z + sz * i + (h ? d : 0)]);
     return {kind: 'zone', tiles: t, slow: 1.1};
   }
-  if (f.bk === 'arch') return {kind: 'zone', tiles: checker(), slow: f.rage ? 0.85 : 1.15};
-  if (f.bk === 'siege'){
-    const near = shuffle(landTiles().filter(([a, b]) => Math.max(Math.abs(a - P.x), Math.abs(b - P.z)) <= 2 && !(a === P.x && b === P.z)));
-    return {kind: 'zone', tiles: [[P.x, P.z], ...near.slice(0, f.rage ? 12 : 8)], slow: 1.35};
-  }
-  if (f.bk === 'clock'){ // two hands turn an eighth at a time (four when enraged): walk round with them
-    const R8 = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]], c = cyc(), own = lines((f.rage ? [0, 2, 4, 6] : [0, 4]).map(k => R8[(c + k) % 8])), t = own.flat(), a = R8[c % 8], b = R8[(c + 4) % 8];
-    if (!f.rage) for (const [p, q] of [a, b]) for (let i = 1; i < N; i++) t.push(p && q ? [f.x + p * i, f.z + q * (i - 1)] : [f.x + p * i + (q ? 1 : 0), f.z + q * i + (p ? 1 : 0)]);
-    return {kind: 'zone', tiles: t, beams: own, slow: f.rage ? .95 : 1.05};
-  }
-  if (f.bk === 'drum'){ // beats go out in rings: stand on the ring that was just struck
-    const o = cyc() % 2, t = landTiles().filter(([a, b]) => { const d = Math.max(Math.abs(a - f.x), Math.abs(b - f.z)); return d && d % 2 === o; });
-    if (f.rage && f.cyc % 3 === 0) t.push([P.x, P.z]);
-    return {kind: 'zone', tiles: t, slow: f.rage ? 1 : 1.25};
-  }
-  if (f.bk === 'sapper'){ // lobs bombs around the hero; they do not care whom they hit
-    const near = shuffle(landTiles().filter(([a, b]) => { const d = Math.max(Math.abs(a - P.x), Math.abs(b - P.z)); return d && d <= 2 && !foeAt(a, b); }));
-    [[P.x, P.z], ...near.slice(0, f.rage ? 2 : 1)].forEach(([a, b], i) => lightBomb(a, b, f.g.position, 1.25 + i * .3)); f.flash = 1; return 'done';
-  }
-  if (f.bk === 'mirror'){
-    const c = cyc() % 2, own = lines(c ? ORTH : DIAG), t = own.flat(); [...ORTH, ...DIAG].forEach(([a, b]) => t.push([f.x + a, f.z + b]));
-    if (f.rage) ORTH.concat([[0, 0]]).forEach(([a, b]) => t.push([P.x + a, P.z + b]));
-    return {kind: 'zone', tiles: t, beams: own, slow: f.rage ? 1.15 : 1.35};
-  }
-  if (f.bk === 'stalker'){
-    if (cyc() % 3 === 0){ const t = []; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) t.push([P.x + a, P.z + b]); return {kind: 'stomp', to: [P.x, P.z], tiles: t, slow: f.rage ? 2 : 2.4}; }
-    const t = (P.trail || []).slice(f.rage ? -8 : -5).concat([[P.x, P.z]]); if (f.rage) ORTH.forEach(([a, b]) => t.push([P.x + a, P.z + b]));
-    return {kind: 'zone', tiles: t.filter(([a, b], i) => t.findIndex(q => q[0] === a && q[1] === b) === i), slow: f.rage ? .95 : 1.1};
-  }
   if (f.bk === 'hydra'){
     const own = lines(cyc() % 2 ? DIAG : ORTH); return {kind: 'zone', tiles: own.flat(), beams: own, slow: 1.1 + (f.gen || 0) * .1};
   }
-  if (f.bk === 'judge'){
-    if (cyc() % 3 === 0){ const own = lines([...ORTH, ...DIAG]); return {kind: 'zone', tiles: own.flat(), beams: own, slow: 1.2}; }
-    // mercy: a few tiles are spared, and one of them is always two steps away at most
-    const all = landTiles(), d = ([a, b]) => Math.abs(a - P.x) + Math.abs(b - P.z), ok = shuffle(all.filter(([a, b]) => free(a, b, f))), near = ok.filter(q => d(q) <= 2), safe = near.slice(0, f.rage ? 1 : 2).concat(ok.filter(q => d(q) > 2).slice(0, f.rage ? 2 : 4));
-    return {kind: 'zone', tiles: all.filter(([a, b]) => !safe.some(q => q[0] === a && q[1] === b) && !(a === f.x && b === f.z)), slow: f.rage ? 2.2 : 2.6};
-  }
   if (f.bk === 'shade'){
     const c = cyc() % 3;
-    if (c === 0 && f.rage) return {kind: 'zone', tiles: checker(), slow: 1.4};
     if (c === 1){
       blink(ORTH.map(([a, b]) => [P.x + a * 2, P.z + b * 2]).filter(([a, b]) => free(a, b, f)));
       const dx = P.x - f.x, dz = P.z - f.z, h = Math.abs(dx) >= Math.abs(dz), sx = h ? Math.sign(dx) : 0, sz = h ? 0 : Math.sign(dz), t = [];
@@ -1140,9 +1145,8 @@ function bossPlan(f){
       if (n.length){ shuffle(n).slice(0, f.rage ? 2 : 1).forEach(t => recruit(t)); f.flash = 1; shake(0.12); sfx('start'); return 'done'; }
     }
     if (f.rage && r === 0){
-      // quake: rings at distance 1 and 3
-      const t = []; for (let a = -3; a <= 3; a++) for (let b = -3; b <= 3; b++){ const d = Math.max(Math.abs(a), Math.abs(b)); if ((d === 1 || d === 3) && inB(f.x + a, f.z + b)) t.push([f.x + a, f.z + b]); }
-      return {kind: 'zone', tiles: t, slow: 1.3};
+      // quake: everything within two squares of him
+      return {kind: 'zone', tiles: around(f.x, f.z, 2).filter(([a, b]) => a !== f.x || b !== f.z), slow: 1.5};
     }
     // cross: the hero's whole row and column
     const t = []; for (let i = 0; i < N; i++){ if (i !== P.x) t.push([i, P.z]); if (i !== P.z) t.push([P.x, i]); } t.push([P.x, P.z]);
@@ -1175,6 +1179,43 @@ function bossPlan(f){
   }
   return null;
 }
+// the great machines: one plain idea each, always shown in full before it comes down
+function machinePlan(f, cyc, around){
+  const own = ([a, b]) => covers(f, a, b), not = ts => ts.filter((q, i) => inB(...q) && !own(q) && ts.findIndex(o => o[0] === q[0] && o[1] === q[1]) === i), c = cyc(), n = f.span, cx = f.x + (n - 1) / 2, cz = f.z + (n - 1) / 2;
+  if (f.bk === 'titan'){ // a fist out of the sky, and every third time it stamps
+    if (c % 3 === 0) return {kind: 'zone', fair: 1, tiles: not(around(f.x, f.z, 2).concat(around(f.x + n - 1, f.z + n - 1, 2), around(f.x + n - 1, f.z, 2), around(f.x, f.z + n - 1, 2))), slow: 1.6, hop: .9, show: () => fxRing(fpos(f, .06), 0xffffff, 3.2, .5, .8)};
+    const at = tpos(P.x, P.z); return {kind: 'zone', fair: 1, tiles: not(around(P.x, P.z, 1)), slow: f.rage ? 1.2 : 1.5, hop: .12, warn: p => fxFist(f, p, at)};
+  }
+  if (f.bk === 'laser'){ // one broad beam straight at the hero; three when enraged
+    const a0 = Math.atan2(P.x - cx, P.z - cz), t = []; f.aim = a0; const rays = (f.rage ? [0, -.62, .62] : [0]).map(d => { const sx = Math.sin(a0 + d), sz = Math.cos(a0 + d); let end = 1.2;
+      landTiles().forEach(([x, z]) => { const u = (x - cx) * sx + (z - cz) * sz, v = Math.abs((x - cx) * sz - (z - cz) * sx); if (u > .6 && v <= .8){ t.push([x, z]); end = Math.max(end, u); } }); return [sx, sz, end + .5]; });
+    const at = fpos(f); return {kind: 'zone', fair: 1, tiles: not(t), slow: f.rage ? 1.25 : 1.4, hop: 0, warn: p => rays.forEach(r => fxAim(f, p, at, r)), show: () => rays.forEach(([x, z, l]) => fxBeam(at.clone().add(new T.Vector3(x * 1.1, 0, z * 1.1)), [x, z, Math.max(.3, l - 1.1)]))};
+  }
+  if (f.bk === 'sky'){ // columns of light, two squares wide: one on the hero, the others close by
+    const o = [[P.x - (rand() < .5 ? 1 : 0), P.z - (rand() < .5 ? 1 : 0)]], more = shuffle(landTiles().filter(([a, b]) => { const d = Math.max(Math.abs(a - P.x), Math.abs(b - P.z)); return d >= 2 && d <= 4; })); 
+    for (const q of more){ if (o.length >= (f.rage ? 5 : 3)) break; if (o.every(k => Math.max(Math.abs(k[0] - q[0]), Math.abs(k[1] - q[1])) >= 2)) o.push(q); }
+    const at = o.map(([a, b]) => tpos(a + .5, b + .5)); return {kind: 'zone', fair: 1, tiles: not(o.flatMap(([a, b]) => [[a, b], [a + 1, b], [a, b + 1], [a + 1, b + 1]])), slow: f.rage ? 1.25 : 1.45, hop: 0, warn: p => at.forEach(q => fxDrop(f, p, q)), show: () => at.forEach(q => fxPillar(q))};
+  }
+  if (f.bk === 'tank'){ // lines up, then drives two rows down to the edge and flattens the stones on its way
+    const h = P.z >= f.z && P.z < f.z + n, v = P.x >= f.x && P.x < f.x + n; if (!h && !v) return null;
+    const dx = h ? Math.sign(P.x - f.x) : 0, dz = h ? 0 : Math.sign(P.z - f.z), t = []; for (let i = 1; i < N; i++){ const q = cellsOf(f, f.x + dx * i, f.z + dz * i); if (!q.every(k => inB(...k))) break; t.push(...q); }
+    if (!t.length) return null; f.aim = Math.atan2(dx, dz); return {kind: 'ram', fair: 1, dir: [dx, dz], tiles: not(t), slow: f.rage ? 1.2 : 1.45};
+  }
+  // the sun burns the half of the board the hero stands on, then a broad cross through itself
+  if (c % 2 === 0){ const t = []; for (let i = -N; i <= N; i++) for (let d = 0; d < n; d++) t.push([f.x + i, f.z + d], [f.x + d, f.z + i]); const at = fpos(f); return {kind: 'zone', fair: 1, tiles: not(t), slow: 1.5, hop: 0, show: () => [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b]) => { const e = t.filter(q => inB(...q) && (a ? (q[0] - cx) * a : (q[1] - cz) * b) > 1).map(q => a ? (q[0] - cx) * a : (q[1] - cz) * b); if (e.length) fxBeam(at, [a, b, Math.max(...e) + .5], 1.25); })}; }
+  const k = c % 4 === 1 ? 0 : 1, m = k ? (RG.z0 + RG.z1) / 2 : (RG.x0 + RG.x1) / 2, up = (k ? P.z : P.x) > m, t = landTiles().filter(q => up ? q[k] > m : q[k] < m + .1);
+  return {kind: 'zone', fair: 1, tiles: not(t), slow: 1.9, hop: 0, show: () => fxCurtain(t)};
+}
+// steps the furthest hero needs to walk clear of these squares; -1 when there is no way out
+function stepsOut(ts){
+  const bad = new Set(ts.map(([a, b]) => a * N + b)); let most = 0;
+  for (const h of upH()){
+    let q = [[h.st.x, h.st.z]], n = 0, out = false; const seen = new Set([h.st.x * N + h.st.z]);
+    while (q.length){ if (q.some(([x, z]) => !bad.has(x * N + z))){ out = true; break; } const nx = []; for (const [x, z] of q) for (const [a, b] of ORTH){ const k = (x + a) * N + z + b; if (!seen.has(k) && free(x + a, z + b)){ seen.add(k); nx.push([x + a, z + b]); } } q = nx; n++; }
+    if (!out) return -1; most = Math.max(most, n);
+  }
+  return most;
+}
 // the hydra comes apart: half of what is left walks off as a second one, up to four in all
 function splitHydra(f){
   const at = settle(f, f.x + pick([-1, 1]), f.z); f.cut = (f.cut || 0) + 1; if (!free(...at, f)) return;
@@ -1185,14 +1226,14 @@ function think(f){
   if (f.bk === 'hydra' && (f.gen || 0) < 2 && f.hp <= f.maxhp * .55 && f.hp >= 4) splitHydra(f);
   if (f.boss){
     if (!f.rage && f.hp <= f.maxhp / 2 && !(f.bk === 'hydra' && (f.gen || 0) < 2)){ f.rage = true; f.flash = 1.6; shake(0.3); sfx('start'); burst(f.g.position.clone(), C.red, 30); }
-    if ((f.sp = (f.sp || 0) + 1) >= (f.rage || f.gen || f.bk === 'stalker' || f.bk === 'drum' || f.bk === 'clock' ? 2 : 3)){
+    if ((f.sp = (f.sp || 0) + 1) >= (f.rage || f.gen || f.span ? 2 : 3)){
       f.sp = 0; const p = bossPlan(f);
       if (p === 'done'){ f.t = 0.9; return; }
       if (p) p.tiles = p.tiles.filter(([a, b]) => inB(a, b));
-      if (p && p.tiles.length){ f.plan = p; f.state = 'tele'; f.t = f.tt = (U.watch ? 1 + val('watch') : 1) * Math.max(0.55, TYPES[f.type].tele * speed() * (p.slow || 1)); return; }
+      const out = p && p.tiles.length ? stepsOut(p.tiles) : 0; // whoever stands in it always has the time to walk out
+      if (p && p.tiles.length && !(p.fair && out < 0)){ f.plan = p; f.state = 'tele'; f.t = f.tt = (U.watch ? 1 + val('watch') : 1) * Math.max(0.55, TYPES[f.type].tele * speed() * (p.slow || 1), .4 + Math.max(0, out) * .25); if (p.warn) solo1(() => p.warn(p)); return; }
     }
   }
-  if (f.bk === 'mirror'){ f.t = .45; return; } // it only ever moves when the hero does
   const p = plan(f);
   if (p){ f.plan = p; f.state = 'tele'; f.t = f.tt = (U.watch ? 1 + val('watch') : 1) * Math.max(0.56, TYPES[f.type].tele * speed() * (f.af === 'crack' ? 0.72 : 1)); return; }
   const goals = attackFrom(f.type, P.x, P.z);
@@ -1200,11 +1241,11 @@ function think(f){
   const opts = moves(f);
   if (!opts.length){ f.t = 0.4; return; }
   opts.sort((a, b) => score(...a) - score(...b));
-  const [nx, nz] = opts[0];
-  const from = tpos(f.x, f.z); f.ox = f.x; f.oz = f.z; f.x = nx; f.z = nz;
+  const [nx, nz] = opts[0]; if (f.span) f.aim = Math.atan2(nx - f.x, nz - f.z);
+  const from = fpos(f); f.ox = f.x; f.oz = f.z; f.x = nx; f.z = nz;
   f.state = 'act';
   const jp = !!JUMPS[f.type] && Math.abs(nx - f.ox) + Math.abs(nz - f.oz) > 2;
-  animate(f, from, tpos(nx, nz), (jp ? 0.3 : 0.22) * (f.af === 'crack' ? 0.72 : 1), jp ? 0.7 : 0.18, () => { land(f); f.state = 'idle'; f.t = rnd(...TYPES[f.type].think) * speed() * AFX(f); });
+  animate(f, from, fpos(f), (jp ? 0.3 : 0.22) * (f.af === 'crack' ? 0.72 : 1), jp ? 0.7 : 0.18, () => { land(f); f.state = 'idle'; f.t = rnd(...TYPES[f.type].think) * speed() * AFX(f); });
 }
 const alone = f => !game.queue.length && !foes.some(o => o !== f && o.type !== 'block' && o.state !== 'dead');
 function execute(f){
@@ -1239,18 +1280,28 @@ function execute(f){
     if (stop){ const [a, b] = p.tiles[stop - 1]; f.x = a; f.z = b; }
     shake(0.12);
     animate(f, from, tpos(f.x, f.z), 0.06 + stop * 0.035, 0, () => { land(f); done(); });
+  } else if (p.kind === 'ram'){
+    const from = fpos(f), [dx, dz] = p.dir; let n = 0;
+    for (;;){
+      const q = cellsOf(f, f.x + dx, f.z + dz); if (!q.every(k => inB(...k) && !holeAt(...k))) break;
+      if (q.map(([a, b]) => hurtAt(a, b, f)).some(Boolean) || q.some(([a, b]) => { const o = foeAt(a, b, f); return o && o.type !== 'block'; })) break;
+      foes.filter(o => o.type === 'block' && q.some(([a, b]) => covers(o, a, b))).forEach(o => { burst(tpos(o.x, o.z), 0x8f8c85, 12); S.remove(o.g); foes = foes.filter(k => k !== o); });
+      f.x += dx; f.z += dz; n++;
+    }
+    shake(.2); sfx('land'); if (f.rage && !f.again){ f.again = 1; f.sp = 9; } else f.again = 0;
+    const quick = f.again; animate(f, from, fpos(f), .1 + n * .055, 0, () => { land(f); shake(.3); fxRing(fpos(f, .05), 0xffffff, 1.7, .35, .7); done(); if (quick) f.t = .35; });
   } else if (p.kind === 'stomp'){
-    const from = tpos(f.x, f.z), [tx, tz] = p.to, there = foeAt(tx, tz, f) ? settle(f, tx, tz) : [tx, tz];
+    f.fall = p; const from = tpos(f.x, f.z), [tx, tz] = p.to, there = foeAt(tx, tz, f) ? settle(f, tx, tz) : [tx, tz];
     [f.x, f.z] = there;
     animate(f, from, tpos(...there), 0.36, 1.5, () => {
-      land(f); hitAll(p.tiles); p.tiles.forEach(([a, b]) => tileFlash(a, b)); shake(0.28); sfx('land'); stopT = 0.06;
+      f.fall = null; land(f); hitAll(p.tiles); p.tiles.forEach(([a, b]) => tileFlash(a, b)); shake(0.28); sfx('land'); stopT = 0.06;
       if (heroAt(f.x, f.z)){ const a = tpos(f.x, f.z); [f.x, f.z] = settle(f, f.x, f.z); animate(f, a, tpos(f.x, f.z), 0.2, 0.4, done); } else done();
     });
   } else if (p.kind === 'zone'){
     hitAll(p.tiles); p.tiles.forEach(([a, b]) => tileFlash(a, b)); (p.beams || []).forEach(r => beam(f, r));
-    shake(0.25); sfx('land'); stopT = 0.06;
-    const home = tpos(f.x, f.z);
-    animate(f, home, home, 0.3, p.beams ? 0.15 : 0.5, () => { land(f); ripple(f.x, f.z); done(); });
+    if (p.show) solo1(p.show); shake(0.25); sfx('land'); stopT = 0.06;
+    const home = fpos(f);
+    animate(f, home, home, 0.3, p.hop ?? (p.beams ? 0.15 : 0.5), () => { land(f); ripple(f.x, f.z); done(); });
   } else if (p.kind === 'beam'){
     hitAll(p.tiles);
     beam(f, p.tiles);
@@ -1358,14 +1409,14 @@ function stepDying(real){
     if (!d.o) d.o = d.g.position.clone();
     d.g.rotation.x = d.az * e * ang; d.g.rotation.z = -d.ax * e * ang; d.g.position.y = ht(d.x, d.z);
     if (!kg && !still){ const l = Math.hypot(d.ax, d.az) || 1; d.g.position.set(d.o.x + d.ax / l * e * 0.5, ht(d.x, d.z) + Math.sin(k * Math.PI) * 0.32, d.o.z + d.az / l * e * 0.5); if (k > 0.75) d.g.scale.multiplyScalar(0.9); }
-    if (kg && k >= 0.55 && !d.thud){ d.thud = true; shake(d.boss ? .14 : .3); sfx('land'); dust(d.x, d.z); if (d.boss) fxRing(tpos(d.x, d.z, .05), 0xffffff, 1.7, .45, .7); }
+    if (kg && k >= 0.55 && !d.thud){ d.thud = true; shake(d.boss ? .14 : .3); sfx('land'); dust(d.x, d.z); if (d.boss) fxRing(d.o.clone().setY(ht(d.x, d.z) + .05), 0xffffff, 1.7 * (SPAN[d.ct] || 1), .45, .7); }
     if (k >= 1){ burst(d.g.position.clone(), d.ally ? VIO : C.black, d.boss ? 8 : d.rout ? 3 : d.type === 'queen' || d.type === 'king' ? 30 : 14); S.remove(d.g); dying.splice(i, 1); if (d.ct) d.boss ? captureBoss(d.ct, d.bk) : capture(d.ct, d.boss); }
   }
 }
 const beams = [];
 function beam(f, ts, col = C.red){
   if (!ts.length) return;
-  const a = tpos(f.x, f.z, 0.35), b = tpos(...ts[ts.length - 1], 0.35), len = a.distanceTo(b) + 0.4;
+  const a = fpos(f, 0.35), b = tpos(...ts[ts.length - 1], 0.35), len = a.distanceTo(b) + 0.4;
   const m = new T.Mesh(new T.BoxGeometry(0.12, 0.12, len), basic(col, 0.9));
   m.position.copy(a).lerp(b, 0.5); m.lookAt(b); S.add(m); beams.push({m, life: 0.3});
   shake(0.1);
@@ -1505,7 +1556,7 @@ function wrap(dx, dz){
 // a stone shoved by the hero slides until something stops it, and that something gets hurt
 function rollStone(f, dx, dz){
   if (!f || f.type !== 'block' || f.npc || f.anim) return false; let x = f.x, z = f.z; while (free(x + dx, z + dz)){ x += dx; z += dz; } P.bump = 1; const hit = foeAt(x + dx, z + dz), n = Math.abs(x - f.x) + Math.abs(z - f.z), h = hit && hit.type !== 'block' && hit.state !== 'spawn' && hit.state !== 'dead' ? hit : null; if (!n && !h) return false;
-  const from = tpos(f.x, f.z), done = () => { sfx('land'); shake(.08); dust(x, z); if (h && h.state !== 'dead' && h.x === x + dx && h.z === z + dz) damage(h, [x, z], val('sisy') + pw(), 'stone'); }; f.x = x; f.z = z; if (!n){ done(); return true; }
+  const from = tpos(f.x, f.z), done = () => { sfx('land'); shake(.08); dust(x, z); if (h && h.state !== 'dead' && covers(h, x + dx, z + dz)) damage(h, [x, z], val('sisy') + pw(), 'stone'); }; f.x = x; f.z = z; if (!n){ done(); return true; }
   f.slide = {from, to: tpos(x, z), t: 0, d: Math.max(.1, n * .055), done}; sfx('land'); return true;
 }
 function tryMove(dx, dz){
@@ -1576,10 +1627,10 @@ function doHits(){
   const real = ts.some(([a, b]) => { const f = foeAt(a, b); return f && !f.npc && f.type !== 'block' && f.state !== 'spawn' && f.state !== 'dead'; });
   if (U.whet && real && (P.whets = (P.whets || 0) + 1) >= val('whet')){ P.whets = 0; sureHit = true; }
   if (U.ghost && foeIn) echoes.push({h: curH, t: 0.5, ts: ts.slice(), o: [P.x, P.z], a: Math.max(1, Math.round(hitAmt({}, true) * val('ghost')))});
-  let at = null; const cut = new Map(), many = U.cerb && ts.filter(([a, b]) => { const f = foeAt(a, b); return f && !f.npc && f.type !== 'block' && f.state !== 'spawn' && f.state !== 'dead'; }).length > 1;
+  let at = null; const cut = new Map(), many = U.cerb && new Set(ts.map(([a, b]) => foeAt(a, b)).filter(f => f && !f.npc && f.type !== 'block' && f.state !== 'spawn' && f.state !== 'dead')).size > 1;
   ts.map(([a, b]) => [a, b, foeAt(a, b)]).forEach(([a, b, f]) => {
     tileFlash(a, b); if (f && f.pot){ breakPot(f); any = true; return; } if (f && f.aim && room && room.aim){ hitAim(f); any = true; return; }
-    if (f && f.type !== 'block' && f.state !== 'spawn' && f.state !== 'dead'){
+    if (f && !cut.has(f) && f.type !== 'block' && f.state !== 'spawn' && f.state !== 'dead'){
       const n = hitAmt(f) + (many ? val('cerb') : 0); cut.set(f, n); at = f; if (U.hydra){ f.pois = 3; f.poisT = 1; f.poisD = val('hydra'); f.poisH = curH; } damage(f, [P.x, P.z], n); any = hit = true;
     }
   });
@@ -1591,7 +1642,7 @@ function doHits(){
   if (any){ stopT = 0.07; shake(0.1); sfx('hit'); }
 }
 function link(a, b){ // a chain drawn for a moment between two of a kind
-  if (!a) return; const p = tpos(a.x, a.z, .4), q = tpos(b.x, b.z, .4), n = Math.max(2, Math.round(p.distanceTo(q) / .2));
+  if (!a) return; const p = fpos(a, .4), q = fpos(b, .4), n = Math.max(2, Math.round(p.distanceTo(q) / .2));
   for (let i = 1; i < n; i++){ const m = new T.Mesh(new T.TorusGeometry(.07, .02, 6, 14), basic(0x3a3a40, .9)); m.position.lerpVectors(p, q, i / n); m.lookAt(q); m.rotateY(Math.PI / 2 * (i % 2)); S.add(m); beams.push({m, life: .32}); }
 }
 const bombs = [], bombTile = toon(0xe0393e, .8);
@@ -1684,10 +1735,21 @@ function fxBubbles1(p, color){ for (let i = 0; i < 6; i++){ const m = new T.Mesh
 function fxApple(p){ const g = new T.Group(); bit(g, 'ball', GOLD1, .13, .12, .13); bit(g, 'cyl', WOOD2, .012, .09, .012, 0, .14, 0); bit(g, 'ball', 0x6f9a3e, .05, .015, .025, .05, .16, 0, 0, 0, .4); fxAdd(g, .5, k => { g.position.set(p.x, p.y + 1.15 + ease3(k) * .3, p.z); g.rotation.y = k * 7; g.scale.setScalar(Math.max(.001, popK(k))); }); }
 function strike(f){ solo1(() => strike1(f)); }
 function strike1(f){ // lightning: a jagged bar from above
-  const at = tpos(f.x, f.z); let p = at.clone().setY(at.y + 3.2);
+  const at = fpos(f); let p = at.clone().setY(at.y + 3.2);
   for (let i = 1; i <= 5; i++){ const q = at.clone().setY(at.y + 3.2 * (1 - i / 5)); if (i < 5){ q.x += rnd(-.22, .22); q.z += rnd(-.22, .22); } const m = new T.Mesh(new T.BoxGeometry(.07, .07, p.distanceTo(q) + .04), basic(0xffd45e, .95)); m.position.copy(p).lerp(q, .5); m.lookAt(q); S.add(m); beams.push({m, life: .26, o: 4}); p = q; }
   fxRing(at.clone().setY(at.y + .05), 0xffd45e, .95, .35); fxStar(at.clone().setY(at.y + .35), 0xfff3c4, .5, .22); burst(at.setY(at.y + .3), 0xffd45e, 9); sfx('hit'); shake(.08);
 }
+// what the great machines throw. warn: a thin sign for as long as the blow is only threatened; the rest is the blow itself
+const charging = (f, p) => f.state === 'tele' && f.plan === p;
+function fxFist(f, p, at){ // hangs high, then drops onto the marked squares
+  const g = new T.Group(), m = fxToon(FOE_C), end = f.tt; rbox(g, m, 1.5, 1.1, 1.5, 0, 0, 0, .2); for (let i = 0; i < 4; i++) rbox(g, m, .34, .5, .3, -.54 + i * .36, .12, .78, .08); bit(g, 'cyl', m, .42, 1.6, .42, 0, 1.7, 0); g.rotation.y = Math.PI / 4; g.scale.setScalar(.001);
+  let gone = 0; fxAdd(g, end + .4, k => { const t = k * (end + .4), fall = Math.min(1, Math.max(0, (t - end + .16) / .16)); if (t < end - .05 && t > 0 && !charging(f, p)) gone = 1; g.scale.setScalar(gone ? .001 : Math.max(.001, .95 * Math.min(1, t / .25) * (t > end + .2 ? Math.max(0, 1 - (t - end - .2) / .2) : 1))); g.position.set(at.x, at.y + 3.4 * (1 - fall * fall), at.z); });
+}
+function fxAim(f, p, at, [sx, sz, len]){ const m = new T.Mesh(GB.box, fxFlat(C.red, .8)); m.position.set(at.x + sx * len / 2, at.y + .9, at.z + sz * len / 2); m.rotation.y = Math.atan2(sx, sz); m.renderOrder = 4; fxAdd(m, f.tt, k => { const w = charging(f, p) || !k ? .03 + .05 * k : .0001; m.scale.set(w, w, len); }); }
+function fxBeam(at, [sx, sz, len], w = .62){ for (const [c, r, o, d] of [[C.red, w, .75, .5], [0xffffff, w * .5, .95, .36]]){ const m = new T.Mesh(GB.cyl, fxFlat(c, o)); m.position.set(at.x + sx * len / 2, at.y + .7, at.z + sz * len / 2); m.rotation.set(Math.PI / 2, 0, -Math.atan2(sx, sz), 'YXZ'); m.rotation.set(Math.PI / 2, Math.atan2(sx, sz), 0, 'YXZ'); m.renderOrder = 4; fxAdd(m, d, k => { const q = r * (1 - k * k) + .001; m.scale.set(q, len, q); m.material.opacity = o * (1 - k * .6); }); } }
+function fxDrop(f, p, at){ const m = new T.Mesh(GB.cyl, fxFlat(C.red, .7)); m.position.set(at.x, at.y + 3.5, at.z); m.renderOrder = 4; fxAdd(m, f.tt, k => { const w = charging(f, p) || !k ? .015 + .05 * k : .0001; m.scale.set(w, 7, w); }); }
+function fxPillar(at){ for (const [c, r, o, d] of [[C.red, .86, .6, .55], [0xffffff, .46, .95, .4]]){ const m = new T.Mesh(GB.cyl, fxFlat(c, o)); m.position.set(at.x, at.y + 3.5, at.z); m.renderOrder = 4; fxAdd(m, d, k => { const q = r * (1 - k * k) + .001; m.scale.set(q, 7, q); m.material.opacity = o * (1 - k * .5); }); } fxRing(at.clone().setY(at.y + .05), C.red, 1.6, .45, .9); }
+function fxCurtain(ts){ const xs = ts.map(q => q[0]), zs = ts.map(q => q[1]), a = Math.min(...xs), b = Math.max(...xs), c = Math.min(...zs), d = Math.max(...zs), p = tpos((a + b) / 2, (c + d) / 2); for (const [col, o, h, e] of [[C.red, .6, 1.1, .6], [0xffffff, .6, .3, .35]]){ const m = new T.Mesh(GB.box, fxFlat(col, o)); m.renderOrder = 4; fxAdd(m, e, k => { const y = h * (1 - k * k) + .001; m.position.set(p.x, p.y + y / 2, p.z); m.scale.set(b - a + 1, y, d - c + 1); m.material.opacity = o * (1 - k); }); } }
 let freezeT = 0;
 function freeze(t, c = 0xb9b5ab){ fxRing(pg.position.clone().setY(pg.position.y + .06), c, 6, .7, .9); fxRing(pg.position.clone().setY(pg.position.y + .06), c, 4, .6, .6, .12); freezeT = Math.max(freezeT, t); foes.forEach(f => { if (f.type !== 'block' && f.state !== 'dead' && f.state !== 'spawn') burst(f.g.position.clone().setY(f.g.position.y + .5), 0xb9b5ab, 4); }); sfx('land'); }
 /* ---------- deck ---------- */
@@ -1884,7 +1946,7 @@ function allyHit(a, ts){ // everybody on these tiles
   let hit = false; ts.forEach(([x, z]) => { const f = foeAt(x, z); if (!f || f.type === 'block' || f.npc || f.state === 'dead' || f.state === 'spawn') return; hit = true; withH(a.h, () => damage(f, null, atkOf(a.type), 'ally')); }); if (hit){ sfx('hit'); shake(.06); }
 }
 function allyAct(a){
-  const es = foes.filter(f => f.type !== 'block' && !f.npc && f.state !== 'dead' && f.state !== 'spawn'); a.t = .1; if (!es.length) return;
+  const es = foes.filter(f => f.type !== 'block' && !f.npc && f.state !== 'dead' && f.state !== 'spawn').flatMap(f => f.span ? cellsOf(f).map(([x, z]) => ({x, z})) : [f]); a.t = .1; /* a wide one can be struck on any of its squares */ if (!es.length) return;
   const d = f => Math.max(Math.abs(f.x - a.x), Math.abs(f.z - a.z)), from = tpos(a.x, a.z), jump = !!JUMPS[a.type];
   const open = f => { const n = d(f), sx = Math.sign(f.x - a.x), sz = Math.sign(f.z - a.z); for (let i = 1; i < n; i++) if (!free(a.x + sx * i, a.z + sz * i, a)) return false; return true; };
   const leap = f => jump && JUMPS[a.type].some(([x, z]) => a.x + x === f.x && a.z + z === f.z);
@@ -1996,7 +2058,7 @@ function hurt(src){
   if (P.inv > 0 || P.down || game.state === 'over') return;
   heroes().forEach(h => { if (h !== curH) h.st.rev = 0; }); // a hit breaks off helping the partner up
   if (tut && P.hp < 2) P.hp = 2; // nobody falls while learning
-  const thorns = () => { if (U.medusa) freeze(val('medusa')); if (U.crown) fxThorns(pg.position.clone()); if (U.dragon) fxDome(pg, 0xe0762e, P.inv); if (U.crown) foes.filter(f => f.type !== 'block' && f.state !== 'dead' && f.state !== 'spawn' && Math.max(Math.abs(f.x - P.x), Math.abs(f.z - P.z)) === 1).forEach(f => damage(f, null, val('crown') + pw())); };
+  const thorns = () => { if (U.medusa) freeze(val('medusa')); if (U.crown) fxThorns(pg.position.clone()); if (U.dragon) fxDome(pg, 0xe0762e, P.inv); if (U.crown) foes.filter(f => f.type !== 'block' && f.state !== 'dead' && f.state !== 'spawn' && farOf(f, P.x, P.z) === 1).forEach(f => damage(f, null, val('crown') + pw())); };
   const safe = t => U.dragon ? val('dragon') : t;
   if (game.perk.cloak && rand() < .2){ P.inv = .8; sfx('dash'); burst(pg.position.clone(), 0x3a3a44, 8); return; } // the black cloak: the blow goes through it
   if (P.ward > 0 || P.shellUp){
@@ -2019,18 +2081,19 @@ let hardPref = false, hard = false;
 const wins = () => { try { return +localStorage.getItem('last-pawn-wins') || 0; } catch(e) { return 0; } };
 const hardOpen = () => wins() > 0 || best > 20, HARD = {hp: 1.2, boss: 1.35}; // hard: sturdier pieces, sturdier bosses
 const speed = () => Math.max(0.84, 1.12 - (game.wave - 1) * 0.015) * (U.curse ? 1 / 1.15 : 1) * (game.wave === 1 ? 1.2 : game.wave === 2 ? 1.08 : 1);
-/* eleven bosses in three pools; each run draws one, two and one of them */
+/* round 5 and 10 bring chess pieces, 15 and 20 the great machines; later rounds mix them, mostly machines */
 const BK = {
-  knight: {n: '검은 기병대장', u: ['knight'], hp: 1}, bishop: {n: '검은 주교', u: ['bishop'], hp: 1}, legion: {n: '검은 군단장', u: ['pawn'], hp: 1.1}, drum: {n: '검은 북잡이', u: ['pawn'], hp: 1}, sapper: {n: '검은 폭파병', u: ['rook'], hp: 1.15},
-  queen: {n: '검은 여왕', u: ['queen'], hp: 1}, twins: {n: '쌍둥이 기병', u: ['knight', 'knight'], hp: 0.42}, arch: {n: '검은 대주교', u: ['bishop'], hp: 1}, mirror: {n: '거울 속의 폰', u: ['pawn'], hp: 0.85}, stalker: {n: '검은 추적자', u: ['knight'], hp: 1}, hydra: {n: '검은 히드라', u: ['bishop'], hp: 1.25}, rook: {n: '검은 성벽', u: ['rook'], hp: 1}, siege: {n: '검은 공성탑', u: ['rook'], hp: 1},
-  king: {n: '검은 왕', u: ['king'], hp: 1}, royal: {n: '왕과 여왕', u: ['king', 'queen'], hp: 0.5}, shade: {n: '검은 마지막 폰', u: ['pawn'], hp: 0.75}, judge: {n: '검은 심판관', u: ['queen'], hp: 0.95}, clock: {n: '검은 시계탑', u: ['rook'], hp: 1}
+  knight: {n: '검은 기병대장', u: ['knight'], hp: 1}, bishop: {n: '검은 주교', u: ['bishop'], hp: 1}, legion: {n: '검은 군단장', u: ['pawn'], hp: 1.1},
+  queen: {n: '검은 여왕', u: ['queen'], hp: 1}, twins: {n: '쌍둥이 기병', u: ['knight', 'knight'], hp: 0.42}, hydra: {n: '검은 히드라', u: ['bishop'], hp: 1.25}, rook: {n: '검은 성벽', u: ['rook'], hp: 1}, king: {n: '검은 왕', u: ['king'], hp: 1},
+  shade: {n: '검은 마지막 폰', u: ['pawn'], hp: 0.75},
+  laser: {n: '레이저 포탑', u: ['laser'], hp: 1}, sky: {n: '검은 위성', u: ['sky'], hp: 1}, tank: {n: '분쇄 전차', u: ['tank'], hp: 1}, titan: {n: '거신병', u: ['titan'], hp: 1.05}, sun: {n: '검은 태양', u: ['sun'], hp: 1.05}
 };
-const BPOOL = [['knight', 'bishop', 'legion', 'drum', 'sapper'], ['queen', 'twins', 'arch', 'rook', 'siege', 'mirror', 'stalker', 'hydra'], ['king', 'royal', 'shade', 'judge', 'clock']], BOSS = Object.fromEntries(Object.entries(BK).map(([k, b]) => [k, b.n]));
+const BPOOL = [['knight', 'bishop', 'legion'], ['queen', 'twins', 'rook', 'hydra', 'king'], ['laser', 'sky', 'tank'], ['titan', 'sun']], BOSS = Object.fromEntries(Object.entries(BK).map(([k, b]) => [k, b.n]));
 const BOSS_HP = {5: 15, 10: 45, 15: 80, 20: 120};
 const unitHP = (k, w) => Math.round((BOSS_HP[w] || 120) * .8 * (hard ? HARD.boss : 1) * (coop ? COOPB : 1) * BK[k].hp * (w > 20 ? 1 + (w - 20) * 0.05 : 1)), bossHP = (k, w) => BK[k].u.length > 1 ? `${unitHP(k, w)} + ${unitHP(k, w)}` : unitHP(k, w);
-function dealBosses(){ const b = gshuffle(BPOOL[1].slice()); game.bosses = {5: gpick(BPOOL[0]), 10: b[0], 15: b[1], 20: gpick(BPOOL[2])}; game.second = {};
-  const all = Object.keys(BK); let last = game.bosses[20];
-  for (let w = 25; w <= 1000; w += 5){ last = game.bosses[w] = gpick(all.filter(k => k !== last)); if (w >= 30) game.second[w] = gpick(all.filter(k => k !== last)); }
+function dealBosses(){ game.bosses = {5: gpick(BPOOL[0]), 10: gpick(BPOOL[1]), 15: gpick(BPOOL[2]), 20: gpick(BPOOL[3])}; game.second = {};
+  const all = Object.keys(SPAN).concat(['king', 'hydra', 'shade']), small = Object.keys(BK).filter(k => !SPAN[k]); /* never two machines at once */ let last = game.bosses[20];
+  for (let w = 25; w <= 1000; w += 5){ last = game.bosses[w] = gpick(all.filter(k => k !== last)); if (w >= 30) game.second[w] = gpick(small.filter(k => k !== last)); }
 }
 const bossesAt = w => [bossAt(w), game.second && game.second[w]].filter(Boolean), bossLine = w => bossesAt(w).map(k => `${BOSS[k]} · 체력 ${bossHP(k, w)}`);
 const bossAt = w => (game.bosses && game.bosses[w]) || (game.bosses ? game.bosses[w] = gpick(Object.keys(BK)) : 'knight');
@@ -2309,26 +2372,22 @@ function stepSlides(dt){
 }
 // what each boss wears or carries, on the board and in the book
 function dressBoss(g, bk, mat){
+  if (SPAN[bk]) return; // a machine needs no costume
   {
     // one thin white band and a soft dark ring under it: enough to tell, nothing loud
     const band = shadowed(new T.Mesh(new T.TorusGeometry(0.255, 0.014, 8, 48), std(C.white, 0.35))); band.rotation.x = Math.PI / 2; band.position.y = 0.09; g.add(band);
     const ringB = new T.Mesh(new T.RingGeometry(0.33, 0.36, 56), basic(C.black, 0.35)); ringB.rotation.x = -Math.PI / 2; ringB.position.y = 0.014; g.add(ringB);
   }
   const top = new T.Box3().setFromObject(g).max.y - g.position.y; // before anything is added: how tall the bare piece stands
-  if (bk === 'legion'){ for (let i = 0; i < 7; i++){ const q = (i - 3) * .36; bit(g, 'box', C.red, .05, .13, .075, 0, top - .16 + Math.cos(q) * .2, Math.sin(q) * .2, q); } bit(g, 'cyl', GOLD1, .215, .035, .215, 0, top - .2, 0); }
-  if (bk === 'arch'){ bit(g, 'cyl', GOLD1, .018, 1.12, .018, .3, .56, .06); const cr = new T.Mesh(new T.TorusGeometry(.085, .02, 10, 24, Math.PI * 1.5), tone(GOLD1)); cr.position.set(.215, 1.12, .06); cr.rotation.z = -.2; g.add(cr); bit(g, 'cyl', GOLD1, .17, .03, .17, 0, top * .56, 0); bit(g, 'box', C.red, .07, .34, .02, 0, top * .36, .2, -.22); }
-  if (bk === 'siege'){ bit(g, 'cyl', INKY, .085, .42, .085, 0, top * .56, .24, Math.PI / 2 - .18); bit(g, 'cyl', GOLD1, .1, .05, .1, 0, top * .56 + .037, .44, Math.PI / 2 - .18); bit(g, 'cyl', 0x141417, .062, .056, .062, 0, top * .56 + .038, .444, Math.PI / 2 - .18); for (const x of [-1, 1]){ bit(g, 'cyl', WOOD2, .13, .05, .13, x * .27, .14, .05, 0, 0, Math.PI / 2); bit(g, 'cyl', GOLD1, .04, .065, .04, x * .27, .14, .05, 0, 0, Math.PI / 2); } }
+  if (bk === 'legion'){ for (let i = 0; i < 7; i++){ const q = (i - 3) * .36; bit(g, 'box', C.red, .08, .24, .08, 0, top - .13 + Math.cos(q) * .22, Math.sin(q) * .22, q); } rbox(g, C.red, .3, .36, .05, 0, .1, .26, .02); rbox(g, GOLD1, .05, .26, .03, 0, .15, .295, .008); bit(g, 'cyl', GOLD1, .215, .035, .215, 0, top - .2, 0); }
   if (bk === 'rook'){ rbox(g, WOOD2, .2, .3, .06, 0, .16, .185, .02, -.12); for (const x of [-.055, 0, .055]) bit(g, 'box', INKY, .014, .28, .02, x, .32, .212, -.12); for (const y of [.25, .38]) bit(g, 'box', GOLD1, .2, .02, .02, 0, y, .218 - (y - .25) * .12, -.12); }
-  if (bk === 'king'){ const cp = new T.Mesh(new T.CylinderGeometry(.15, .33, top * .56, 28, 1, true, Math.PI * .62, Math.PI * .76), toon(C.red, .7)); cp.material.side = T.DoubleSide; cp.position.y = top * .36; g.add(cp); bit(g, 'cyl', GOLD1, .165, .035, .165, 0, top * .64, 0); }
-  if (bk === 'knight'){ for (let i = 0; i < 5; i++) bit(g, 'cone', C.red, .045, .17, .045, -.02, top - .02 - i * .1, -.06 - i * .045, -.55 - i * .22); }
-  if (bk === 'clock'){ const q = new T.Group(); bit(q, 'cyl', GOLD1, .235, .05, .235, 0, 0, 0, Math.PI / 2); bit(q, 'cyl', CREAM, .2, .06, .2, 0, 0, 0, Math.PI / 2); for (let i = 0; i < 12; i++) bit(q, 'box', INKY, .012, i % 3 ? .02 : .04, .01, Math.sin(i / 6 * Math.PI) * .165, Math.cos(i / 6 * Math.PI) * .165, .032, 0, 0, -i / 6 * Math.PI); rbox(q, INKY, .022, .14, .012, 0, 0, .04, .003); rbox(q, C.red, .018, .11, .012, .035, .02, .045, .003, 0, 0, -1.1); bit(q, 'ball', GOLD1, .02, .02, .02, 0, 0, .045); q.position.set(0, .56, .19); q.rotation.x = -.18; g.add(q); }
-  if (bk === 'drum'){ const d = new T.Group(); bit(d, 'cyl', C.red, .2, .2, .2, 0, 0, 0); bit(d, 'cyl', CREAM, .185, .22, .185, 0, 0, 0); for (const y of [-.085, .085]) bit(d, 'cyl', GOLD1, .212, .03, .212, 0, y, 0); d.position.set(0, .3, .3); d.rotation.x = .35; g.add(d); for (const x of [-1, 1]){ bit(g, 'cyl', WOOD1, .016, .3, .016, x * .16, .5, .24, .9, 0, x * .35); bit(g, 'ball', CREAM, .035, .035, .035, x * .1, .42, .36); } }
-  if (bk === 'sapper'){ for (const [x, y, z] of [[-.1, .93, .04], [.1, .93, .04], [0, .93, -.1], [0, 1.06, 0]]) bit(g, 'ball', INKY, .1, .1, .1, x, y, z); bit(g, 'cyl', CREAM, .012, .1, .012, .02, 1.19, 0, 0, 0, -.3); bit(g, 'ball', 0xffc861, .032, .032, .032, .04, 1.25, 0); bit(g, 'cyl', C.red, .2, .06, .2, 0, .4, 0); }
-  if (bk === 'mirror'){ mat.color.setHex(0xb4b9c4); mat.userData.shade = .62; }
-  if (bk === 'stalker'){ const t = new T.Mesh(new T.TorusGeometry(.17, .055, 10, 28), toon(C.red, .7)); t.rotation.x = Math.PI / 2 - .12; t.position.set(0, .36, 0); g.add(t); rbox(g, toon(C.red, .7), .1, .3, .035, .13, .12, -.2, .012, -.35, 0, .25); rbox(g, toon(C.red, .7), .08, .22, .035, .02, .16, -.22, .012, -.45, 0, -.1); }
-  if (bk === 'judge'){ const m = std(C.white, .35), a = new T.Mesh(new T.BoxGeometry(.5, .025, .03), m), st = new T.Mesh(new T.BoxGeometry(.03, .3, .03), m); a.position.set(0, 1.2, 0); st.position.set(0, 1.08, 0); g.add(a, st); for (const x of [-.24, .24]){ const c = new T.Mesh(new T.CylinderGeometry(.09, .05, .05, 20), m); c.position.set(x, 1.08, 0); g.add(c); } }
-  if (bk === 'hydra') for (const x of [-1, 1]){ const h = piece('bishop', mat, std(C.white, .35)); h.scale.setScalar(.55); h.position.set(x * .17, .18, .02); h.rotation.z = -x * .28; g.add(h); }
-  if (bk === 'shade'){ const b = new T.Mesh(new T.BoxGeometry(0.05, 0.5, 0.02), std(C.white, 0.35)), h = new T.Mesh(new T.BoxGeometry(0.16, 0.035, 0.05), std(C.white, 0.35)); b.position.set(-0.27, 0.42, 0.06); h.position.set(-0.27, 0.2, 0.06); g.add(shadowed(b), shadowed(h)); }
+  if (bk === 'king'){ bit(g, 'box', GOLD1, .09, .3, .09, 0, top - .11, 0); bit(g, 'box', GOLD1, .27, .09, .09, 0, top - .09, 0); const cp = new T.Mesh(new T.CylinderGeometry(.15, .33, top * .56, 28, 1, true, Math.PI * .62, Math.PI * .76), toon(C.red, .7)); cp.material.side = T.DoubleSide; cp.position.y = top * .36; g.add(cp); bit(g, 'cyl', GOLD1, .165, .035, .165, 0, top * .64, 0); }
+  if (bk === 'bishop'){ bit(g, 'cyl', GOLD1, .024, 1.2, .024, .32, .6, .08); bit(g, 'box', GOLD1, .24, .05, .05, .32, 1.06, .08); bit(g, 'box', GOLD1, .05, .26, .05, .32, 1.2, .08); }
+  if (bk === 'queen'){ for (let i = 0; i < 7; i++){ const a = i * Math.PI * 2 / 7; bit(g, 'cone', GOLD1, .055, .26, .055, Math.sin(a) * .17, top - .08, Math.cos(a) * .17, Math.cos(a) * .35, 0, -Math.sin(a) * .35); } bit(g, 'cyl', GOLD1, .18, .06, .18, 0, top - .2, 0); }
+  if (bk === 'twins') for (let i = 0; i < 5; i++) bit(g, 'cone', CREAM, .06, .2, .06, -.02, top - .02 - i * .1, -.06 - i * .045, -.55 - i * .22);
+  if (bk === 'knight'){ for (let i = 0; i < 5; i++) bit(g, 'cone', C.red, .07, .26, .07, -.02, top - .02 - i * .1, -.06 - i * .045, -.55 - i * .22); }
+  if (bk === 'hydra') for (const x of [-1, 1]){ const h = piece('bishop', mat, std(C.white, .35)); h.scale.setScalar(.75); h.position.set(x * .2, .1, .02); h.rotation.z = -x * .42; g.add(h); }
+  if (bk === 'shade'){ const b = new T.Mesh(new T.BoxGeometry(0.09, 0.8, 0.03), std(C.white, 0.35)), h = new T.Mesh(new T.BoxGeometry(0.26, 0.06, 0.07), std(C.white, 0.35)); b.position.set(-0.32, 0.62, 0.06); h.position.set(-0.32, 0.24, 0.06); g.add(shadowed(b), shadowed(h)); }
 }
 function spawn(type, at){
   let [tp, af] = type.split('*'); type = tp; const boss = !!af && af.startsWith('boss'), bk = boss ? af.split(':')[1] || type : undefined; if (boss) af = undefined;
@@ -2341,15 +2400,21 @@ function spawn(type, at){
     const d = ([x, z]) => Math.min(...heroes().map(h => Math.abs(x - h.st.x) + Math.abs(z - h.st.z)));
     opts.sort((p, q) => d(q) - d(p)); opts.length = Math.max(4, Math.ceil(opts.length * 0.35));
   }
+  const span = (boss && SPAN[bk]) || 0, body = {span};
+  if (span){ // room for all of it, as far from the hero as there is; stones may be in the way, then they are crushed
+    opts.length = 0; for (; !opts.length && body.span > 0; body.span -= opts.length ? 0 : 1) for (const d of [3, 2, 1]) for (const hard of [false, true]) if (!opts.length)
+      for (const [a, b] of landTiles()) if (cellsOf(body, a, b).every(([p, q]) => { const o = foeAt(p, q); return inB(p, q) && !holeAt(p, q) && !allies.some(k => k.x === p && k.z === q) && (!o || (hard && o.type === 'block')); }) && heroes().every(h => farOf({x: a, z: b, span: body.span}, h.st.x, h.st.z) >= d)) opts.push([a, b]);
+  }
   if (!opts.length) return false;
   const [x, z] = pick(opts);
+  if (span){ const own = cellsOf(body, x, z); foes.filter(o => o.type === 'block' && own.some(([a, b]) => o.x === a && o.z === b)).forEach(o => { burst(tpos(o.x, o.z), 0x8f8c85, 12); S.remove(o.g); foes = foes.filter(k => k !== o); }); }
   const mat = foeMat();
-  const g = piece(type, mat, boss ? std(C.white, 0.35) : null); g.position.copy(tpos(x, z, DROP_H)); g.visible = false; S.add(g);
-  let big = fitK(type, FOE_W) / PS * (boss ? (type === 'pawn' ? 1.5 : 1.18) : 1);
+  const g = piece(type, mat, boss ? std(C.white, 0.35) : null); g.position.copy(fpos(body, DROP_H, x, z)); g.visible = false; S.add(g);
+  let big = span ? body.span / span / PS : fitK(type, FOE_W) / PS * (boss ? (type === 'pawn' ? 1.6 : 1.35) : 1);
   if (boss) dressBoss(g, bk, mat);
   let mark = null; if (boss){ const top = new T.Box3().setFromObject(g).max.y - g.position.y; mark = new T.Mesh(markG, markM); mark.rotation.set(Math.PI, Math.PI / 4, 0); mark.scale.setScalar(1.25 / (PS * big)); mark.userData.y = top + .32 / big; mark.position.y = mark.userData.y; g.add(mark); }
   const ring = new T.Mesh(ringG, markRing), dot = new T.Mesh(dotG, markRing);
-  onTile(ring, x, z, 0.01); dot.position.copy(ring.position); dot.rotation.copy(ring.rotation); S.add(ring, dot);
+  onTile(ring, x, z, 0.01); if (span) ring.position.copy(fpos(body, .01, x, z)); dot.position.copy(ring.position); dot.rotation.copy(ring.rotation); S.add(ring, dot);
   const blob = new T.Mesh(blobG, new T.MeshBasicMaterial({color: 0x000000, transparent: true, opacity: 0, depthWrite: false})); blob.position.y = -0.003; blob.scale.setScalar(big); ring.add(blob); ring.userData.blob = blob;
   const st = 1 + (calm || boss ? 0 : rnd(0, .55));
   if (af === 'shield'){ // three shields around the body, so one always faces you
@@ -2358,7 +2423,7 @@ function spawn(type, at){
   if (af === 'gild'){ mat.color.setHex(0xeab43a); mat.userData.shade = 0.62; for (const [y, r] of [[0.17, 0.185], [0.24, 0.165]]){ const b = new T.Mesh(new T.CylinderGeometry(r, r + 0.012, 0.035, 40), std(0xfbe6a6)); b.position.y = y; g.add(b); } }
   const base = boss ? Math.round(unitHP(bk, game.wave)) : Math.round(TYPES[type].hp * hpUp(game.wave) * (hard ? HARD.hp : 1));
   const ehp = af === 'gild' ? base * 2 + 1 : af === 'crack' ? Math.max(1, Math.ceil(base * 0.6)) : base;
-  foes.push({mark, type, af, boss, bk, big, x, z, hp: boss && game.aid === game.wave ? Math.max(1, Math.round(ehp * .8)) : ehp, maxhp: ehp, g, mat, state: 'spawn', t: st, tt: st, ring, dot, face: 0, flash: 0, kick: 0, squash: 0, shield: af === 'shield' ? g.children[g.children.length - 1] : null});
+  foes.push({span: span ? body.span : 0, mark, type, af, boss, bk, big, x, z, hp: boss && game.aid === game.wave ? Math.max(1, Math.round(ehp * .8)) : ehp, maxhp: ehp, g, mat, state: 'spawn', t: st, tt: st, ring, dot, face: 0, flash: 0, kick: 0, squash: 0, shield: af === 'shield' ? g.children[g.children.length - 1] : null});
   pips(foes[foes.length - 1]); if (boss) meet('b_' + bk); else toast(type); if (af) toast(af);
   return true;
 }
@@ -2367,13 +2432,13 @@ function updateFoe(f, dt){
   if (f.type === 'block'){ if (f.anim){ const a = f.anim; a.t += dt / a.dur; const t = Math.min(a.t, 1); f.g.visible = t >= 0; f.g.position.lerpVectors(a.from, a.to, Math.max(0, t) ** 2); { const q = still ? 0 : .13 * (1 - Math.max(0, t) ** 6); f.g.rotation.set(Math.cos(f.x * 7 + f.z) * q, f.yj ?? (f.yj = rnd(-.05, .05)), Math.sin(f.x * 7 + f.z) * q); } if (t >= 1){ f.anim = null; land(f); shake(0.05); } } return; }
   if (f.state === 'spawn'){
     f.t -= dt; const p = 1 - f.t / f.tt;
-    f.ring.scale.setScalar(1.4 - p * 0.4); f.dot.scale.setScalar(p);
+    f.ring.scale.setScalar((1.4 - p * 0.4) * (f.span ? f.span * 1.3 : 1)); f.dot.scale.setScalar(p * (f.span || 1));
     const bl = f.ring.userData.blob; if (bl){ bl.material.opacity = 0.3 * p * p; bl.scale.setScalar((f.big || 1) * (0.5 + 0.5 * p) / (1.4 - p * 0.4)); }
     if (f.t <= 0){
       S.remove(f.ring, f.dot); f.g.visible = true; f.state = 'act';
-      const H = calm || f.boss ? DROP_H : rnd(.9, 1.5); animate(f, tpos(f.x, f.z, H), tpos(f.x, f.z), DROP_T * Math.sqrt(H / DROP_H), 0, () => {
+      const H = calm || f.boss ? DROP_H : rnd(.9, 1.5); animate(f, fpos(f, H), fpos(f), DROP_T * Math.sqrt(H / DROP_H), 0, () => {
         land(f); f.bnc = 1; const big = f.boss; shake(big ? 0.18 : 0.04); if (big){ sfx('land'); stopT = 0.08; }
-        if (hurtAt(f.x, f.z, f)){ const o = settle(f, f.x, f.z); f.x = o[0]; f.z = o[1]; f.g.position.copy(tpos(...o)); }
+        if (cellsOf(f).map(([a, b]) => hurtAt(a, b, f)).some(Boolean)){ const o = settle(f, f.x, f.z); f.x = o[0]; f.z = o[1]; f.g.position.copy(fpos(f)); }
         f.state = 'idle'; f.t = rnd(0.3, 0.8);
       });
       f.anim.fall = true;
@@ -2392,8 +2457,8 @@ function updateFoe(f, dt){
   if (f.marked > 0) f.marked -= dt;
   f.sz = 0; if (f.stun > 0){ f.stun -= dt; f.sz = f.stun > 0 ? Math.sin(performance.now() / 60) * 0.12 * Math.min(1, f.stun) : 0; }
   // look at the player
-  const want = freezeT > 0 ? f.face : Math.atan2(P.x - f.x, P.z - f.z);
-  const up = f.state === 'dead' || freezeT > 0 ? 0 : turnTo(f, Math.round(want / (Math.PI / 4)) * Math.PI / 4, dt, 0.22, 0.6);
+  const half = (spanOf(f) - 1) / 2, aimed = f.type === 'sky' ? (f.aim = Math.PI / 4) : f.span && f.aim != null && (f.type === 'tank' || f.state === 'tele' || f.anim), want = freezeT > 0 ? f.face : aimed ? f.aim : Math.atan2(P.x - f.x - half, P.z - f.z - half);
+  const up = f.state === 'dead' || freezeT > 0 ? 0 : turnTo(f, f.type === 'laser' ? want : Math.round(want / (Math.PI / 4)) * Math.PI / 4, dt, 0.22, f.type === 'laser' ? .05 : 0.6) * (f.span ? .3 : 1);
   if (f.anim && f.anim.fall){ if (!f.tip && !calm){ f.tip = 1; const a = rnd(0, 6.28), q = f.boss ? rnd(.08, .15) : rnd(.16, .34); f.wx = Math.cos(a) * q; f.wz = Math.sin(a) * q; } } else wobble(f, dt);
   f.g.quaternion.setFromEuler(tiltE.set(f.wx || 0, 0, (f.wz || 0) + f.sz)).multiply(yawQ.setFromAxisAngle(UPV, f.face + (f.yj ?? (f.yj = rnd(-.09, .09)))));
   // juice
@@ -2405,7 +2470,7 @@ function updateFoe(f, dt){
   else f.mat.emissiveIntensity = 0;
   f.squash = Math.max(0, (f.squash || 0) - dt * 5);
   const tremble = f.state === 'tele' && !still ? Math.sin(performance.now() / 22) * 0.025 * (1 - f.t / f.tt) : 0;
-  if (!f.anim) f.g.position.copy(tpos(f.x, f.z));
+  if (!f.anim) f.g.position.copy(fpos(f));
   if (f.bnc > 0 && !f.anim){ f.bnc -= dt / 0.09; if (f.bnc <= 0){ f.bnc = 0; sfx('tok', 0.25 * (f.big || 1)); } else f.g.position.y += Math.sin((1 - f.bnc) * Math.PI) * 0.025; }
   if (!f.anim) f.g.position.y += up * 0.1;
   f.g.position.x += tremble;
@@ -2627,7 +2692,7 @@ const booms = [], echoes = [];
 const boom = (x, z, t = 0.09, d = BOOM) => { if (booms.length < 40) booms.push({x, z, t, d, h: curH}); };
 function blast(x, z, size = 1, dmg = BOOM){
   explode(x, z, size); shake(size > 1 ? .24 : .12); sfx('kill');
-  const hit = foes.filter(o => o.type !== 'block' && o.state !== 'spawn' && o.state !== 'dead' && Math.max(Math.abs(o.x - x), Math.abs(o.z - z)) === 1);
+  const hit = foes.filter(o => o.type !== 'block' && o.state !== 'spawn' && o.state !== 'dead' && farOf(o, x, z) === 1);
   hit.forEach(o => { damage(o, null, dmg + pw(), 'boom'); if (U.bhorn) push(o, Math.sign(o.x - x), Math.sign(o.z - z), 1); });
 }
 const inks = [], inkG = new T.CircleGeometry(0.36, 28), inkM = basic(0x1c1c1f, 0.5); inkG.rotateX(-Math.PI / 2);
@@ -2642,8 +2707,8 @@ function addInk(x, z){
 }
 function stepInk(f){
   if (f.type === 'block' || f.state === 'spawn' || f.state === 'dead') return;
-  const i = inks.findIndex(q => q.x === f.x && q.z === f.z); if (i < 0) return;
-  const h = inks[i].h; dropInk(i); burst(tpos(f.x, f.z), 0x1c1c1f, 7); withH(h, () => { damage(f, null, Math.max(1, ...['inkwell', 'pearl', 'cloak'].filter(k => U[k]).map(k => val(k))) + pw(), 'ink');
+  const i = inks.findIndex(q => covers(f, q.x, q.z)); if (i < 0) return;
+  const {h, x: inks_x, z: inks_z} = inks[i]; dropInk(i); burst(tpos(inks_x, inks_z), 0x1c1c1f, 7); withH(h, () => { damage(f, null, Math.max(1, ...['inkwell', 'pearl', 'cloak'].filter(k => U[k]).map(k => val(k))) + pw(), 'ink');
   if (U.pearl){ const dx = f.x - P.x, dz = f.z - P.z; push(f, Math.abs(dx) >= Math.abs(dz) ? Math.sign(dx) : 0, Math.abs(dz) > Math.abs(dx) ? Math.sign(dz) : 0, 1); } });
 }
 let decoy = null, realAt = null; const decoyM = new T.MeshBasicMaterial({color: 0xffffff, transparent: true, opacity: 0.45, depthWrite: false});
@@ -2652,10 +2717,6 @@ function leave(x, z, nx, nz){
   if (game.state !== 'wave') return;
   P.stay = 0; P.idle = 0;
   (P.trail = P.trail || []).push([x, z]); if (P.trail.length > 8) P.trail.shift();
-  foes.forEach(f => { // the pawn in the mirror steps the other way
-    if (f.bk !== 'mirror' || f.state !== 'idle' || f.anim || freezeT > 0) return; const a = f.x + x - nx, b = f.z + z - nz; if (!free(a, b, f) || (a === nx && b === nz)) return;
-    const from = tpos(f.x, f.z); f.x = a; f.z = b; f.state = 'act'; const t = f.t; animate(f, from, tpos(a, b), .2, .26, () => { land(f); f.state = 'idle'; f.t = Math.max(.12, t - .1); });
-  });
   if (inkOn()) addInk(x, z);
   if (U.horse && clock > (P.hoT || 0)){
     P.hoT = clock + val('horse'); if (decoy) S.remove(decoy.m);
@@ -2676,7 +2737,7 @@ function dodged(p){
 function treason(f, p){
   if (!U.apple) return; const ts = p.tiles.slice();
   if (p.dir && ts.length){ const [a, b] = ts[ts.length - 1]; ts.push([a + p.dir[0], b + p.dir[1]]); }
-  foes.filter(o => o !== f && o.type !== 'block' && o.state !== 'dead' && o.state !== 'spawn' && ts.some(([a, b]) => a === o.x && b === o.z)).forEach(o => damage(o, null, val('apple') + pw(), 'apple'));
+  foes.filter(o => o !== f && o.type !== 'block' && o.state !== 'dead' && o.state !== 'spawn' && ts.some(([a, b]) => covers(o, a, b))).forEach(o => damage(o, null, val('apple') + pw(), 'apple'));
 }
 function lured(f){
   if (!decoy) return think(f);
@@ -2688,7 +2749,7 @@ function stepCards(dt){
   for (let i = booms.length - 1; i >= 0; i--) if ((booms[i].t -= dt) <= 0){ const [b] = booms.splice(i, 1); withH(b.h, () => blast(b.x, b.z, 1, b.d)); }
   for (let i = echoes.length - 1; i >= 0; i--) if ((echoes[i].t -= dt) <= 0){
     const [e] = echoes.splice(i, 1); sfx('slash');
-    e.ts.forEach(([a, b]) => { tileFlash(a, b); const f = foeAt(a, b); if (f && f.type !== 'block' && f.state !== 'spawn') withH(e.h, () => damage(f, e.o, e.a)); });
+    const done = new Set(); e.ts.forEach(([a, b]) => { tileFlash(a, b); const f = foeAt(a, b); if (f && !done.has(f) && done.add(f) && f.type !== 'block' && f.state !== 'spawn') withH(e.h, () => damage(f, e.o, e.a)); });
   }
   for (let i = inks.length - 1; i >= 0; i--) if ((inks[i].t -= dt) <= 0) dropInk(i);
   if (decoy && (decoy.t -= dt) <= 0){ S.remove(decoy.m); decoy = null; }
@@ -3672,7 +3733,7 @@ async function palAdd(){
 }
 
 /* ---------- ui ---------- */
-const INTRO = {b_clock: ['검은 시계탑', '보스 · 시곗바늘처럼 도는 광선을 쏜다'], b_drum: ['검은 북잡이', '보스 · 홀수 칸과 짝수 칸 둘레를 번갈아 울린다'], b_sapper: ['검은 폭파병', '보스 · 폭탄을 던진다 · 자기 폭탄에도 다친다'], b_knight: ['검은 기병대장', '보스 · 높이 뛰어올라 주변 아홉 칸을 짓밟는다'], b_queen: ['검은 여왕', '보스 · 순간이동한 뒤 여러 줄로 광선을 쏜다'], b_rook: ['검은 성벽', '보스 · 세 줄을 한꺼번에 쓸어버린다'], b_king: ['검은 왕', '보스 · 십자로 내려치고 폰을 부른다'], b_bishop: ['검은 주교', '보스 · 내가 선 칸에 커다란 X와 십자를 번갈아 긋는다'], b_legion: ['검은 군단장', '보스 · 폰을 부르고 앞의 세 줄을 밀어버린다'], b_twins: ['쌍둥이 기병', '보스 · 둘이 번갈아 뛰어올라 짓밟는다'], b_arch: ['검은 대주교', '보스 · 내가 선 색의 칸을 전부 친다 · 다른 색 칸으로 옮겨라'], b_siege: ['검은 공성탑', '보스 · 내 주변에 포격을 퍼붓는다'], b_royal: ['왕과 여왕', '보스 · 함께 나타나 십자와 광선을 겹친다'], b_mirror: ['거울 속의 폰', '보스 · 내가 움직이면 반대로 움직인다 · 벽을 이용해 맞춰라'], b_stalker: ['검은 추적자', '보스 · 내가 지나온 칸을 한꺼번에 터뜨린다'], b_hydra: ['검은 히드라', '보스 · 체력이 줄면 둘로, 다시 넷으로 갈라진다'], b_judge: ['검은 심판관', '보스 · 안전한 몇 칸만 남기고 보드 전체를 친다'], b_shade: ['검은 마지막 폰', '보스 · 내 앞에 나타나 칼을 휘두른다'], bomb: ['폭탄 폰', '쓰러지면 1초 뒤 주변 9칸이 터진다 · 적도 휘말린다'], pawn: ['흑 폰', '대각선 옆 칸을 찌른다'], knight: ['흑 나이트', 'L자로 뛰어 덮친다'], bishop: ['흑 비숍', '대각선으로 광선을 쏜다'], rook: ['흑 룩', '일직선으로 돌진한다 · 단단하다'], queen: ['흑 퀸', '직선과 대각선으로 모두 공격한다'], king: ['흑 킹', '보스 · 십자로 내려치고 폰을 부른다 · 체력이 반이 되면 분노'], camel: ['흑 낙타', '앞으로 세 칸, 옆으로 한 칸 뛰어 덮친다'], arch: ['흑 대주교', '나이트처럼 뛰고 비숍처럼 광선을 쏜다'], chanc: ['흑 수상', '나이트처럼 뛰고 룩처럼 돌진한다'], rider: ['흑 나이트라이더', 'L자 도약을 두 번 이어서 멀리서도 덮친다'], bero: ['흑 베롤리나', '대각선으로 걷고 앞, 뒤, 옆 칸을 찌른다'], amazon: ['흑 아마존', '퀸과 나이트를 합친 보스 · 체력 8'], crack: ['균열', '체력이 40% 낮고 이동과 공격이 빠르다'], gild: ['황금', '체력이 2배, 떨구는 금화는 3배'], split: ['분열형', ''], elite: ['엘리트', ''], shield: ['방패', '첫 번째 공격을 막는다']};
+const INTRO = {b_laser: ['레이저 포탑', '보스 · 나를 겨눠 굵은 광선을 쏜다 · 옆으로 비켜라'], b_sky: ['검은 위성', '보스 · 하늘에서 광선 기둥이 떨어진다'], b_tank: ['분쇄 전차', '보스 · 줄을 맞춘 뒤 두 줄로 돌진한다 · 돌기둥도 부순다'], b_titan: ['거신병', '보스 · 하늘에서 주먹이 떨어지고 가끔 발을 구른다'], b_sun: ['검은 태양', '보스 · 내가 있는 쪽 절반을 태운다 · 반대쪽으로 넘어가라'], laser: ['레이저 포탑', ''], sky: ['검은 위성', ''], tank: ['분쇄 전차', ''], titan: ['거신병', ''], sun: ['검은 태양', ''], b_knight: ['검은 기병대장', '보스 · 높이 뛰어올라 주변 아홉 칸을 짓밟는다'], b_queen: ['검은 여왕', '보스 · 순간이동한 뒤 여러 줄로 광선을 쏜다'], b_rook: ['검은 성벽', '보스 · 세 줄을 한꺼번에 쓸어버린다'], b_king: ['검은 왕', '보스 · 십자로 내려치고 폰을 부른다'], b_bishop: ['검은 주교', '보스 · 내가 선 칸에 커다란 X와 십자를 번갈아 긋는다'], b_legion: ['검은 군단장', '보스 · 폰을 부르고 앞의 세 줄을 밀어버린다'], b_twins: ['쌍둥이 기병', '보스 · 둘이 번갈아 뛰어올라 짓밟는다'], b_hydra: ['검은 히드라', '보스 · 체력이 줄면 둘로, 다시 넷으로 갈라진다'], b_shade: ['검은 마지막 폰', '보스 · 내 앞에 나타나 칼을 휘두른다'], bomb: ['폭탄 폰', '쓰러지면 1초 뒤 주변 9칸이 터진다 · 적도 휘말린다'], pawn: ['흑 폰', '대각선 옆 칸을 찌른다'], knight: ['흑 나이트', 'L자로 뛰어 덮친다'], bishop: ['흑 비숍', '대각선으로 광선을 쏜다'], rook: ['흑 룩', '일직선으로 돌진한다 · 단단하다'], queen: ['흑 퀸', '직선과 대각선으로 모두 공격한다'], king: ['흑 킹', '보스 · 십자로 내려치고 폰을 부른다 · 체력이 반이 되면 분노'], camel: ['흑 낙타', '앞으로 세 칸, 옆으로 한 칸 뛰어 덮친다'], arch: ['흑 대주교', '나이트처럼 뛰고 비숍처럼 광선을 쏜다'], chanc: ['흑 수상', '나이트처럼 뛰고 룩처럼 돌진한다'], rider: ['흑 나이트라이더', 'L자 도약을 두 번 이어서 멀리서도 덮친다'], bero: ['흑 베롤리나', '대각선으로 걷고 앞, 뒤, 옆 칸을 찌른다'], amazon: ['흑 아마존', '퀸과 나이트를 합친 보스 · 체력 8'], crack: ['균열', '체력이 40% 낮고 이동과 공격이 빠르다'], gild: ['황금', '체력이 2배, 떨구는 금화는 3배'], split: ['분열형', ''], elite: ['엘리트', ''], shield: ['방패', '첫 번째 공격을 막는다']};
 const seen = new Set(); let toastT = null, met = new Set(); try { met = new Set(JSON.parse(localStorage.getItem('last-pawn-met') || '[]')); } catch(e) {}
 function meet(t){ if (met.has(t)) return; met.add(t); try { localStorage.setItem('last-pawn-met', JSON.stringify([...met])); } catch(e) {} }
 function toast(type){
@@ -4191,7 +4252,7 @@ function shadowAt(p, r, lying){
 function stepShadows(){
   shN = 0;
   heroes().forEach(h => { if (h.pg.visible && !(room && room.warp)) shadowAt(h.pg.position, 1.12); });
-  foes.forEach(f => { if (f.type !== 'block' && f.state !== 'dead' && f.state !== 'spawn' && f.g.visible) shadowAt(f.g.position, 1.05 * (f.boss ? 1.18 : 1)); });
+  foes.forEach(f => { if (f.type !== 'block' && f.state !== 'dead' && f.state !== 'spawn' && f.g.visible) shadowAt(f.g.position, f.span ? f.span * 1.5 : 1.05 * (f.boss ? 1.35 : 1)); });
   allies.forEach(a => shadowAt(a.g.position, 1.05));
   decor.forEach(g => shadowAt(g.position, 1.05));
   if (room) room.objs.forEach(g => { if (g.visible && g.parent && !g.userData.flat) shadowAt(g.position, g.userData.sh || 1.15); });
@@ -4420,9 +4481,9 @@ function piecePic(k){
     pics = {}; const r = new T.WebGLRenderer({antialias: true, alpha: true, preserveDrawingBuffer: true}); r.setSize(288, 384, false); r.outputEncoding = R.outputEncoding; r.toneMapping = R.toneMapping;
     const s = new T.Scene(), l = new T.DirectionalLight(0xffffff, 0.9), b = new T.DirectionalLight(0xffffff, 0.5); l.position.set(-3, 5, 4); b.position.set(4, 3, -3); s.add(new T.HemisphereLight(0xffffff, 0x8a867f, 0.6), l, b);
     const c = new T.OrthographicCamera(-0.48, 0.48, 1.28, 0, 0.1, 20); c.position.set(0, 1.4, 6); c.rotation.x = -0.23;
-    for (const [n, t, white] of [['pawn', 'pawn'], ['knight', 'knight'], ['bishop', 'bishop'], ['rook', 'rook'], ['queen', 'queen'], ['king', 'king'], ['hero', 'pawn', 0xffffff], ['talk', 'pawn', 0xffffff], ['mate', 'pawn', 0xb3b0a9], ['red', 'pawn', 0xe0393e], ['blue', 'pawn', 0x2f6fdb]]){
-      const g = piece(t, white ? toon(white, 0.42) : foeMat()); if (t === 'knight') g.rotation.y = -1.25; s.add(g);
-      const bx = new T.Box3().setFromObject(g), h = bx.max.y - bx.min.y; g.scale.setScalar((0.74 + 0.26 * Math.min(1, h / 1.15)) * 1.08 / h); if (n === 'talk'){ const w = H1.sword.clone(); w.position.set(.27, .2, .16); w.quaternion.identity(); w.rotation.z = -.3; w.visible = true; w.scale.setScalar(.92); g.add(w); }
+    for (const [n, t, white] of [['pawn', 'pawn'], ['knight', 'knight'], ['bishop', 'bishop'], ['rook', 'rook'], ['queen', 'queen'], ['king', 'king'], ...Object.keys(SPAN).map(k => [k, k]), ['hero', 'pawn', 0xffffff], ['talk', 'pawn', 0xffffff], ['mate', 'pawn', 0xb3b0a9], ['red', 'pawn', 0xe0393e], ['blue', 'pawn', 0x2f6fdb]]){
+      const g = piece(t, white ? toon(white, 0.42) : foeMat()); if (t === 'knight') g.rotation.y = -1.25; else if (SPAN[t]) g.rotation.y = -.5; s.add(g);
+      const bx = new T.Box3().setFromObject(g), h = bx.max.y - bx.min.y; g.scale.setScalar(Math.min((0.74 + 0.26 * Math.min(1, h / 1.15)) * 1.08 / h, .92 / (bx.max.x - bx.min.x))); if (n === 'talk'){ const w = H1.sword.clone(); w.position.set(.27, .2, .16); w.quaternion.identity(); w.rotation.z = -.3; w.visible = true; w.scale.setScalar(.92); g.add(w); }
       c.updateMatrixWorld(); const foot = new T.Vector3(0, 0, 0.3).applyMatrix4(c.matrixWorldInverse).y; c.bottom = foot - 0.03; c.top = c.bottom + 1.28; c.updateProjectionMatrix();
       r.render(s, c); pics[n] = r.domElement.toDataURL(); s.remove(g);
     }
@@ -4819,7 +4880,7 @@ function view(real){
   stepGauge(real); foes.forEach(f => { if (f.ec || f.ecS) echoMark(f, U.echo && f.state !== 'dead' ? echoOf(f) : 0); });
   // danger tiles
   const dang = new Float32Array(N * N);
-  foes.forEach(f => { if (f.state === 'tele') f.plan.tiles.forEach(([a, b]) => { const k = a * N + b, p = 1 - f.t / f.tt; if (p > dang[k]) dang[k] = Math.max(p, 0.02); }); });
+  foes.forEach(f => { if (f.fall && f.state !== 'dead') f.fall.tiles.forEach(([a, b]) => { dang[a * N + b] = 1; }); if (f.state === 'tele') f.plan.tiles.forEach(([a, b]) => { const k = a * N + b, p = 1 - f.t / f.tt; if (p > dang[k]) dang[k] = Math.max(p, 0.02); }); });
   heroes().forEach((h, i) => {
     const el = $('chk' + i), d = game.state === 'wave' && !game.paused ? dang[h.st.x * N + h.st.z] : 0;
     if (!el) return;
