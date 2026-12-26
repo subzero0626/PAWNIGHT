@@ -7,6 +7,17 @@
 // a phone or a small window shows the same page as a computer, only smaller, so everything keeps its proportions.
 // The page is laid out VW x VH and shrunk by VK itself: the viewport tag does nothing inside a frame, and some phones and apps ignore it.
 var VK = 1, VW = innerWidth || 1, VH = innerHeight || 1, phone = matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 600;
+// A phone held upright gets the page drawn lying on its side: no touch, no full screen and no rotation lock needed. Everything below reads touches and boxes as if the screen itself lay down.
+var wide = true, turned = false; try { wide = localStorage.getItem('last-pawn-wide') !== '0'; } catch(e) {}
+if (phone) (function(){
+  var M = MouseEvent.prototype, gx = Object.getOwnPropertyDescriptor(M, 'clientX').get, gy = Object.getOwnPropertyDescriptor(M, 'clientY').get, box = Element.prototype.getBoundingClientRect;
+  Object.defineProperty(M, 'clientX', {configurable: true, get: function(){ return turned ? gy.call(this) : gx.call(this); }});
+  Object.defineProperty(M, 'clientY', {configurable: true, get: function(){ return turned ? innerWidth - gx.call(this) : gy.call(this); }});
+  Element.prototype.getBoundingClientRect = function(){ var b = box.call(this); return turned ? new DOMRect(b.top, innerWidth - b.right, b.height, b.width) : b; };
+  var typing = function(e){ return e.target.matches && e.target.matches('input:not([type=range])'); }, again = function(){ dispatchEvent(new Event('resize')); };
+  addEventListener('focusin', function(e){ if (typing(e) && wide) again(); }); // the keyboard stands upright, so the page does too while a name or a code is typed
+  addEventListener('focusout', function(e){ if (typing(e) && wide) setTimeout(again, 350); }); // not before the tap that ended the typing has landed
+})();
 function rectOf(el){ var b = el.getBoundingClientRect(); return {left: b.left / VK, top: b.top / VK, right: b.right / VK, bottom: b.bottom / VK, width: b.width / VK, height: b.height / VK}; }
 (function(){
   if (phone) document.querySelector('meta[name=viewport]').content = 'width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no';
@@ -17,10 +28,13 @@ function rectOf(el){ var b = el.getBoundingClientRect(); return {left: b.left / 
   }
   window.fitPage = function(){
     var w = innerWidth || 1, h = innerHeight || 1, f = document.activeElement, st = document.documentElement.style, b = document.body;
-    if (!(f && f.tagName === 'INPUT')) up = w <= h; // a keyboard sliding in is not a turned phone
-    VK = up ? (phone ? Math.min(.94, w / 440) : Math.min(1, w / 541)) : Math.max(.45, Math.min(1, h / 580));
+    var typing = f && f.tagName === 'INPUT' && f.type !== 'range';
+    if (!typing) up = w <= h; // a keyboard sliding in is not a turned phone
+    turned = phone && wide && up && !typing; if (turned){ var q = w; w = h; h = q; }
+    var tall = up && !turned;
+    VK = tall ? (phone ? Math.min(.94, w / 440) : Math.min(1, w / 541)) : Math.max(.45, Math.min(1, h / 580));
     VW = Math.round(w / VK); VH = Math.round(h / VK); st.setProperty('--vw', VW / 100 + 'px'); st.setProperty('--vh', VH / 100 + 'px'); media();
-    b.style.cssText = VK < 1 ? 'position:fixed;left:0;top:0;width:' + VW + 'px;height:' + VH + 'px;transform-origin:0 0;transform:scale(' + VK + ')' : '';
+    b.style.cssText = VK < 1 || turned ? 'position:fixed;left:0;top:0;width:' + VW + 'px;height:' + VH + 'px;transform-origin:0 0;transform:' + (turned ? 'translateX(' + h + 'px) rotate(90deg) ' : '') + 'scale(' + VK + ')' : '';
   };
   addEventListener('resize', function(){ fitPage(); });
 })();
@@ -3875,23 +3889,16 @@ function setUI(ask){
   menu = 'set'; $('ov').className = 'dim'; const slide = (id, t, v) => `<label class="ln"><span>${t}</span><input type="range" id="${id}" min="0" max="100" step="5" value="${muted ? 0 : v}" style="--v:${muted ? 0 : v}%"></label>`, tog = (id, t, on) => `<button class="ln tg" id="${id}" role="switch" aria-checked="${on}"><span>${t}</span><i></i></button>`, go = (id, t, c = '') => `<button class="ln ${c}" id="${id}"><span>${t}</span></button>`;
   $('ov').innerHTML = `<div class="box"><section class="me set" aria-label="설정"><button class="x" id="back" aria-label="닫기" title="닫기">${svgX}</button><h3>설정</h3>${ask
     ? '<p class="bad">계정, 기록, 친구가 모두 사라짐<br>되돌릴 수 없음</p><div class="row"><button class="w" id="no">취소</button><button class="w red" id="yes">탈퇴</button></div>'
-    : `<div class="ls">${slide('vs', '효과음', vol.s)}${slide('vm', '음악', vol.m)}</div><div class="ls">${tog('shk', '화면 흔들림', !still)}${document.fullscreenEnabled ? tog('full', '전체 화면', !!document.fullscreenElement) : ''}${canTurn ? tog('wide', '가로로 돌리기', wide) : ''}${user ? tog('hid', '친구에게 접속 표시', !hide) : ''}</div><div class="ls">${go('learn', '튜토리얼 다시 보기')}${user ? go('bye', '로그아웃') + go('del', '회원 탈퇴', 'r') : canLogin() ? go('goog', '구글로 로그인') : ''}</div>${user && user.mail ? `<p class="mail">${esc(user.mail)}</p>` : ''}`}</section></div>`;
+    : `<div class="ls">${slide('vs', '효과음', vol.s)}${slide('vm', '음악', vol.m)}</div><div class="ls">${tog('shk', '화면 흔들림', !still)}${document.fullscreenEnabled ? tog('full', '전체 화면', !!document.fullscreenElement) : ''}${phone ? tog('wide', '가로로 돌리기', wide) : ''}${user ? tog('hid', '친구에게 접속 표시', !hide) : ''}</div><div class="ls">${go('learn', '튜토리얼 다시 보기')}${user ? go('bye', '로그아웃') + go('del', '회원 탈퇴', 'r') : canLogin() ? go('goog', '구글로 로그인') : ''}</div>${user && user.mail ? `<p class="mail">${esc(user.mail)}</p>` : ''}`}</section></div>`;
   const on = (i, f, k = 'click') => $(i) && $(i).addEventListener(k, f), flip = (i, v) => { $(i).setAttribute('aria-checked', v); sfx('tick'); }, save = (k, v) => { try { localStorage.setItem(k, v); } catch(e) {} };
   on('back', ask ? () => setUI() : titleUI); on('no', () => { sfx('tick'); setUI(); }); on('yes', dropAct); on('goog', loginAct); on('del', () => { sfx('tick'); setUI(true); }); on('learn', () => { sfx('tick'); titleUI(); tutGo(); });
   for (const [i, k] of [['vs', 's'], ['vm', 'm']]) on(i, e => { au(); if (muted){ toggleMute(); for (const o of 'sm') if (o !== k) vol[o] = 0; } vol[k] = +e.target.value; e.target.style.setProperty('--v', vol[k] + '%'); volSet(); save('last-pawn-vol', JSON.stringify(vol)); }, 'input');
   on('vs', e => { sfx('tok'); e.target.blur(); }, 'change'); on('vm', e => e.target.blur(), 'change');
   on('shk', () => { still = !still; save('last-pawn-still', still ? '1' : '0'); flip('shk', !still); }); on('hid', () => { hide = !hide; save('last-pawn-hide', hide ? '1' : '0'); flip('hid', !hide); });
-  on('full', () => { sfx('tick'); (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().then(turn)).catch(() => note('전체 화면 불가', true)); });
-  on('wide', () => { wide = !wide; save('last-pawn-wide', wide ? '1' : '0'); flip('wide', wide); if (wide) goWide(); else screen.orientation.unlock(); });
+  on('full', () => { sfx('tick'); (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => note('전체 화면 불가', true)); });
+  on('wide', () => { wide = !wide; save('last-pawn-wide', wide ? '1' : '0'); flip('wide', wide); dispatchEvent(new Event('resize')); });
   on('bye', async () => { $('bye').disabled = true; try { await syncing; clearTimeout(cloudT); await cardBye(); await (await cloudOpen()).logout(); note('로그아웃됨'); } catch(e) { if ($('bye')) $('bye').disabled = false; note('로그아웃 실패', true); } });
 }
-// a phone lies down by itself: browsers only allow it in full screen (or as an installed app) and only after a touch. An iPhone has no such lock.
-let wide = true, turnDue = true; try { wide = localStorage.getItem('last-pawn-wide') !== '0'; } catch(e) {}
-const asApp = matchMedia('(display-mode: standalone)').matches, canTurn = phone && !!(screen.orientation && screen.orientation.lock) && (document.fullscreenEnabled || asApp);
-const turn = () => canTurn && wide ? screen.orientation.lock('landscape').catch(() => {}) : null;
-function goWide(){ turnDue = false; return asApp || document.fullscreenElement ? turn() : document.documentElement.requestFullscreen().then(turn).catch(() => {}); }
-document.addEventListener('click', e => { if (canTurn && wide && turnDue && !e.target.closest('input,#full,#wide,#goog')) goWide(); }, true);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) turnDue = true; }); // back from another app or the login window; leaving full screen by hand is respected until then
 // a long press or a double tap must not pick up pictures and words
 const typed = e => e.target.closest && e.target.closest('input,.code');
 document.addEventListener('contextmenu', e => { if (matchMedia('(pointer:coarse)').matches && !typed(e)) e.preventDefault(); });
@@ -4106,7 +4113,7 @@ function codex(){
     <button class="btn" id="back">돌아가기</button></div>`;
   $('back').addEventListener('click', () => { $('ov').className = 'title'; titleUI(); });
 }
-const VER = '1.3.1', PATCH = [['1.3.1', '2026.12.26', ['휴대폰에서 보드와 말이 더 크게 보인다', '휴대폰이 자동으로 가로로 돌아간다 · 설정에서 끌 수 있다 · 아이폰은 직접 눕혀야 한다', '휴대폰 결과 화면을 보기 좋게 고쳤다', '길게 눌러도 그림이 파랗게 선택되지 않는다', '게임 중에도 버전이 보인다']], ['1.3.0', '2026.12.26', ['시너지가 여섯 가지 · 색마다 모아야 하는 장수가 다르다', '강철 시너지 · 맞을 때 15%, 30% 확률로 막는다', '화염 시너지 · 벤 적이 화상을 입는다 · 히드라의 독니는 사라졌다', '공허가 붙드는 시간과 되살아난 적의 힘이 줄었다', '폰에게 변이 둘 · 자폭은 쓰러지면 터지고, 수호는 곁의 적을 세게 만든다', '보드가 천천히 자라고 초반에 적이 조금 더 나온다', '보스가 들고 있는 것들을 다시 깎았다', '기계 보스는 잠시 빠졌다 · 20라운드는 검은 왕이 지킨다', '업적 이름이 가끔 비어 보이던 것을 고쳤다', '게임이 끝나고 들고 있던 카드를 펼쳐 보이지 않는다']], ['1.2.0', '2026.12.26', ['친구 추가 · 이름으로 추가하고 열린 방에 바로 참가', '프로필 꾸미기 · 기물, 배경, 대표 업적', '업적 판과 특별 업적 추가', '설정 창 추가 · 소리 크기, 화면 흔들림, 접속 표시', '카드와 유물 세기 조정 · 화살 카드 삭제', '휴대폰에서 보드와 글씨가 더 커짐', '멀티 시작 카드 4장', '튜토리얼에 첫 화면 설명 추가']], ['1.1.0', '2026.12.25', ['구글 로그인이 생겼다 · 최고 라운드와 업적이 다른 기기에서도 이어진다']], ['1.0.2', '2026.12.25', ['보라색 시너지가 공허로 바뀌었다 · 쓰러뜨린 적이 잠시 같은 편이 된다', '백왕의 깃발 유물이 사라졌다', '소매치기의 장갑이 항상 금화 6을 준다', '초반 카드 값이 싸지고 상인이 더 자주 나온다', '가진 카드가 상점에 더 자주 나온다', '강화되는 카드에 화살표가 붙는다', '화면 위 안내문을 없앴다', '열린 창은 바깥을 누르면 닫힌다']], ['1.0.1', '2026.12.25', ['같은 카드를 사면 레벨이 오른다 · 3레벨이 최대', '카드 이름이 2레벨은 은색, 3레벨은 금색이 된다', '메아리 단검의 표식이 세 번에 걸쳐 찬다', '카드나 유물을 골라야 계단이 생긴다', '튜토리얼에서 카드 돌리기를 알려준다', '휴대폰에서 글씨와 버튼이 너무 크던 것을 고쳤다', '앱 아이콘이 생겼다']], ['1.0.0', '2026.12.24', ['게임 이름이 PAWNIGHT가 됐다', '온라인으로 친구와 둘이서 할 수 있다', '하드 모드 추가 · 20라운드를 넘기면 열린다', '폭파병의 폭탄이 진짜 폭탄이 됐다', '카드 능력마다 이펙트가 생겼다', '카드를 60장으로 추리고 세기를 다시 맞췄다', '뛰어넘기와 벽 넘기는 보스 유물이 됐다', '같은 색 카드 효과를 오른쪽 위 아이콘에서 본다']]];
+const VER = '1.3.1', PATCH = [['1.3.1', '2026.12.26', ['휴대폰에서 보드와 말이 더 크게 보인다', '휴대폰에서 자동으로 가로 화면이 된다 · 설정에서 끌 수 있다', '휴대폰 결과 화면을 보기 좋게 고쳤다', '길게 눌러도 그림이 파랗게 선택되지 않는다', '게임 중에도 버전이 보인다']], ['1.3.0', '2026.12.26', ['시너지가 여섯 가지 · 색마다 모아야 하는 장수가 다르다', '강철 시너지 · 맞을 때 15%, 30% 확률로 막는다', '화염 시너지 · 벤 적이 화상을 입는다 · 히드라의 독니는 사라졌다', '공허가 붙드는 시간과 되살아난 적의 힘이 줄었다', '폰에게 변이 둘 · 자폭은 쓰러지면 터지고, 수호는 곁의 적을 세게 만든다', '보드가 천천히 자라고 초반에 적이 조금 더 나온다', '보스가 들고 있는 것들을 다시 깎았다', '기계 보스는 잠시 빠졌다 · 20라운드는 검은 왕이 지킨다', '업적 이름이 가끔 비어 보이던 것을 고쳤다', '게임이 끝나고 들고 있던 카드를 펼쳐 보이지 않는다']], ['1.2.0', '2026.12.26', ['친구 추가 · 이름으로 추가하고 열린 방에 바로 참가', '프로필 꾸미기 · 기물, 배경, 대표 업적', '업적 판과 특별 업적 추가', '설정 창 추가 · 소리 크기, 화면 흔들림, 접속 표시', '카드와 유물 세기 조정 · 화살 카드 삭제', '휴대폰에서 보드와 글씨가 더 커짐', '멀티 시작 카드 4장', '튜토리얼에 첫 화면 설명 추가']], ['1.1.0', '2026.12.25', ['구글 로그인이 생겼다 · 최고 라운드와 업적이 다른 기기에서도 이어진다']], ['1.0.2', '2026.12.25', ['보라색 시너지가 공허로 바뀌었다 · 쓰러뜨린 적이 잠시 같은 편이 된다', '백왕의 깃발 유물이 사라졌다', '소매치기의 장갑이 항상 금화 6을 준다', '초반 카드 값이 싸지고 상인이 더 자주 나온다', '가진 카드가 상점에 더 자주 나온다', '강화되는 카드에 화살표가 붙는다', '화면 위 안내문을 없앴다', '열린 창은 바깥을 누르면 닫힌다']], ['1.0.1', '2026.12.25', ['같은 카드를 사면 레벨이 오른다 · 3레벨이 최대', '카드 이름이 2레벨은 은색, 3레벨은 금색이 된다', '메아리 단검의 표식이 세 번에 걸쳐 찬다', '카드나 유물을 골라야 계단이 생긴다', '튜토리얼에서 카드 돌리기를 알려준다', '휴대폰에서 글씨와 버튼이 너무 크던 것을 고쳤다', '앱 아이콘이 생겼다']], ['1.0.0', '2026.12.24', ['게임 이름이 PAWNIGHT가 됐다', '온라인으로 친구와 둘이서 할 수 있다', '하드 모드 추가 · 20라운드를 넘기면 열린다', '폭파병의 폭탄이 진짜 폭탄이 됐다', '카드 능력마다 이펙트가 생겼다', '카드를 60장으로 추리고 세기를 다시 맞췄다', '뛰어넘기와 벽 넘기는 보스 유물이 됐다', '같은 색 카드 효과를 오른쪽 위 아이콘에서 본다']]];
 // the pawn in the name is the switch: click it and the next one is set down in its place
 const MODES = [['일반', 0xffffff], ['하드', 0xe0393e], ['멀티', 0x2f6fdb]]; let mode = 0;
 const svgLock = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 10V7.500a5 5 0 0 1 10 0V10h.500A1.500 1.500 0 0 1 19 11.500v8a1.500 1.500 0 0 1-1.500 1.500h-11A1.500 1.500 0 0 1 5 19.500v-8A1.500 1.500 0 0 1 6.500 10zm2.200 0h5.600V7.500a2.800 2.800 0 0 0-5.600 0z"/></svg>';
@@ -4765,7 +4772,7 @@ function augDrop(){
 let hoverTr = null, hoverId = null, hoverPed = null, sellHold = null; const SELL_T = 1.5;
 function cardUnder(e){
   if (!floorOn || !cards3.size || game.paused || game.state === 'title') return null;
-  mp.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); ray3.setFromCamera(mp, cam); ray3.ray.origin.addScaledVector(ray3.ray.direction, -40);
+  mp.set(e.clientX / (VW * VK) * 2 - 1, 1 - e.clientY / (VH * VK) * 2); ray3.setFromCamera(mp, cam); ray3.ray.origin.addScaledVector(ray3.ray.direction, -40);
   // in a pile the card on top wins, whichever one is lifted right now
   const h = ray3.intersectObjects([...cards3.values()].map(c => c.f)).map(q => q.object.userData.it.id).sort((a, b) => cards3.get(b).ord - cards3.get(a).ord); return h[0] || null;
 }
@@ -4889,8 +4896,8 @@ function stepSheet(){
 const hideTip = () => { hoverTr = null; hoverId = hoverPed = null; sellHold = null; $('cmenu').classList.remove('on'); };
 function cardTip(e){
   if (e.pointerType === 'touch') return; hoverId = cardUnder(e); hoverPed = hoverTr = null;
-  if (!hoverId && shelf.length && !game.paused){ mp.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); ray3.setFromCamera(mp, cam); ray3.ray.origin.addScaledVector(ray3.ray.direction, -40); hoverTr = shelf.find(q => ray3.intersectObject(q.o, true).length) || null; if (hoverTr) return; }
-  if (!hoverId && room && !game.paused && room.peds.length){ mp.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); ray3.setFromCamera(mp, cam); ray3.ray.origin.addScaledVector(ray3.ray.direction, -40); hoverPed = room.peds.find(p => !p.sold && !p.gone && ray3.intersectObject(p.sp, true).length) || null; }
+  if (!hoverId && shelf.length && !game.paused){ mp.set(e.clientX / (VW * VK) * 2 - 1, 1 - e.clientY / (VH * VK) * 2); ray3.setFromCamera(mp, cam); ray3.ray.origin.addScaledVector(ray3.ray.direction, -40); hoverTr = shelf.find(q => ray3.intersectObject(q.o, true).length) || null; if (hoverTr) return; }
+  if (!hoverId && room && !game.paused && room.peds.length){ mp.set(e.clientX / (VW * VK) * 2 - 1, 1 - e.clientY / (VH * VK) * 2); ray3.setFromCamera(mp, cam); ray3.ray.origin.addScaledVector(ray3.ray.direction, -40); hoverPed = room.peds.find(p => !p.sold && !p.gone && ray3.intersectObject(p.sp, true).length) || null; }
 }
 function cardClick(e){ // true when the click was meant for a card
   const id = cardUnder(e); if (!id) return false; cardTip(e);
