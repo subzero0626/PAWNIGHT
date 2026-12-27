@@ -2242,8 +2242,8 @@ function stepCoins(dt){
   }
 }
 const guarded = () => { if (U.squire && game.state === 'wave') dropCoins(P.x, P.z, val('squire')); }; // a blow blocked or stepped out of
-// late in a run blows cost more hearts: the strong pieces first, the small ones every four rounds after them, then a second lap for one more. hard mode starts sooner
-const HEAVY = {queen: 0, king: 0, rook: 4, bishop: 8, knight: 12, pawn: 16}, heavy = (f, w = game.wave) => { const d = f.boss ? 0 : HEAVY[f.type]; return d == null ? 0 : Math.min(2, Math.max(0, Math.floor((w - (hard ? 15 : 20) - d) / 20) + 1)); };
+// late in a run blows cost more hearts: the strong pieces first, the small ones every four rounds after them, then a second lap for one more
+const HEAVY = {queen: 0, king: 0, rook: 4, bishop: 8, knight: 12, pawn: 16}, heavy = (f, w = game.wave) => { const d = f.boss ? 0 : HEAVY[f.type]; return d == null ? 0 : Math.min(2, Math.max(0, Math.floor((w - 20 - d) / 20) + 1)); };
 function hurt(src){
   if (P.inv > 0 || P.down || game.state === 'over') return;
   heroes().forEach(h => { if (h !== curH) h.st.rev = 0; }); // a hit breaks off helping the partner up
@@ -4874,8 +4874,7 @@ function stepTrack(){
 function nextWave(fk){
   const nx = fk ? fk.plan : game.next || (game.next = planWave(game.wave + 1)), q = nx.queue, n = {}, boss = (game.wave + 1) % 5 === 0;
   q.forEach(t => { if (!t.includes('*boss')){ const k = t.split('*')[0]; n[k] = (n[k] || 0) + 1; } });
-  const late = [2, 1].map(k => [k, [boss && heavy({boss}, game.wave + 1) === k && '보스', ...[...Object.keys(COST), 'king'].filter(t => n[t] && heavy({type: t}, game.wave + 1) === k).map(t => KIND[t])].filter(Boolean).join(', ')]).filter(q => q[1]);
-  return `<div class="body"><h4>${roundH(game.wave + 1)}</h4>${boss ? `${bossesAt(game.wave + 1).map((k, i) => `<p class="bad">${bossLine(game.wave + 1)[i]}</p><p>${INTRO['b_' + k][1].replace('보스 · ', '')}</p>`).join('')}${friended() ? `<p class="now">항복한 폰의 도움 · 보스 체력 80%로 시작</p>` : ''}` : ''}<div class="foes">${[...Object.keys(COST), 'king'].filter(t => n[t]).map(t => `<span>${piecePic(t)}<b>${n[t]}</b></span>`).join('')}</div>${late.map(([k, t]) => `<p class="bad">피해 +${k} · ${t}</p>`).join('')}${fk ? `<p class="bad">험한 길 · 더 많고 강한 적</p><p>${num('끝내면 ' + PRIZE[fk.prize])}</p>` : ''}${net ? '<p class="now">둘 다 계단에 모이면 출발</p>' : ''}</div>`;
+  return `<div class="body"><h4>${roundH(game.wave + 1)}</h4>${boss ? `${bossesAt(game.wave + 1).map((k, i) => `<p class="bad">${bossLine(game.wave + 1)[i]}</p><p>${INTRO['b_' + k][1].replace('보스 · ', '')}</p>`).join('')}${friended() ? `<p class="now">항복한 폰의 도움 · 보스 체력 80%로 시작</p>` : ''}` : ''}<div class="foes">${[...Object.keys(COST), 'king'].filter(t => n[t]).map(t => `<span>${piecePic(t)}<b>${n[t]}</b></span>`).join('')}</div>${fk ? `<p class="bad">험한 길 · 더 많고 강한 적</p><p>${num('끝내면 ' + PRIZE[fk.prize])}</p>` : ''}${net ? '<p class="now">둘 다 계단에 모이면 출발</p>' : ''}</div>`;
 }
 let sheetAt = null; // the object the panel sits beside
 function sheetHTML(){
