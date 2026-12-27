@@ -299,7 +299,7 @@ body.floor #aug{top:32px}body.t #aug{display:none}
 #shop{position:fixed;z-index:7;width:384px;max-width:calc(var(--vw) * 94);box-sizing:border-box;background:#faf8f3;border-radius:18px;padding:16px;font-size:14px;line-height:1.4;opacity:0;pointer-events:none;transform:translateX(-14px) scale(.96);transform-origin:0 62%;transition:opacity .14s,transform .22s cubic-bezier(.2,.9,.3,1.3)}#shop.on{opacity:1;pointer-events:auto;transform:none}#shop.no{animation:no .3s}
 #shop::before{content:'';position:absolute;left:-9px;top:62%;width:20px;height:20px;background:inherit;border-radius:4px;transform:rotate(45deg)}#shop button{border:0;background:none;font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .wares{display:flex;justify-content:center;gap:6px}.wares button{padding:8px 6px 6px;border-radius:12px;display:grid;justify-items:center;gap:6px;transition:transform .14s,background .14s}#shop .wares button.sel{background:#ebe6da;transform:translateY(-4px)}.wares img{width:70px;height:96px;display:block}.wares .tile{width:66px;height:92px;margin:2px;border-radius:9px;color:#fdfcf9;display:grid;place-items:center;font-size:40px}.wares .poor .pr{color:var(--red)}.wares .out{opacity:.22}#shop .pr{font-size:15px}
-.wares button{position:relative}.wares kbd{position:absolute;top:2px;left:2px;min-width:18px;height:18px;border-radius:6px;background:var(--ink);color:var(--paper);font-size:11px;line-height:18px;font-weight:700;font-family:inherit;text-align:center;opacity:0;transition:opacity .12s}.wares button.sel kbd,.wares button:hover kbd{opacity:1}@media(hover:none){.wares kbd{display:none}}
+.hot{display:block;flex:none;width:70px;height:96px}#sheet .hot{width:66px;height:91px}.cog{animation:cog 1s cubic-bezier(.3,0,.2,1) infinite}@keyframes cog{20%,100%{transform:rotate(30deg)}}@media(prefers-reduced-motion:reduce){.cog{animation:none}}.wares button{position:relative}.wares kbd{position:absolute;top:2px;left:2px;min-width:18px;height:18px;border-radius:6px;background:var(--ink);color:var(--paper);font-size:11px;line-height:18px;font-weight:700;font-family:inherit;text-align:center;opacity:0;transition:opacity .12s}.wares button.sel kbd,.wares button:hover kbd{opacity:1}@media(hover:none){.wares kbd{display:none}}
 #shop .say{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:92px;padding:10px 6px 6px}#shop h4{margin:0 0 2px;font-size:17px;font-weight:800}#shop p{margin:0;color:#4a4844}#shop p i{font-style:normal;font-weight:800;color:var(--ink)}#shop p.now{color:#85827a;font-size:13px}
 .acts{display:flex;align-items:center;gap:8px;border-top:1.5px solid #e9e4d9;padding-top:12px}.acts>.pr{margin-right:auto;padding-left:6px}.acts button{padding:8px 13px!important;border-radius:9px;font-weight:800!important;background:#ebe6da!important}.acts button.sel{background:var(--ink)!important;color:var(--paper)!important}.acts button.poor{color:var(--red)!important}.acts .ico{color:#c9962e;margin:0 2px 0 4px}
 @media(max-width:760px){#shop::before{display:none}#shop .say{min-height:80px}}
@@ -654,13 +654,17 @@ const $en = {
   "맞으면 모든 적이 $0초 멈춘다": "When hit, all enemies freeze for $0s",
   "적에게 부딪히면 그 적을 1칸 밀어내고 피해 $0 (보스 제외)": "Walking into an enemy pushes it 1 tile and deals $0 damage (except bosses)",
   "1초 멈춰 있다가 베면 피해 +$0": "Stand still for 1s, then slash for +$0 damage",
-  "지닌 금화 25마다 베기 피해 +1 (최대 +$0)<br>{상점 가격 +50%}": "Slash damage +1 per 25 coins you hold (max +$0)<br>{Shop prices +50%}",
-  "베기 피해 +$0<br>{최대 체력 -2}": "Slash damage +$0<br>{Max HP -2}",
-  "베기 피해 $0배<br>{맞으면 체력 -2}": "Slash deals $0x damage<br>{Hits cost you 2 HP}",
-  "적이 떨구는 금화 $0배<br>{적 속도 +15%}": "Enemies drop $0x coins<br>{Enemy speed +15%}",
+  "지닌 금화 $0마다 베기 피해 +1 (최대치 없음)": "Slash damage +1 per $0 coins you hold (no limit)",
+  "라운드마다 첫 베기는 피해 $0배": "Your first slash each round deals $0x damage",
+  "$0번째 처치마다 체력 1 회복<br>벨 때 $1 확률로 체력 1 회복": "Heal 1 HP every $0 kills<br>$1 chance to heal 1 HP on a slash",
+  "최대 체력 +$0<br>맞거나 막으면 가까운 적 $1명에게 최대 체력만큼 피해": "Max HP +$0<br>When hit or blocking, deal damage equal to your max HP to the $1 nearest enemies",
+  "쓰러진 적이 폭발한다 (피해 $0)": "Fallen enemies explode ($0 damage)",
+  "치명타 확률 +$0<br>치명타가 3배의 피해를 준다": "Crit chance +$0<br>Crits deal 3x damage",
+  "과부하": "Overload",
+  "카드 칸 2개를 차지합니다": "Takes up 2 card slots",
+  "과부하 카드는 하나만 보유할 수 있습니다": "You can only hold one overload card",
+  "지금 반격 피해 $0": "Counter damage now $0",
   "베기 피해 +$0, 연속 처치마다 +1 더 (최대 +2)<br>{체력을 회복할 수 없다}": "Slash damage +$0, and +1 more per kill in a combo (max +2)<br>{You can't heal}",
-  "라운드를 넘길 때마다 금화 $0<br>{라운드마다 폰 3명 추가}": "Gain $0 coins after each round<br>{3 more pawns each round}",
-  "베기 피해 2배<br>{$0 확률로 빗나감}": "Slash deals 2x damage<br>{$0 chance to miss}",
   "야만전사의 도끼": "Barbarian's Axe",
   "암살자의 단검": "Assassin's Dagger",
   "사신의 낫": "Reaper's Scythe",
@@ -978,6 +982,24 @@ const $en = {
   "보스 · ": "Boss · ",
   "유물": "Relics",
   "카드": "Cards",
+  "과부하 카드가 나왔습니다": "Overload cards are here",
+  "한 판이 끝날 때까지 '이게 내 덱이다' 싶은 느낌이 약했습니다. 그래서 유리 검, 악마의 계약서, 저주받은 왕관, 판도라의 상자, 난쟁이 왕의 반지, 도박꾼의 동전을 과부하 카드로 새로 만들었습니다. 카드 칸을 2개나 차지하고 한 장만 들 수 있지만, 덱의 방향을 정해 줍니다.": "Runs rarely gave you the feeling of a deck that was truly yours. So the Glass Sword, Devil's Contract, Cursed Crown, Pandora's Box, Dwarf King's Ring and Gambler's Coin are now overload cards. They take up 2 slots and you can only hold one, but they set the direction of your deck.",
+  "키보드로 움직이는 느낌도 고쳤습니다. 꾹 누르면 끊기지 않고 걷고, 떼면 바로 멈춥니다.": "Moving with the keyboard feels better too. Hold a key to walk without a hitch, let go and you stop at once.",
+  "과부하 카드": "Overload cards",
+  "카드 칸 2개를 차지하고, 한 장만 들 수 있습니다. 무늬와 레벨이 없고, 예전에 있던 불리한 효과도 없앴습니다.": "They take up 2 card slots and you can only hold one. They have no symbol and no levels, and their old drawbacks are gone.",
+  "유리 검: 베기 피해 +2 / 3 / 4 → 라운드마다 첫 베기는 피해 3배": "Glass Sword: slash damage +2 / 3 / 4 → your first slash each round deals 3x damage",
+  "악마의 계약서: 베기 피해 1.3 / 1.5 / 1.7배 → 4번째 처치마다, 그리고 벨 때 10% 확률로 체력 1 회복": "Devil's Contract: slash damage 1.3 / 1.5 / 1.7x → heal 1 HP every 4 kills, and with a 10% chance on a slash",
+  "저주받은 왕관: 적이 떨구는 금화 1.5 / 1.75 / 2배 → 최대 체력 +2, 맞거나 막으면 가까운 적 3명에게 최대 체력만큼 피해": "Cursed Crown: enemies drop 1.5 / 1.75 / 2x coins → max HP +2, and when hit or blocking, deal your max HP as damage to the 3 nearest enemies",
+  "판도라의 상자: 라운드마다 금화 10 / 15 / 20 → 쓰러진 적이 폭발 (피해 3)": "Pandora's Box: 10 / 15 / 20 coins each round → fallen enemies explode (3 damage)",
+  "난쟁이 왕의 반지: 금화 25마다 베기 피해 +1 (최대 +3 / 4 / 5) → 금화 40마다 +1 (최대치 없음)": "Dwarf King's Ring: slash damage +1 per 25 coins (max +3 / 4 / 5) → +1 per 40 coins (no limit)",
+  "도박꾼의 동전: 베기 피해 2배, 35 / 30 / 25% 확률로 빗나감 → 치명타 확률 +10%, 치명타가 3배의 피해": "Gambler's Coin: 2x slash damage, 35 / 30 / 25% chance to miss → crit chance +10%, crits deal 3x damage",
+  "악마의 계약서와 저주받은 왕관은 처음부터 나옵니다.": "The Devil's Contract and the Cursed Crown are available from the start.",
+  "상점": "Shop",
+  "가진 카드와 어울리는 카드가 더 잘 나옵니다.": "Cards that go with the ones you hold show up more often.",
+  "첫 보스 전 상점에서 과부하 카드를 볼 수 있습니다.": "You can find an overload card in the shops before the first boss.",
+  "조작": "Controls",
+  "키를 꾹 누르면 일정하게 걷고, 떼면 바로 멈춥니다.": "Holding a key walks steadily, and letting go stops you at once.",
+  "튜토리얼에서 말 주변 칸에 W A S D가 보입니다.": "The tutorial shows W A S D on the squares around the pawn.",
   "카드 균형을 다시 맞췄습니다": "Another pass at card balance",
   "초승달 검을 3레벨까지 올리면 태풍의 눈이 필요 없어지는 문제가 있었습니다. 둘의 역할을 나눴습니다. 초승달 검은 옆에 있는 적을 세게 베고, 뒤까지 한 번에 베는 건 태풍의 눈만 할 수 있습니다.": "At level 3, Crescent Blade left no reason to take Eye of the Storm, so we split their roles. Crescent Blade hits enemies beside you hard, and only Eye of the Storm can cut everything around you, back included.",
   "좀처럼 고르지 않게 되는 카드는 3레벨까지 키웠을 때 더 강해지게 하고, 혼자 너무 세던 카드는 조금 낮췄습니다. 숫자는 모두 1 / 2 / 3레벨 순서입니다.": "Cards that rarely got picked now grow stronger by level 3, and cards that were too strong on their own came down a little. All numbers are in level 1 / 2 / 3 order.",
@@ -2557,16 +2579,16 @@ function slash(){
   P.cd = 0.42 / swiftA();
   swing = {t: 0, hit: false}; trailPts.length = 0; sfx('slash'); if (P.crown > 0) P.spin = 1;
 }
-const frameHit = () => Math.round(val('frame') * Math.floor(Math.max(0, slots() - game.hand.length) / 2)), strawHit = () => Math.min(val('straw'), Math.floor((game.straw || 0) / STRAW));
+const frameHit = () => Math.round(val('frame') * Math.floor(Math.max(0, slots() - used()) / 2)), strawHit = () => Math.min(val('straw'), Math.floor((game.straw || 0) / STRAW));
 const lensHit = () => Math.min(LENS, Math.floor(game.hand.reduce((n, id) => n + sellOf(id), 0) / val('lens'))), kaleHit = () => Math.round(val('kaleido') * aug.t.filter(t => t > 0).length), moonHit = () => Math.floor(P.hp / val('fullm')), sipHit = () => Math.round(val('flask') * (game.sip || 0));
-const ringHit = () => Math.min(val('ring'), Math.floor((game.gold || 0) / 25));
+const ringHit = () => Math.floor((game.gold || 0) / val('ring'));
 const PICK = 5; // coins from the pickpocket's glove, the same all run long
 const echoOf = (f, h = curH) => f.ec ? f.ec[h === H1 ? 0 : 1] : 0; // how often this player has cut the same one in a row
 let sureHit = false; // the whetstone's fifth
 let execHit = false; // the last hit was the reaper's
 function hitAmt(f, plain, side){ // side: struck on a square the crescent added
   let a = 1 + augV(0) + (game.blade || 0) + (game.perk.edge || 0);
-  if (U.glass) a += val('glass'); if (U.trident) a += val('trident'); if (U.spear > 2) a++; if (side) a += val('crescent');
+  if (U.trident) a += val('trident'); if (U.spear > 2) a++; if (side) a += val('crescent');
   if (U.axe && P.hp <= P.max / 2) a += val('axe');
   if (U.echo && echoOf(f)) a += val('echo')[echoOf(f) - 1];
   if (U.dagger && f.hp >= f.maxhp) a += val('dagger');
@@ -2576,15 +2598,15 @@ function hitAmt(f, plain, side){ // side: struck on a square the crescent added
   if (U.frame) a += frameHit(); if (U.straw) a += strawHit(); if (U.lens) a += lensHit(); if (U.kaleido) a += kaleHit(); if (U.flask) a += sipHit(); if (U.fullm) a += moonHit();
   if (U.dawn && clock < (P.dawn || 0)) a += val('dawn'); if (P.beatOn) a += val('metro');
   if (U.plume) a = Math.max(1, a - 1);
-  if (U.contract) a = Math.ceil(a * val('contract'));
   if (U.banner && P.hp === 1) a = Math.ceil(a * val('banner'));
   if (plain) return a;
   if (U.anchor && (P.idle || 0) >= 1) a += val('anchor');
   a += P.load || 0;
   if (P.riposte) a = Math.ceil(a * val('glove'));
   if (U.wanted && f.type === game.want) a = Math.ceil(a * val('wanted'));
-  if (U.flip) a *= 2;
-  if (rand() < augV(2) || sureHit){ a = Math.ceil(a * (U.shoe ? val('shoe') : 2)); critHit = true; }
+  if (P.ace) a *= val('glass');
+  if (rand() < augV(2) + (U.flip ? val('flip') : 0) || sureHit){ a = Math.ceil(a * ((U.shoe ? val('shoe') : 2) + (U.flip ? 1 : 0))); // the coin and the horseshoe add up
+    critHit = true; }
   if (U.scythe && !f.boss && f.hp > a && f.hp - a <= f.maxhp * val('scythe')){ a = f.hp; execHit = true; }
   return a;
 }
@@ -2593,12 +2615,11 @@ function doHits(){
   let any = false, hit = false, ts = slashTiles();
   if (U.eye && rand() < val('eye')){ [...ORTH, ...DIAG].forEach(([a, b]) => { if (inB(P.x + a, P.z + b) && !ts.some(t => t[0] === P.x + a && t[1] === P.z + b)) ts.push([P.x + a, P.z + b]); }); P.spin = 1; }
   if (!ts.some(([a, b]) => foeAt(a, b)?.span) && under1(P)) ts.push([P.x, P.z]); // from right below, any stroke reaches it
-  const foeIn = ts.some(([a, b]) => { const f = foeAt(a, b); return f && f.type !== 'block' && f.state !== 'spawn'; });
-  if (U.flip && foeIn && rand() < val('flip')){ ts.forEach(([a, b]) => tileFlash(a, b)); fxCoin(pg.position.clone()); return; }
   const real = ts.some(([a, b]) => { const f = foeAt(a, b); return f && !f.npc && f.type !== 'block' && f.state !== 'spawn' && f.state !== 'dead'; });
   if (U.whet && real && (P.whets = (P.whets || 0) + 1) >= val('whet')){ P.whets = 0; sureHit = true; }
   P.beatOn = !!(U.metro && real && (P.beats = (P.beats || 0) + 1) % 2 === 0);
   P.load = 0; if (U.purse && real){ P.load = P.purse || 0; P.purse = 0; } // spent by this swing; coins it knocks loose are for the next one
+  P.ace = !!(U.glass && real && P.whole); if (P.ace) P.whole = false; // the glass blade is whole once a round
   if (U.march && real && P.trod >= MARCH){ P.load += val('march'); P.trod = 0; }
   let at = null, critAt = null; const cut = new Map(), many = U.cerb && new Set(ts.map(([a, b]) => foeAt(a, b)).filter(f => f && !f.npc && f.type !== 'block' && f.state !== 'spawn' && f.state !== 'dead')).size > 1;
   ts.map(([a, b]) => [a, b, foeAt(a, b)]).forEach(([a, b, f]) => {
@@ -2612,7 +2633,8 @@ function doHits(){
   if (U.chain && cut.size) foes.filter(o => !cut.has(o) && !o.npc && o.type !== 'block' && o.state !== 'dead' && o.state !== 'spawn').forEach(o => { const n = Math.max(0, ...[...cut].filter(([f]) => f.type === o.type).map(q => q[1])); if (n){ link([...cut.keys()].find(f => f.type === o.type), o); damage(o, null, Math.max(1, Math.ceil(n * val('chain'))), 'chain'); } });
   if (U.drum && critAt){ const c = critAt, o = foes.filter(o => o !== c && !o.npc && o.type !== 'block' && o.state !== 'dead' && o.state !== 'spawn').sort((a, b) => Math.hypot(a.x - c.x, a.z - c.z) - Math.hypot(b.x - c.x, b.z - c.z))[0]; if (o){ strike(o); damage(o, null, val('drum') + pw(), 'bolt'); } }
   if (U.bolt && hit && (P.bolts = (P.bolts || 0) + 1) >= 4){ P.bolts = 0; foes.filter(o => o.type !== 'block' && o.state !== 'dead' && o.state !== 'spawn').sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z)).slice(0, 3).forEach(o => { strike(o); damage(o, null, val('bolt') + pw(), 'bolt'); }); }
-  if (hit){ P.idle = 0; P.riposte = false; } P.load = 0; P.beatOn = false;
+  if (U.contract && hit && rand() < SIP) heal(1);
+  if (hit){ P.idle = 0; P.riposte = false; } P.load = 0; P.beatOn = P.ace = false;
   if (any){ stopT = 0.07; shake(0.1); sfx('hit'); }
 }
 function link(a, b){ // a chain drawn for a moment between two of a kind
@@ -2962,13 +2984,13 @@ function damage(f, from, amt = 1, why){
   game.kills++; game.felled++; gainGold(f); if (game.perk.tally && (game.tally = (game.tally || 0) + 1) % 10 === 0) dropCoins(f.x, f.z, 10);
   if (f.af === 'bomb' && game.state === 'wave') lightBomb(f.x, f.z, null, .7); // the squares light up first, so there is time to walk out
   if (U.gale){ P.gale = Math.min(3, (P.galeT > 0 ? P.gale : 0) + 1); P.galeT = 3; }
-  if (U.cup && rand() < val('cup')) heal(1);
+  if (U.contract && (P.feast = (P.feast || 0) + 1) % val('contract') === 0) heal(1); if (U.cup && rand() < val('cup')) heal(1);
   if (U.midas && rand() < val('midas')){ dropCoins(f.x, f.z, 10); burst(f.g.position.clone().setY(f.g.position.y + .4), GOLD1, 20); }
   game.combo = game.comboT > 0 ? game.combo + 1 : 1; game.comboT = 2.4; if (U.sand && clock > (game.sandT || 0)){ game.sandT = clock + 7; freeze(val('sand'), GOLD1); } game.maxCombo = Math.max(game.maxCombo || 0, game.combo);
   if (U.meteor && game.kills % 4 === 0) meteor();
   game.score += 10 * game.combo * ({queen: 5, king: 12, rook: 2}[f.type] || 1) * (f.af ? 2 : 1); comboUI(); ui(); bar();
   shake(0.16); stopT = 0.09; sfx('kill');
-  if ((U.keg && why === 'bump') || (U.dheart && (why === 'boom' || game.kills % 3 === 0)) || (U.bhorn && game.kills % 5 === 0)) boom(f.x, f.z, .09, Math.max(BOOM, U.dheart && (why === 'boom' || game.kills % 3 === 0) ? val('dheart') : 0, U.bhorn && game.kills % 5 === 0 ? val('bhorn') : 0));
+  if ((U.pandora && game.state === 'wave') || (U.keg && why === 'bump') || (U.dheart && (why === 'boom' || game.kills % 3 === 0)) || (U.bhorn && game.kills % 5 === 0)) boom(f.x, f.z, .09, Math.max(BOOM, U.pandora ? val('pandora') : 0, U.dheart && (why === 'boom' || game.kills % 3 === 0) ? val('dheart') : 0, U.bhorn && game.kills % 5 === 0 ? val('bhorn') : 0));
   if (f.boss && game.wave === 5) heroes().forEach(h => withH(h, () => achieve('boss1'))); if (f.af === 'gild') gildUp(); if (game.combo >= 7) achieve('combo');
   if (f.boss){ f.mark.visible = false; slowT = .6; zoomK = Math.max(zoomK, .1); sfx('clear'); if (!game.queue.some(t => t.includes('*boss')) && !foes.some(o => o.boss && o.state !== 'dead')) rout(); }
   else if (!game.queue.length && !foes.some(o => o !== f && o.state !== 'dead' && o.type !== 'block')){ slowT = 0.45; zoomK = Math.max(zoomK, 0.08); }
@@ -3037,7 +3059,7 @@ const hpUp = w => w > 20 ? hpUp(20) + (w - 20) * .25 * TOUGH : (1 + (w - 1) * 0.
 const GOLD = {pawn: 1, knight: 2, bishop: 2, rook: 3, queen: 5, king: 10};
 function gainGold(f){
   let g = (GOLD[f.type] || 1) * (f.af === 'gild' ? 2 : 1) + (f.boss ? 6 : 0);
-  g = g * (U.tooth ? 1 + val('tooth') : 1) * (U.curse ? val('curse') : 1) * (f.boss ? (coop ? .55 : 1) : coop ? .8 : 1.4); g = Math.floor(g) + (gr() < g % 1 ? 1 : 0); if (!g) return; // fewer pieces, so each is worth more; for two each coin counts for both
+  g = g * (U.tooth ? 1 + val('tooth') : 1) * (f.boss ? (coop ? .55 : 1) : coop ? .8 : 1.4); g = Math.floor(g) + (gr() < g % 1 ? 1 : 0); if (!g) return; // fewer pieces, so each is worth more; for two each coin counts for both
  
   dropCoins(f.x, f.z, g);
 }
@@ -3102,16 +3124,16 @@ function hurt(src){
   if (P.inv > 0 || P.down || game.state === 'over') return;
   heroes().forEach(h => { if (h !== curH) h.st.rev = 0; }); // a hit breaks off helping the partner up
   if (tut && P.hp < 2) P.hp = 2; // nobody falls while learning
-  const thorns = () => { if (U.medusa) freeze(val('medusa')); if (U.crown) fxThorns(pg.position.clone()); if (U.dragon) fxDome(pg, 0xe0762e, P.inv); if (U.crown) foes.filter(f => f.type !== 'block' && f.state !== 'dead' && f.state !== 'spawn' && farOf(f, P.x, P.z) === 1).forEach(f => damage(f, null, val('crown') + pw())); };
+  const thorns = () => { if (U.medusa) freeze(val('medusa')); if (U.crown) fxThorns(pg.position.clone()); if (U.dragon) fxDome(pg, 0xe0762e, P.inv); if (U.crown) foes.filter(f => f.type !== 'block' && f.state !== 'dead' && f.state !== 'spawn' && farOf(f, P.x, P.z) === 1).forEach(f => damage(f, null, val('crown') + pw())); lashOut(); };
   const safe = t => U.dragon ? val('dragon') : t;
   if (game.perk.cloak && rand() < .2){ P.inv = .8; sfx('dash'); burst(pg.position.clone(), 0x3a3a44, 8); guarded(); return; } // the black cloak: the blow goes through it
-  if (augV(4) && rand() < augV(4)){ P.inv = .8; sfx('land'); burst(pg.position.clone(), 0x8d9196, 8); fxGuard(pg.position.clone()); guarded(); return; } // steel: the shield takes it
+  if (augV(4) && rand() < augV(4)){ P.inv = .8; sfx('land'); burst(pg.position.clone(), 0x8d9196, 8); fxGuard(pg.position.clone()); lashOut(); guarded(); return; } // steel: the shield takes it
   if (P.ward > 0 || P.shellUp){
     if (P.ward > 0) P.ward--; else { P.shellUp = false; P.stay = 0; }
     P.inv = safe(0.8); shake(0.12); sfx('land'); burst(pg.position.clone(), 0xffd45e, 8); fxGuard(pg.position.clone()); thorns(); guarded(); return;
   }
   if (U.obol && game.gold >= obolCost()){ const cost = obolCost(); game.gold -= cost; game.tolls = (game.tolls || 0) + 1; P.inv = safe(.75); shake(0.16); sfx('coin'); burst(pg.position.clone(), 0xe0b048, 14); ui(); thorns(); return; }
-  game.hits++; game.hurtW = game.wave; P.hp = Math.max(0, P.hp - (U.contract ? 2 : 1) - (src && src.buff ? 1 : 0) - (src ? heavy(src) : 0) - (hard ? HARD.dmg : 0)); game.killer = src && src.type; game.killAf = src && src.af; P.inv = safe(.75); P.blink = .75; ui(); hurtFlash(); shake(0.28); stopT = 0.12; sfx('hurt');
+  game.hits++; game.hurtW = game.wave; P.hp = Math.max(0, P.hp - 1 - (src && src.buff ? 1 : 0) - (src ? heavy(src) : 0) - (hard ? HARD.dmg : 0)); game.killer = src && src.type; game.killAf = src && src.af; P.inv = safe(.75); P.blink = .75; ui(); hurtFlash(); shake(0.28); stopT = 0.12; sfx('hurt');
   burst(pg.position.clone(), C.white, 8); thorns();
   if (P.hp <= 0 && U.feather){ const n = val('feather'); dropCard('feather'); P.hp = Math.min(n, P.max); P.inv = P.blink = 2; fxPhoenix(pg.position.clone()); sfx('clear'); ui(); }
   if (P.hp > 0) return; if (!heroes().some(h => h !== curH && !h.st.down)) return void over();
@@ -3125,7 +3147,7 @@ let best = 0; try { best = +localStorage.getItem('last-pawn-best') || 0; } catch
 let hardPref = false, hard = false;
 const wins = () => { try { return +localStorage.getItem('last-pawn-wins') || 0; } catch(e) { return 0; } };
 const hardOpen = () => wins() > 0 || best > 20, HARD = {hp: 1.05, boss: 1.15, dmg: 1}; // hard: a little sturdier, but every blow costs one heart more
-const speed = () => .92 * Math.max(0.84, 1.12 - (game.wave - 1) * 0.015) * (U.curse ? 1 / 1.15 : 1) * (game.wave === 1 ? 1.2 : game.wave === 2 ? 1.08 : 1);
+const speed = () => .92 * Math.max(0.84, 1.12 - (game.wave - 1) * 0.015) * (game.wave === 1 ? 1.2 : game.wave === 2 ? 1.08 : 1);
 /* round 5 and 10 bring chess pieces, 15 and 20 the great machines; later rounds mix them, mostly machines */
 const BK = {
   knight: {n: $t('검은 기병대장'), u: ['knight'], hp: 1}, bishop: {n: $t('검은 주교'), u: ['bishop'], hp: 1}, legion: {n: $t('검은 군단장'), u: ['pawn'], hp: 1.1},
@@ -3189,10 +3211,9 @@ function startWave(){
   game.wave++; game.state = 'wave'; tallyRound(game.wave); if (game.wave === 30 || game.wave === 45) heroes().forEach(h => withH(h, () => { achieve(game.wave === 30 ? 'night' : 'abyss'); if (hard && game.wave === 30) achieve('nmare'); }));
   const nx = game.next || planWave(game.wave); game.next = null;
   hideTip();
-  heroes().forEach(h => { if (h.kit.U.pandora) nx.queue.push('pawn', 'pawn', 'pawn'); });
   setTheme(themeFor(game.wave)); if (game.wave > 1) setTerrain(); placeBlocks(); game.aid = 0; if (friended() && game.wave % 5 === 0){ heroes().forEach(h => { h.kit.v.perk.friend = 0; }); game.aid = game.wave; } game.queue = nx.queue; game.form = nx.form; game.bossOut = false; heroes().forEach(h => h.st.crowned = false);
   heroes().forEach(h => withH(h, () => { game.want = U.wanted && game.queue.length ? gpick([...new Set(game.queue.map(t => t.split('*')[0]))]) : ''; }));
-  formation(nx.form); heroes().forEach(h => withH(h, () => { recalc(); Object.assign(P, {ward: U.aegis && game.wave % 2 === 0 ? val('aegis') : 0, stay: 0, shellUp: false, purse: 0, load: 0, slid: 0, beats: 0, trod: 0, dawn: clock + 10, riposte: false}); }));
+  formation(nx.form); heroes().forEach(h => withH(h, () => { recalc(); Object.assign(P, {ward: U.aegis && game.wave % 2 === 0 ? val('aegis') : 0, stay: 0, shellUp: false, purse: 0, load: 0, whole: true, slid: 0, beats: 0, trod: 0, dawn: clock + 10, riposte: false}); }));
   game.total = game.queue.length + foes.filter(f => f.state === 'spawn').length; game.qt = 0.4;
   const bossQ = nx.queue.concat(foes.filter(f => f.boss).map(f => f.type + '*boss:' + f.bk)).filter(t => t.includes('*boss')), bossW = bossQ.length > 0;
   $('ov').innerHTML = ''; ui(); bar(); sfx('start'); ripple(P.x, P.z);
@@ -3670,13 +3691,15 @@ const SYM = [
 // how far a colour has come: each one counts its own thresholds, so a tier means something different per colour
 const symTop = i => SYM[i].k[SYM[i].k.length - 1];
 const symTier = (n, i) => SYM[i].k.reduce((t, need) => n >= need ? t + 1 : t, 0);
+const SIP = .1, SPITE = 3; // how often a slash feeds the devil's contract, how many the cursed crown strikes back at
+const HOT = '#e4570f';
 const SLOTS = 8, HORN = 3, BOOM = 3, OBOL = 15, STRAW = 10, LENS = 5, SPROUT = 3, MARCH = 3; // the most a scarecrow and a lens can add, whatever their level; rounds a seed takes
 // cards go up to level 3 by getting the same one again. Level 1, 2, 3 of every number a card uses:
 const VAL = {axe: [2, 3, 4], dagger: [2, 4, 6], scythe: [.2, .25, .3], eye: [.25, .35, .5], giant: [2, 3, 4], watch: [.15, .25, .35], shell: [2.5, 2, 1.5], grail: [1, 2, 3], cup: [.08, .12, .16], tooth: [.3, .45, .6], scale: [.2, .25, .3], feather: [2, 3, 4], dragon: [2, 2.5, 3],
   horn: [3, 5, 7], trident: [1, 2, 3], gaunt: [2, 3, 4], keg: [2, 3, 5], dheart: [4, 7, 10], bhorn: [6, 8, 10], glove: [2, 2.5, 3], tail: [3, 5, 7], horse: [4, 3, 2], crown: [4, 6, 10], aegis: [1, 2, 3], obol: [15, 15, 10], toll: [10, 5, 5], apple: [3, 5, 7], march: [2, 3, 5], lamp: [1, 2, 3], hat: [3, 2, 1], mirror: [1, 2, 3], seed: [2, 3, 4],
   sisy: [6, 8, 10], cerb: [2, 3, 4], leaf: [1, 2, 3], midas: [.15, .2, .25], scarab: [1, 2, 3], banner: [2, 2.5, 3], egg: [6, 8, 10], cornu: [5, 7, 10], chain: [.3, .4, .5], gale: [.1, .15, .2], plume: [.5, .75, 1], echo: [[1, 2, 3], [2, 3, 4], [2, 4, 6]], whet: [5, 4, 3], pick: [.05, .1, .15], bolt: [2, 3, 4], sand: [.7, .9, 1.2], medusa: [1.5, 2, 2.5], boots: [1, 2, 3], anchor: [5, 7, 10],
-  ring: [3, 4, 5], glass: [2, 3, 4], contract: [1.3, 1.5, 1.7], curse: [1.5, 1.75, 2], mask: [1, 2, 3], pandora: [10, 15, 20], flip: [.35, .3, .25], frame: [1, 1.5, 2], straw: [3, 4, 5], purse: [3, 5, 7], lens: [70, 55, 45], wanted: [1.5, 2, 2.5], kaleido: [1, 1.25, 1.5], flask: [1, 1.5, 2], drum: [3, 5, 8], squire: [1, 2, 3], slide: [7, 5, 3], album: [1, 1.5, 2], fullm: [4, 3, 2], dawn: [2, 3, 5], metro: [2, 3, 5], ember: [2, 4, 6], cauldron: [1, 2, 3], meteor: [5, 9, 14], shoe: [2.5, 3, 3.5], spear: [1, 2, 2], crescent: [1, 2, 3]};
-const maxLv = id => ['bell', 'ariad', 'valh'].includes(id) ? 1 : 3, val = (id, l = U[id]) => VAL[id][Math.max(0, Math.min(3, l) - 1)];
+  ring: [40], glass: [3], contract: [4], curse: [2], mask: [1, 2, 3], pandora: [3], flip: [.1], frame: [1, 1.5, 2], straw: [3, 4, 5], purse: [3, 5, 7], lens: [70, 55, 45], wanted: [1.5, 2, 2.5], kaleido: [1, 1.25, 1.5], flask: [1, 1.5, 2], drum: [3, 5, 8], squire: [1, 2, 3], slide: [7, 5, 3], album: [1, 1.5, 2], fullm: [4, 3, 2], dawn: [2, 3, 5], metro: [2, 3, 5], ember: [2, 4, 6], cauldron: [1, 2, 3], meteor: [5, 9, 14], shoe: [2.5, 3, 3.5], spear: [1, 2, 2], crescent: [1, 2, 3]};
+const maxLv = id => ['bell', 'ariad', 'valh'].includes(id) || byId[id]?.k === 'r' ? 1 : 3, val = (id, l = U[id]) => VAL[id][Math.max(0, Math.min(3, l) - 1)];
 const lev = id => owned(id) ? (game.lvs && game.lvs[id]) || 1 : 0, canUp = id => !!owned(id) && lev(id) < maxLv(id);
 const pc = v => Math.round(v * 100) + '%';
 // how a card reads: x is its number at one level, or "now → next" when it is about to go up
@@ -3698,15 +3721,15 @@ const TXT = {
   midas: [pc, x => $t`처치한 적이 ${x} 확률로 금화 10을 더 떨군다`], scarab: x => $t`카드를 팔 때마다 체력 ${x} 회복`, banner: x => $t`체력이 1이면 베기 피해 ${x}배`, egg: x => $t`라운드를 넘길 때마다 이 카드의 판매가 +${x}`, cornu: x => $t`체력이 가득 찼을 때 회복하면 대신 금화 ${x}`, chain: [pc, x => $t`벤 적과 같은 종류의 적 모두에게 ${x} 피해`],
   gale: [pc, x => $t`처치하면 3초 동안 이동·베기 속도 +${x}<br>최대 3번 중첩`], plume: [pc, x => $t`베기 속도 +${x}<br>{베기 피해 -1 (최소 1)}`], echo: [v => v[2], x => $t`같은 적을 벨 때마다 추가 데미지 ${x}까지`], whet: x => $t`${x}번째 베기는 무조건 치명타`,
   pick: [pc, x => $t`적을 벨 때마다 ${x} 확률로 금화 ${PICK}`], bolt: x => $t`4번 벨 때마다 가까운 적 3명에게 피해 ${x}`, sand: x => $t`처치하면 모든 적이 ${x}초 멈춘다 (7초에 1번)`, medusa: x => $t`맞으면 모든 적이 ${x}초 멈춘다`, boots: x => $t`적에게 부딪히면 그 적을 1칸 밀어내고 피해 ${x} (보스 제외)`,
-  anchor: x => $t`1초 멈춰 있다가 베면 피해 +${x}`, ring: x => $t`지닌 금화 25마다 베기 피해 +1 (최대 +${x})<br>{상점 가격 +50%}`, glass: x => $t`베기 피해 +${x}<br>{최대 체력 -2}`, contract: x => $t`베기 피해 ${x}배<br>{맞으면 체력 -2}`,
-  curse: x => $t`적이 떨구는 금화 ${x}배<br>{적 속도 +15%}`, mask: x => $t`베기 피해 +${x}, 연속 처치마다 +1 더 (최대 +2)<br>{체력을 회복할 수 없다}`, pandora: x => $t`라운드를 넘길 때마다 금화 ${x}<br>{라운드마다 폰 3명 추가}`, flip: [pc, x => $t`베기 피해 2배<br>{${x} 확률로 빗나감}`]
+  anchor: x => $t`1초 멈춰 있다가 베면 피해 +${x}`, ring: x => $t`지닌 금화 ${x}마다 베기 피해 +1 (최대치 없음)`, glass: x => $t`라운드마다 첫 베기는 피해 ${x}배`, contract: x => $t`${x}번째 처치마다 체력 1 회복<br>벨 때 ${pc(SIP)} 확률로 체력 1 회복`,
+  curse: x => $t`최대 체력 +${x}<br>맞거나 막으면 가까운 적 ${SPITE}명에게 최대 체력만큼 피해`, mask: x => $t`베기 피해 +${x}, 연속 처치마다 +1 더 (최대 +2)<br>{체력을 회복할 수 없다}`, pandora: x => $t`쓰러진 적이 폭발한다 (피해 ${x})`, flip: [pc, x => $t`치명타 확률 +${x}<br>치명타가 3배의 피해를 준다`]
 };
 const BYLV = ['spear', 'obol']; // these change their wording, not just a number
 function textOf(it, l, up){
   const t = TXT[it.id]; if (!t) return it.d0; if (BYLV.includes(it.id)) return t((up ? l + 1 : l) - 1);
   const [f, w] = Array.isArray(t) ? t : [v => v, t], v = VAL[it.id]; return w(up ? `${f(v[l - 1])} → ${f(v[l])}` : f(v[l - 1]));
 }
-const allText = it => { const t = TXT[it.id]; if (!t || BYLV.includes(it.id)) return textOf(it, 1); const [f, w] = Array.isArray(t) ? t : [v => v, t]; return w(VAL[it.id].map(f).join(' / ')); };
+const allText = it => { const t = TXT[it.id]; if (!t || BYLV.includes(it.id) || maxLv(it.id) === 1) return textOf(it, 1); const [f, w] = Array.isArray(t) ? t : [v => v, t]; return w(VAL[it.id].map(f).join(' / ')); };
 const ITEMS = [
   {id: 'axe', name: $t('야만전사의 도끼'), k: 's'},
   {id: 'dagger', name: $t('암살자의 단검'), k: 's'},
@@ -3772,8 +3795,8 @@ const ITEMS = [
 for (const it of ITEMS) Object.defineProperty(it, 'd', {get(){ return textOf(it, lev(it.id) || 1); }});
 const MEND = {id: 'mend', name: $t('붕대'), d: $t('체력 2 회복')};
 const byId = Object.fromEntries(ITEMS.map(t => [t.id, t]));
-// thirty cards are found by playing. Online each player only ever sees what they have found themselves
-const LOCK = ['hat', 'seed', 'mirror', 'album', 'frame', 'lens', 'kaleido', 'wanted', 'straw', 'purse', 'ember', 'meteor', 'drum', 'slide', 'cauldron', 'shoe', 'metro', 'contract', 'pandora', 'flip', 'flask', 'fullm', 'dawn', 'squire', 'ring', 'curse', 'chain', 'medusa', 'tail', 'egg'];
+// twenty-eight cards are found by playing. Online each player only ever sees what they have found themselves
+const LOCK = ['hat', 'seed', 'mirror', 'album', 'frame', 'lens', 'kaleido', 'wanted', 'straw', 'purse', 'ember', 'meteor', 'drum', 'slide', 'cauldron', 'shoe', 'metro', 'pandora', 'flip', 'flask', 'fullm', 'dawn', 'squire', 'ring', 'chain', 'medusa', 'tail', 'egg'];
 const cardsOk = l => LOCK.filter(id => Array.isArray(l) && l.includes(id)), hasCard = (id, h = curH) => !LOCK.includes(id) || h.kit.v.open.includes(id);
 let opened = [], freshC = '', due = []; try { due = cardsOk(JSON.parse(localStorage.getItem('last-pawn-due') || '[]')); opened = cardsOk(JSON.parse(localStorage.getItem('last-pawn-cards') || '[]')); freshC = cardsOk([localStorage.getItem('last-pawn-fresh')])[0] || ''; } catch(e) {}
 function keepCards(){ try { localStorage.setItem('last-pawn-cards', JSON.stringify(opened)); localStorage.setItem('last-pawn-fresh', freshC); localStorage.setItem('last-pawn-due', JSON.stringify(due)); } catch(e) {} }
@@ -3789,11 +3812,13 @@ const owned = id => game.hand.includes(id) ? 1 : 0;
 const symsOf = id => (game.sym && game.sym[id]) || [];
 const symOf = id => { const s = symsOf(id); return s[(game.face[id] || 0) % (s.length || 1)]; };
 const symSVG = (s, cls = '') => `<svg class="sym ${cls}" viewBox="0 0 24 24" style="color:${SYM[s].c}" aria-hidden="true"><path fill="currentColor" d="${SYM[s].p}"/></svg>`;
-const slots = () => SLOTS + (game.perk.slot || 0), full = () => game.hand.length >= slots();
+// an overload card (k 'r') turns the rules over and takes two slots, and wears no symbol
+const cardW = it => it.k === 'r' ? 2 : 1, used = () => game.hand.reduce((n, id) => n + cardW(byId[id]), 0);
+const slots = () => SLOTS + (game.perk.slot || 0), full = () => used() >= slots(), fits = it => used() + cardW(it) <= slots() && !(it.k === 'r' && game.hand.some(id => byId[id].k === 'r')); // one overload card at a time
 // money won or staked away from the fight: +10% for every round
 const pay = (n, w = game.wave) => Math.max(1, Math.round(n * (1 + Math.max(0, w - 1) * .1)));
 const cardPrice = (w = game.wave) => 12 + w * 2 + w * w * 0.12 - Math.max(0, 10 - w) * .45; // a little cheaper until round 10
-const priceOf = it => Math.max(1, Math.round((it === MEND ? 4.5 + game.wave * 1.5 : cardPrice()) * (U.scale ? 1 - val('scale') : 1) * (game.perk.deed ? .75 : 1) * (U.ring ? 1.5 : 1) * (it !== MEND && lev(it.id) === 2 ? 1.4 : 1)));
+const priceOf = it => Math.max(1, Math.round((it === MEND ? 4.5 + game.wave * 1.5 : cardPrice()) * (U.scale ? 1 - val('scale') : 1) * (game.perk.deed ? .75 : 1) * (it !== MEND && lev(it.id) === 2 ? 1.4 : 1)));
 const sellOf = id => Math.max(1, Math.floor((game.paid[id] || 10) / 2));
 // attack from the sun also feeds blasts, collisions, lightning and thorns
 const pw = () => augV(0) + (game.perk.orb || 0);
@@ -3805,7 +3830,7 @@ function dealColors(){
   const can = t => heroes().some(h => hasCard(t.id, h)), pairs = []; // what can turn up is dealt by itself, so no colour runs short
   for (let a = 0; a < SYM.length; a++) for (let b = a + 1; b < SYM.length; b++) pairs.push([a, b]);
   game.sym = {};
-  for (const ids of [gshuffle(ITEMS.filter(can).map(t => t.id)), gshuffle(ITEMS.filter(t => !can(t)).map(t => t.id))]){ const twos = Math.round(ids.length * .4); ids.forEach((id, i) => { // enough twos that every colour is reachable on either side of a card
+  for (const ids of [gshuffle(ITEMS.filter(t => t.k !== 'r' && can(t)).map(t => t.id)), gshuffle(ITEMS.filter(t => t.k !== 'r' && !can(t)).map(t => t.id))]){ const twos = Math.round(ids.length * .4); ids.forEach((id, i) => { // enough twos that every colour is reachable on either side of a card
     if (i < twos){ const pr = pairs[i % pairs.length]; game.sym[id] = Math.floor(i / pairs.length) % 2 ? [pr[1], pr[0]] : [pr[0], pr[1]]; }
     else game.sym[id] = [(i - twos) % SYM.length];
   }); }
@@ -3813,11 +3838,11 @@ function dealColors(){
 // everything that depends on the hand is worked out here and nowhere else
 function recalc(){
   ITEMS.forEach(it => U[it.id] = lev(it.id)); U.sandal = game.perk.sandal ? 1 : 0;
-  aug.n = SYM.map(() => 0); game.hand.forEach(id => aug.n[symOf(id)]++);
+  aug.n = SYM.map(() => 0); game.hand.forEach(id => { if (symsOf(id).length) aug.n[symOf(id)]++; }); // an overload card wears no symbol
   if (Math.max(...aug.n) >= 8) achieve('sync'); if (game.perk.crest && game.hand.length) aug.n[aug.n.indexOf(Math.max(...aug.n))]++; aug.t = aug.n.map(symTier); // here, so turning a card over counts too
   // new hearts arrive full only the first time, so flipping a card back and forth cannot heal
-  const moon = augV(1), gain = Math.max(0, moon - (game.moonPeak || 0)); game.moonPeak = Math.max(game.moonPeak || 0, moon);
-  P.max = Math.max(1, (game.maxBase || 5) + moon - (U.glass ? 2 : 0)); P.hp = P.down ? 0 : Math.min(P.max, P.hp + gain);
+  const moon = augV(1) + (U.curse ? val('curse') : 0), gain = Math.max(0, moon - (game.moonPeak || 0)); game.moonPeak = Math.max(game.moonPeak || 0, moon);
+  P.max = Math.max(1, (game.maxBase || 5) + moon); P.hp = P.down ? 0 : Math.min(P.max, P.hp + gain);
 }
 function heal(n){
   if (P.down) return false;
@@ -3825,19 +3850,34 @@ function heal(n){
   if (U.mask || P.hp >= P.max) return false;
   P.hp = Math.min(P.max, P.hp + n); if (U.flask) game.sip = (game.sip || 0) + 1; fxHeart(pg.position.clone()); ui(); return true;
 }
-function rollCards(n, simple, both){ // both: it lies there for the two of them, so both must have found it
+const spite = () => P.max + pw();
+function lashOut(){ // the cursed crown: every blow taken or turned aside goes back to the nearest three
+  if (!U.curse) return; const p = pg.position.clone().setY(pg.position.y + .05), n = spite(); fxRing(p, VIO, 2.2, .45, .9); shake(.2); sfx('kill');
+  foes.filter(f => !f.npc && f.type !== 'block' && f.state !== 'dead' && f.state !== 'spawn').sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z)).slice(0, SPITE).forEach(f => { fxRing(f.g.position.clone().setY(f.g.position.y + .05), VIO, .9, .4, .9); damage(f, null, n); });
+}
+function rollCards(n, simple, both, calm1){ // calm1: handed over unasked, so never an overload card // both: it lies there for the two of them, so both must have found it
   const out = []; let risk = 0;
-  for (const it of gshuffle(ITEMS.filter(t => (both ? heroes().every(h => hasCard(t.id, h)) : hasCard(t.id)) && !heroes().some(h => h.kit.v.hand.includes(t.id)) && (!simple || (t.k === 's' && !['tooth', 'scale', 'giant', 'ariad', 'valh', 'scarab', 'egg', 'lamp', 'cornu', 'shoe'].includes(t.id)))))){
+  for (const it of gshuffle(ITEMS.filter(t => (both ? heroes().every(h => hasCard(t.id, h)) : hasCard(t.id)) && !heroes().some(h => h.kit.v.hand.includes(t.id)) && (t.k !== 'r' || (!calm1 && fits(t))) && (!simple || (t.k === 's' && !['tooth', 'scale', 'giant', 'ariad', 'valh', 'scarab', 'egg', 'lamp', 'cornu', 'shoe'].includes(t.id)))))){
     if (out.length >= n) break; if (it.k === 'r' && risk++) continue; out.push(it);
   }
   return out;
 }
 // cards in hand that can still go up; what is on offer mixes them in, and mostly them once there is no slot left
 const dupes = () => gshuffle(game.hand.filter(canUp)).map(id => byId[id]);
-function wares(n){
-  const up = dupes(), k = full() ? Math.min(up.length, n - 1) : !up.length || game.hand.length < 2 || gr() >= .75 ? 0 : up.length > 1 && game.hand.length > 3 && gr() < .3 ? 2 : 1, out = rollCards(n - k); up.slice(0, k).forEach(it => out.splice(Math.floor(gr() * (out.length + 1)), 0, it)); return out;
+// what a card is for. The symbols are dealt anew every run; this only makes one of the wares lean towards the hand it is shown to
+const THEME = [
+  ['contract', 'cup', 'grail', 'flask', 'fullm', 'scarab', 'axe', 'feather'], ['curse', 'crown', 'aegis', 'dragon', 'medusa', 'squire', 'shell', 'watch', 'feather'],
+  ['flip', 'whet', 'shoe', 'drum', 'metro'], ['trident', 'horn', 'keg', 'slide'], ['pandora', 'dheart', 'bolt', 'ember', 'meteor', 'straw', 'cauldron', 'drum', 'keg', 'tail', 'crown'],
+  ['ring', 'tooth', 'egg', 'purse', 'pick', 'scale', 'squire', 'cauldron', 'lens', 'album'], ['glass', 'dagger', 'giant', 'glove', 'march', 'dawn', 'wanted', 'scythe']];
+function themed(){ // one card that goes with the hand, the likelier the more of its kind are there; an overload card weighs three
+  const w = THEME.map(l => game.hand.reduce((n, id) => n + (l.includes(id) ? byId[id].k === 'r' ? 3 : 1 : 0), 0));
+  const l = ITEMS.filter(t => t.k !== 'r' && hasCard(t.id) && !heroes().some(h => h.kit.v.hand.includes(t.id))).map(t => [t, THEME.reduce((n, q, i) => n + (q.includes(t.id) ? w[i] : 0), 0)]).filter(q => q[1]);
+  let k = gr() * l.reduce((n, q) => n + q[1], 0); for (const [t, n] of l) if ((k -= n) < 0) return t; return null;
 }
-const gain1 = () => full() ? dupes()[0] || null : rollCards(1)[0], noRoom = it => it !== MEND && full() && !canUp(it.id);
+function wares(n){
+  const up = dupes(), k = full() ? Math.min(up.length, n - 1) : !up.length || game.hand.length < 2 || gr() >= .75 ? 0 : up.length > 1 && game.hand.length > 3 && gr() < .3 ? 2 : 1, out = rollCards(n - k), lead = !full() && gr() < .8 ? themed() : null; if (lead && out.length && !out.includes(lead)) out[out.findIndex(t => t.k !== 'r')] = lead; up.slice(0, k).forEach(it => out.splice(Math.floor(gr() * (out.length + 1)), 0, it)); return out;
+}
+const gain1 = () => full() ? dupes()[0] || null : rollCards(1, false, false, true)[0], noRoom = it => it !== MEND && !fits(it) && !canUp(it.id);
 const swell = () => { if (U.album) game.hand.forEach(id => { game.paid[id] = (game.paid[id] || 10) + 2 * val('album'); }); };
 function grant(c, paid = 0){
   if (!mine()) cardFrom = null;
@@ -3847,7 +3887,7 @@ function grant(c, paid = 0){
     if (k){ k.spin = 1; k.u.uSheen.value = -.4; burst(k.o.getWorldPosition(new T.Vector3()), GOLD1, 8 + l * 5); } ui(); return; }
   game.lvs[c.id] = 1; game.hand.push(c.id); game.peak++; game.paid[c.id] = paid || Math.round(cardPrice()); const was = aug.t.slice(); recalc(); swell();
   sfx('clear'); ripple(P.x, P.z); augNews(was); ui();
-  if (game.hand.length >= SLOTS) achieve('many');
+  if (used() >= SLOTS) achieve('many');
 }
 const augUp = SYM.map(() => 0);
 // a colour's gauge: three slanted pieces of two cards each, filling smoothly towards the count
@@ -4215,7 +4255,7 @@ function shopTile(x, z, taken){
   for (let r = 0; r < 8; r++) for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++){ if (Math.max(Math.abs(a), Math.abs(b)) !== r) continue; if (ok(x + a, z + b)){ taken.push([x + a, z + b]); return [x + a, z + b]; } }
   return null;
 }
-const topSym = () => aug.n.indexOf(Math.max(...aug.n)), canForge = () => game.hand.length < 2 ? [] : game.hand.filter(id => symOf(id) !== topSym()).map(id => byId[id]);
+const topSym = () => aug.n.indexOf(Math.max(...aug.n)), canForge = () => game.hand.length < 2 ? [] : game.hand.filter(id => symsOf(id).length && symOf(id) !== topSym()).map(id => byId[id]);
 function pickRoom(){
   const w = game.wave;
   if (w % 5 === 0) return 'troph';
@@ -4227,7 +4267,7 @@ function pickRoom(){
 const occupy = (x, z, g, extra) => { const f = Object.assign({type: 'block', npc: true, x, z, g, state: 'block', hp: 1, maxhp: 1}, extra || {}); foes.push(f); return f; };
 function addPed(x, z, item, price){
   const g = new T.Group(), sp = new T.Group(), f = flatPlane(0.84, 1.15, cardTex(item), Math.PI / 4), sh = flatPlane(0.84, 1.15, cardSh, Math.PI / 4);
-  sh.material.opacity = 0.22; sh.position.set(0.04, 0.006, -0.04); f.position.y = 0.01; f.renderOrder = 1; sp.add(f); sp.position.y = 0.02; g.add(sh, sp); g.userData.flat = true; if (item !== MEND && symsOf(item.id).length) { const c = SYM[symOf(item.id)].c, m = k => new T.Color(c).lerp(new T.Color(CREAM), k); Object.assign(g.userData, {ground: [m(.62), m(.42), '', '']}); }
+  sh.material.opacity = 0.22; sh.position.set(0.04, 0.006, -0.04); f.position.y = 0.01; f.renderOrder = 1; heatUp(f, item); sp.add(f); sp.position.y = 0.02; g.add(sh, sp); g.userData.flat = true; if (item !== MEND && symsOf(item.id).length) { const c = SYM[symOf(item.id)].c, m = k => new T.Color(c).lerp(new T.Color(CREAM), k); Object.assign(g.userData, {ground: [m(.62), m(.42), '', '']}); }
   g.position.copy(tpos(x, z)); S.add(g); room.objs.push(g); if (game.state === 'rest' && room.t > 0) place(g, 0, x, z);
   const p = {x, z, g, sp, sh, item, price, sold: false, gone: false}; room.peds.push(p);
   return p;
@@ -4264,7 +4304,9 @@ function openRest(){
     const mt = shopTile(ex, ez - 1, taken), m = makeMerchant(); m.scale.setScalar(PS); m.position.copy(tpos(...mt)); S.add(m); room.objs.push(m);
     room.npc = occupy(mt[0], mt[1], m, {merchant: true}); room.sel = 0; shopRoom();
     heroes().forEach(h => withH(h, () => { mineR().rrn = mineR().seen = 0; room.reroll = game.perk.seal || U.lamp ? 0 : 2; // then one more each time
-      const w = wares(U.lamp ? 4 : 3), f = game.fresh; if (f){ if (!full() && !heroes().some(o => o.kit.v.hand.includes(f)) && !w.includes(byId[f])) w[0] = byId[f]; game.fresh = ''; if (net) net.cards[h === H1 ? 0 : 1].f = ''; if (h === me() && !tut){ freshC = ''; keepCards(); } } // a new card is in the first shop of the next run
+      const w = wares(U.lamp ? 4 : 3), f = game.fresh; if (f){ if (fits(byId[f]) && !heroes().some(o => o.kit.v.hand.includes(f)) && !w.includes(byId[f])) w[0] = byId[f]; game.fresh = ''; if (net) net.cards[h === H1 ? 0 : 1].f = ''; if (h === me() && !tut){ freshC = ''; keepCards(); } } // a new card is in the first shop of the next run
+      // the first shops always show an overload card, so a run finds its direction before the first boss
+      if (game.wave < 5 && ![...w, ...game.hand.map(id => byId[id])].some(t => t.k === 'r')){ const o = ITEMS.filter(t => t.k === 'r' && hasCard(t.id) && fits(t) && !heroes().some(q => q.kit.v.hand.includes(t.id))); if (o.length) w[w.length - 1] = gpick(o); }
       room.goods = seal1(w.map(item => ({item}))); if (P.hp < P.max && !U.mask && gr() < 0.6) room.goods.push({item: MEND}); }));
     // one crate, barrel or set of jars beside the stall, never in the way
     const spots = [[-1, 0], [1, 0], [0, -1], [-1, -1], [1, -1]].map(([a, b]) => [mt[0] + a, mt[1] + b]); let put = 0; const side = pick(STALL);
@@ -4348,7 +4390,7 @@ function restAct(){
       game.gold -= 10; room.used = true; shake(0.15); sfx('land'); burst(n.g.position.clone().setY(n.g.position.y + .5), 0xe0b048, 20); n.g.remove(room.giftSp); { const id = room.gift.id, was = aug.t.slice(), top = topSym(); game.sym[id] = [top]; game.face[id] = 0; recalc(); sfx('clear'); augNews(was); ui(); } return true;
     }
     if (n.altar && !room.used){
-      if (full()){ sfx('hurt'); nope('full'); return true; }
+      if (noRoom(room.gift)){ sfx('hurt'); nope('full'); return true; }
       if (P.max <= 2){ sfx('hurt'); nope(); return true; }
       room.used = true; game.maxBase--; recalc(); hurtFlash(); shake(0.2); sfx('hurt');
       cardFrom = n.g.position.clone(); grant(room.gift); n.g.remove(room.giftSp); burst(n.g.position.clone().setY(n.g.position.y + 1), C.red, 24); ui(); return true;
@@ -4543,7 +4585,7 @@ function openChest(){
   picks.forEach((it, i) => { const t = shopTile(n.x + sides[i][0], n.z + sides[i][1], room.taken); if (t){ const p = addPed(t[0], t[1], it, 0); p.free = true; } });
 }
 // now and then one of the wares is face down: half the price, and you see it once it is yours
-const seal1 = g => { if (g.length > 2 && gr() < .35) g[g.length - 1].blind = true; return g; }, costOf = q => q.blind ? Math.ceil(priceOf(q.item) / 2) : priceOf(q.item);
+const seal1 = g => { if (g.length > 2 && gr() < .35 && g[g.length - 1].item.k !== 'r') g[g.length - 1].blind = true; return g; }, costOf = q => q.blind ? Math.ceil(priceOf(q.item) / 2) : priceOf(q.item);
 let backPic = null; const blindPic = () => backPic || (backPic = hlTex('back').image.toDataURL());
 function shopUse(i){
   const n = room.goods.length; if (!net) room.sel = i;
@@ -4565,7 +4607,7 @@ function stepShop(){
   if (room && room.off && room.off !== P.x + ',' + P.z) room.off = null;
   if (room){ if (on && !room.open){ room.npc.g.userData.nod = 1; sfx('tick'); hideTip(); room.sel = Math.max(0, room.goods.findIndex(q => !q.sold)); } room.open = on; } el.classList.toggle('on', on); if (!on) return;
   const n = room.goods.length, gold = game.gold || 0, cur = room.goods[room.sel];
-  const h = `<div class="wares">${room.goods.map((q, i) => `<button data-i="${i}" class="${q.sold ? 'out' : costOf(q) > gold ? 'poor' : ''}">${q.item === MEND ? `<div class="tile" style="background:#e0393e">${iconSVG('mend')}</div>` : `<img src="${q.blind && !q.sold ? blindPic() : cardPic(q.item)}" alt="">${!q.blind && !q.sold && canUp(q.item.id) ? $t('<svg class="upw" viewBox="0 0 24 24" aria-label="레벨 업"><path d="M12 3l8.500 9H15v9H9v-9H3.500z"/></svg>') : ''}`}<span class="pr">${iconSVG('coin')}${costOf(q)}</span><kbd>${i + 1}</kbd></button>`).join('')}</div><div class="say"></div>
+  const h = `<div class="wares">${room.goods.map((q, i) => `<button data-i="${i}" class="${q.sold ? 'out' : costOf(q) > gold ? 'poor' : ''}">${q.item === MEND ? `<div class="tile" style="background:#e0393e">${iconSVG('mend')}</div>` : `${q.blind && !q.sold ? `<img src="${blindPic()}" alt="">` : cardImg(q.item)}${!q.blind && !q.sold && canUp(q.item.id) ? $t('<svg class="upw" viewBox="0 0 24 24" aria-label="레벨 업"><path d="M12 3l8.500 9H15v9H9v-9H3.500z"/></svg>') : ''}`}<span class="pr">${iconSVG('coin')}${costOf(q)}</span><kbd>${i + 1}</kbd></button>`).join('')}</div><div class="say"></div>
     <div class="acts"><span class="pr">${iconSVG('coin')}${gold}</span><button data-i="${n}" class="${room.reroll > gold ? 'poor' : ''}">${$t`새 물건 ${iconSVG('coin')}${room.reroll}`}</button></div>`;
   const say = cur && !cur.sold ? cur.blind ? `<div><h4>${$t('밀봉된 카드')}</h4><p>${$t('무슨 카드인지는 사야 안다 · 값은 절반')}</p></div>` : `<div>${offer(cur.item)}</div>` : '';
   if (el.h !== h){ el.innerHTML = el.h = h; el.say = null; }
@@ -4997,7 +5039,7 @@ function ui(){
   const hs = st => Array.from({length: st.max}, (_, i) => `<i class="${i < st.hp ? '' : 'e'}"><svg viewBox="0 0 24 24"><path d="M12 21.2s-7.6-4.7-9.9-9.4C.6 8.6 2.4 4.6 6.3 4.3c2.3-.2 4.1 1.1 5.7 3.1 1.6-2 3.4-3.3 5.7-3.1 3.9.3 5.7 4.3 4.2 7.5-2.3 4.7-9.9 9.4-9.9 9.4z"/></svg></i>`).join('');
   $('hearts').innerHTML = hs(P);
   { const o = coop && game.state !== 'title' && mate(me()), t = o ? `${piecePic(o === H1 ? 'hero' : 'mate')}<span>${hs({hp: o.st.down ? 0 : o.st.hp, max: o.st.max})}</span>` : '', el = $('mate'); if (el.h !== t) el.innerHTML = el.h = t; el.classList.toggle('dn', !!(o && o.st.down)); }
-  $('bl').innerHTML = game.sym ? game.hand.map(id => `<span class="rl" data-id="${id}" style="background:${symsOf(id).length > 1 ? `linear-gradient(163deg,${SYM[symOf(id)].c} 50%,${SYM[symsOf(id).find(q => q !== symOf(id))].c} 50%)` : SYM[symOf(id)].c}">${iconSVG(id)}</span>`).join('') : '';
+  $('bl').innerHTML = game.sym ? game.hand.map(id => `<span class="rl" data-id="${id}" style="background:${symsOf(id).length > 1 ? `linear-gradient(163deg,${SYM[symOf(id)].c} 50%,${SYM[symsOf(id).find(q => q !== symOf(id))].c} 50%)` : symsOf(id).length ? SYM[symOf(id)].c : HOT}">${iconSVG(id)}</span>`).join('') : '';
   const ah = game.sym ? SYM.map((q, i) => { const n = aug.n[i], t = aug.t[i]; return n ? `<div class="sy${performance.now() - augUp[i] < 700 && augUp[i] ? ' up' : ''}"><em style="background:${q.c}">${symSVG(i)}<span class="tp got"><b style="color:${q.c}">${q.n}</b>${q.w}</span></em><span class="ga">${q.k.map((need, j) => `<span class="z${j < t ? ' got' : ''}" style="color:${q.c}"><u class="zw"><i class="zn">${need}</i>${gauge(i, j)}</u><span class="tp${j < t ? ' got' : ''}"><b><i style="color:${q.c}">${q.n}</i> ${lo($t`${need}장 이상`)}</b>${q.w} ${q.s(q.v[j + 1])}</span></span>`).join('')}</span>${ofN(Math.min(n, symTop(i)), symTop(i))}</div>` : ''; }).join('') : '';
   if ($('aug').h !== ah) $('aug').innerHTML = $('aug').h = ah;
   if (!$('gold').querySelector('svg')) $('gold').firstChild.innerHTML = iconSVG('coin');
@@ -5028,7 +5070,7 @@ const art = ({art: a}) => `<div class="grid">${a.join('').split('').map(c => `<i
 // the codex: the black men on the first screen step aside and everything met so far stands on the board; the rest are grey shapes
 const FOES = ['pawn', 'knight', 'bishop', 'rook', 'queen'], TRAITS = ['shield', 'crack', 'gild', 'bomb', 'flag'], lines = t => t.split(' · ').join('<br>');
 // red deals damage, blue keeps you standing, yellow is money, cards and the rest
-const GUARD = ['watch', 'grail', 'cup', 'feather', 'dragon', 'aegis', 'scarab', 'sand', 'medusa'], ODD = ['tooth', 'scale', 'lamp', 'egg', 'pick', 'cauldron', 'hat', 'mirror', 'seed', 'squire', 'album', 'curse', 'pandora'], KINDS = [[$t('공격'), '#e0393e'], [$t('수비'), '#2f6bd0'], [$t('특별'), '#dc9a12']], kindOf = id => GUARD.includes(id) ? 1 : ODD.includes(id) ? 2 : 0;
+const GUARD = ['watch', 'grail', 'cup', 'feather', 'dragon', 'aegis', 'scarab', 'sand', 'medusa'], ODD = ['tooth', 'scale', 'lamp', 'egg', 'pick', 'cauldron', 'hat', 'mirror', 'seed', 'squire', 'album'], KINDS = [[$t('공격'), '#e0393e'], [$t('수비'), '#2f6bd0'], [$t('특별'), '#dc9a12'], [$t('과부하'), HOT]], kindOf = id => byId[id].k === 'r' ? 3 : GUARD.includes(id) ? 1 : ODD.includes(id) ? 2 : 0;
 const isMet = k => met.has(k), DEX = [ // name, and one entry for each thing: is it known, how it is built, what is said about it
   [$t('적'), () => FOES.map(k => ({ok: isMet(k), mk: () => dexMan([k]), n: INTRO[k][0], d: lines(INTRO[k][1]), x: art({art: CODEX[k]})}))],
   [$t('변이'), () => TRAITS.map(k => ({ok: isMet(k), mk: () => dexMan(['pawn'], (g, m) => dressTrait(g, m, k), k === 'bomb' ? 2.4 : 0), n: INTRO[k][0], d: lines(INTRO[k][1])}))],
@@ -5038,7 +5080,8 @@ const isMet = k => met.has(k), DEX = [ // name, and one entry for each thing: is
   [$t('카드'), () => [...ITEMS].sort((a, b) => kindOf(a.id) - kindOf(b.id)).map(t => ({ok: !LOCK.includes(t.id) || opened.includes(t.id), card: t, n: t.name, d: allText(t).replace(/ \/ /g, '\u00a0/\u00a0')}))]
 ];
 // the newest on top: version, day, headline, a few words from us, then the changes by subject
-const VER = '1.4.4', PATCH = [
+const VER = '1.4.5', PATCH = [
+  {v: '1.4.5', d: '2026.12.28', h: $t("과부하 카드가 나왔습니다"), p: [$t("한 판이 끝날 때까지 '이게 내 덱이다' 싶은 느낌이 약했습니다. 그래서 유리 검, 악마의 계약서, 저주받은 왕관, 판도라의 상자, 난쟁이 왕의 반지, 도박꾼의 동전을 과부하 카드로 새로 만들었습니다. 카드 칸을 2개나 차지하고 한 장만 들 수 있지만, 덱의 방향을 정해 줍니다."), $t("키보드로 움직이는 느낌도 고쳤습니다. 꾹 누르면 끊기지 않고 걷고, 떼면 바로 멈춥니다.")], l: [[$t("과부하 카드"), [$t("카드 칸 2개를 차지하고, 한 장만 들 수 있습니다. 무늬와 레벨이 없고, 예전에 있던 불리한 효과도 없앴습니다."), $t("유리 검: 베기 피해 +2 / 3 / 4 → 라운드마다 첫 베기는 피해 3배"), $t("악마의 계약서: 베기 피해 1.3 / 1.5 / 1.7배 → 4번째 처치마다, 그리고 벨 때 10% 확률로 체력 1 회복"), $t("저주받은 왕관: 적이 떨구는 금화 1.5 / 1.75 / 2배 → 최대 체력 +2, 맞거나 막으면 가까운 적 3명에게 최대 체력만큼 피해"), $t("판도라의 상자: 라운드마다 금화 10 / 15 / 20 → 쓰러진 적이 폭발 (피해 3)"), $t("난쟁이 왕의 반지: 금화 25마다 베기 피해 +1 (최대 +3 / 4 / 5) → 금화 40마다 +1 (최대치 없음)"), $t("도박꾼의 동전: 베기 피해 2배, 35 / 30 / 25% 확률로 빗나감 → 치명타 확률 +10%, 치명타가 3배의 피해"), $t("악마의 계약서와 저주받은 왕관은 처음부터 나옵니다.")]], [$t("상점"), [$t("가진 카드와 어울리는 카드가 더 잘 나옵니다."), $t("첫 보스 전 상점에서 과부하 카드를 볼 수 있습니다.")]], [$t("조작"), [$t("키를 꾹 누르면 일정하게 걷고, 떼면 바로 멈춥니다."), $t("튜토리얼에서 말 주변 칸에 W A S D가 보입니다.")]]]},
   {v: '1.4.4', d: '2026.12.27', h: $t('카드 균형을 다시 맞췄습니다'), p: [$t('초승달 검을 3레벨까지 올리면 태풍의 눈이 필요 없어지는 문제가 있었습니다. 둘의 역할을 나눴습니다. 초승달 검은 옆에 있는 적을 세게 베고, 뒤까지 한 번에 베는 건 태풍의 눈만 할 수 있습니다.'), $t('좀처럼 고르지 않게 되는 카드는 3레벨까지 키웠을 때 더 강해지게 하고, 혼자 너무 세던 카드는 조금 낮췄습니다. 숫자는 모두 1 / 2 / 3레벨 순서입니다.')], l: [[$t('올린 카드'), [$t('암살자의 단검: 추가 피해 2 / 3 / 4 → 2 / 4 / 6'), $t('새벽의 등불: 추가 피해 2 / 3 / 4 → 2 / 3 / 5'), $t('허수아비: 베기 피해 +1에 필요한 마법 처치 12명 → 10명'), $t('뇌신의 북: 번개 피해 3 / 5 / 7 → 3 / 5 / 8'), $t('별똥별 조각: 운석 피해 5 / 8 / 11 → 5 / 9 / 14'), $t('가시 왕관: 피해 4 / 6 / 8 → 4 / 6 / 10'), $t('불도마뱀의 꼬리: 폭발 피해 3 / 4 / 5 → 3 / 5 / 7'), $t('드워프의 화약통: 부딪힌 피해 2 / 3 / 4 → 2 / 3 / 5'), $t('산사태의 돌: 폭발에 필요한 밀기 7 / 5 / 4칸 → 7 / 5 / 3칸'), $t('불씨 주머니: 불타는 시간 2 / 3 / 4초 → 2 / 4 / 6초'), $t('흡혈귀의 잔: 회복 확률 8 / 11 / 14% → 8 / 12 / 16%')]], [$t('내린 카드'), [$t('미노타우로스의 뿔: 부딪힌 피해 4 / 6 / 8 → 3 / 5 / 7'), $t('유랑자의 장화: 추가 피해 3 / 4 / 6 → 2 / 3 / 5'), $t('케르베로스의 발톱: 추가 피해 2 / 4 / 6 → 2 / 3 / 4')]], [$t('바뀐 카드'), [$t('초승달 검: 2레벨부터 뒤쪽 칸을 베던 효과 삭제, 양옆 2칸 추가는 그대로'), $t('초승달 검: 양옆 칸의 적에게 베기 피해 +1 / 2 / 3 추가')]], [$t('적'), [$t('황금 적: 체력 약 2배 → 1.5배'), $t('황금 적: 떨구는 금화 3배 → 2배')]], [$t('화면'), [$t('설정 아이콘을 톱니바퀴로 바꿨습니다.'), $t('설정에서 한국어와 영어를 고를 수 있습니다.')]]]},
   {v: '1.4.1 ~ 1.4.3', d: '2026.12.27', h: $t('치명타가 돌아왔습니다'), p: [$t('새 보스를 넣으면서 치명타를 망가뜨렸습니다. 빨간 숫자는 시원하게 뜨는데 정작 체력은 하나도 깎이지 않고 있었어요. 번개도 마찬가지였습니다. 별 시너지를 모으던 분들께 특히 죄송합니다. 이제 뜬 숫자만큼 제대로 들어갑니다.'), $t('휴대폰으로 하기 불편했던 곳도 여럿 손봤습니다. 체스 문제를 설명 창이 가리고 있던 건 지금 봐도 너무했습니다.')], l: [[$t('전투'), [$t('치명타, 번개, 부딪히기 피해가 들어가지 않던 문제를 고쳤습니다.')]], [$t('멀티'), [$t('라운드가 지날 때 판이 넓어지는 속도를 줄였습니다.')]], [$t('휴대폰'), [$t('도감과 새 카드의 설명이 뜨지 않던 문제를 고쳤습니다.'), $t('체스 문제 설명이 판을 가리지 않고, 닫았다가 다시 열 수도 있습니다.'), $t('메인 화면의 기물과 트로피는 한 번 누르면 이름이 뜨고, 한 번 더 누르면 열립니다.')]], [$t('메인 화면'), [$t('오른쪽 위에 메뉴가 생겼습니다. 설정과 패치노트가 여기 있습니다.')]]]},
   {v: '1.4.0', d: '2026.12.27', h: $t('특별한 보스가 찾아옵니다'), p: [$t('특별한 보스 4종이 추가되었습니다. 20라운드부터 만날 수 있고, 지금까지의 보스와는 다르게 싸워야 합니다. 어떤 보스인지는 직접 확인해 보세요.')], l: [[$t('새 보스'), [$t('특별한 보스 4종이 추가되었습니다.')]], [$t('보스 규칙'), [$t('체스 보스는 모두 만나기 전까지 같은 보스가 다시 나오지 않습니다.'), $t('보스는 한 번에 하나만 나옵니다.')]], [$t('도감'), [$t('아직 못 만난 적의 윤곽선을 깔끔하게 다듬었습니다.')]]]},
@@ -5207,7 +5250,7 @@ function reset(){
   Object.assign(game, {wave: 0, kills: 0, score: 0, shopIn: 2, combo: 0, comboT: 0, queue: [], won: false, mod: null, next: null, used: {}, maxCombo: 0, time: 0});
   clearFx(); for (const k in cardT){ cardT[k].dispose(); delete cardT[k]; } for (const [id, c] of cards3){ fl3.remove(c.o); cards3.delete(id); }
   (net ? net.cards : [myCards(), {}]).forEach((c, i) => { const q = cardsIn(c), v = (i ? H2 : H1).kit.v; v.open = q.o; v.fresh = q.f; });
-  dealColors(); H2.kit.v.sym = JSON.parse(JSON.stringify(game.sym)); dealBosses(); heroes().forEach(h => withH(h, () => { Object.assign(P, {ward: 0, stay: 0, shellUp: false, purse: 0, load: 0, slid: 0, beats: 0, trod: 0, dawn: clock + 10, riposte: false, hoT: 0}); recalc(); }));
+  dealColors(); H2.kit.v.sym = JSON.parse(JSON.stringify(game.sym)); dealBosses(); heroes().forEach(h => withH(h, () => { Object.assign(P, {ward: 0, stay: 0, shellUp: false, purse: 0, load: 0, whole: true, slid: 0, beats: 0, trod: 0, dawn: clock + 10, riposte: false, hoT: 0}); recalc(); }));
   $('ov').innerHTML = ''; $('ov').className = ''; seen.clear(); openRest();
 }
 
@@ -5408,7 +5451,7 @@ function unsnap(t){
   let s; try { s = JSON.parse(t); } catch(e) { return; } if (!plainOk(s) || !s.g || !Array.isArray(s.h) || !Array.isArray(s.k) || !Array.isArray(s.land) || s.land.length !== LAND.length) return;
   setPause(false); closeRest(); clearFx(); clearCoins(); while (dying.length) S.remove(dying.pop().g); clearAllies(); foes.forEach(f => { S.remove(f.g); if (f.ring) S.remove(f.ring, f.dot); }); foes = []; timers = []; clock = stopT = slowT = 0; useH(H1); swing = null; H1.swing = H2.swing = null;
   for (const k of Object.keys(game)) delete game[k]; Object.assign(game, s.g); LAND.set(s.land); calcRG(); smoothLV(); calcHeights();
-  [H1, H2].forEach((h, i) => { const [x, z, fx, fz, hp, max, down] = s.h[i]; h.kit.v = {...OWN(), ...s.k[i]}; h.kit.room = null; for (const k of Object.keys(h.st)) if (!Object.getOwnPropertyDescriptor(h.st, k).get && k[0] !== '_' && k !== 'hp' && k !== 'max') delete h.st[k]; Object.assign(h.st, {x, z, fx, fz, hp, max, down, face: 0, inv: 0, anim: null, cd: 0, dcd: 0, q: null, ward: 0, guard: 0, guards: 0, spin: 0, blink: 0, crown: 0, stay: 0, shellUp: false, purse: 0, load: 0, slid: 0, beats: 0, trod: 0, dawn: clock + 10, riposte: false, hoT: 0}); h.pg.position.copy(tpos(x, z)); h.xr.visible = true; });
+  [H1, H2].forEach((h, i) => { const [x, z, fx, fz, hp, max, down] = s.h[i]; h.kit.v = {...OWN(), ...s.k[i]}; h.kit.room = null; for (const k of Object.keys(h.st)) if (!Object.getOwnPropertyDescriptor(h.st, k).get && k[0] !== '_' && k !== 'hp' && k !== 'max') delete h.st[k]; Object.assign(h.st, {x, z, fx, fz, hp, max, down, face: 0, inv: 0, anim: null, cd: 0, dcd: 0, q: null, ward: 0, guard: 0, guards: 0, spin: 0, blink: 0, crown: 0, stay: 0, shellUp: false, purse: 0, load: 0, whole: true, slid: 0, beats: 0, trod: 0, dawn: clock + 10, riposte: false, hoT: 0}); h.pg.position.copy(tpos(x, z)); h.xr.visible = true; });
   whiteM.color.setHex(0xffffff); grayM.color.setHex(0xb3b0a9); simH = H1; heroes().forEach(h => withH(h, recalc)); simS = s.rs | 0; $('ov').innerHTML = ''; $('ov').className = ''; openRest();
 }
 // the other player is gone: the run goes on alone
@@ -5592,11 +5635,16 @@ const handC = mkCanvas(256, 128), handTx = canvasTex(handC[0]), handP = flatPlan
 // relics: cards laid along the board; hover reads them
 let pileOrder = [], cardFrom = null; const sold3 = [];
 const cards3 = new Map(), cardT = {}, cardSh = (() => { const [c, g] = mkCanvas(128, 176); g.fillStyle = '#000'; g.beginPath(); g.roundRect(2, 2, 124, 172, 16); g.fill(); return canvasTex(c); })();
+// an overload card is a machine part: a copper plate riveted into a dark steel frame, with a cog behind the picture that moves on one tooth a second
+const COG = (() => { let d = ''; for (let i = 0; i < 12; i++) for (const [a, q] of [[-.17, 118], [-.1, 146], [.1, 146], [.17, 118]]){ const w = (i + a * 1.6) / 12 * Math.PI * 2; d += (d ? 'L' : 'M') + (Math.sin(w) * q).toFixed(1) + ' ' + (-Math.cos(w) * q).toFixed(1); } return d + 'Z'; })();
+const RIVET = [[46, 46], [338, 46], [46, 482], [338, 482]];
 function cardTex(it){
   const sy = symsOf(it.id), act = sy.length ? symOf(it.id) : -1, oth = sy.find(q => q !== act);
   const key = [it.id, act, oth].join(); if (cardT[key]) return cardT[key];
   const [c, g] = mkCanvas(384, 528), ip = ICON_D[it.id] && new Path2D(ICON_D[it.id]), z = 262, ix = 192 - z / 2, iy = 214 - z / 2;
   const icon = (dy, f) => { if (!ip) return; g.save(); g.translate(ix, iy + dy); g.scale(z / 512, z / 512); g.fillStyle = f; g.fill(ip); g.restore(); };
+  if (it.k === 'r'){ g.fillStyle = '#34343c'; g.beginPath(); g.roundRect(3, 3, 378, 522, 46); g.fill(); g.fillStyle = '#f27a35'; g.beginPath(); g.roundRect(20, 20, 344, 488, 31); g.fill();
+    for (const [x, y] of RIVET){ g.fillStyle = '#34343c'; g.beginPath(); g.arc(x, y, 10, 0, 7); g.fill(); } g.translate(0, 50); icon(9, 'rgba(0,0,0,.24)'); icon(0, '#fdfcf9'); return cardT[key] = canvasTex(c); }
   g.fillStyle = '#faf8f3'; g.beginPath(); g.roundRect(3, 3, 378, 522, 46); g.fill(); g.save(); g.beginPath(); g.roundRect(20, 20, 344, 488, 31); g.clip();
   const side = (s, low) => {
     const col = s < 0 ? '#1c1c1f' : SYM[s].c; g.save();
@@ -5607,18 +5655,20 @@ function cardTex(it){
   side(act, false); if (oth != null) side(oth, true);
   g.restore(); return cardT[key] = canvasTex(c);
 }
+const cardImg = it => it.k === 'r' ? `<svg class="hot" viewBox="0 0 384 528" aria-hidden="true"><rect x="3" y="3" width="378" height="522" rx="46" fill="#34343c"/><rect x="20" y="20" width="344" height="488" rx="31" fill="#f27a35"/>${RIVET.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10" fill="#34343c"/>`).join('')}<g transform="translate(192 264)"><g class="cog"><path d="${COG}" fill="#d5581a"/><circle r="68" fill="#f27a35"/></g></g>${[[9, '#000', .24], [0, '#fdfcf9', 1]].map(([y, f, o]) => `<path transform="translate(61 ${133 + y}) scale(${262 / 512})" fill="${f}" opacity="${o}" d="${ICON_D[it.id]}"/>`).join('')}</svg>` : `<img src="${cardPic(it)}" alt="">`;
 const cardPic = it => { const t = cardTex(it); return t.url || (t.url = t.image.toDataURL()); };
 // a card can fill up with red stripes while it is being sold, and catch the light when it is picked up
 function cardSkin(m){
-  const u = m.userData.u = {uFill: {value: 0}, uSheen: {value: 9}};
+  const u = m.userData.u = {uFill: {value: 0}, uSheen: {value: 9}, uHot: {value: 0}, uT: {value: 0}};
   m.onBeforeCompile = sh => { Object.assign(sh.uniforms, u);
-    sh.fragmentShader = 'uniform float uFill, uSheen;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n if (vUv.y < uFill) diffuseColor.rgb = mix(vec3(0.925, 0.47, 0.465), vec3(0.985, 0.955, 0.935), step(0.6, fract((vUv.y * 1.265 - vUv.x * 0.34) * 4.6)));\n float sd = vUv.y - vUv.x * 0.27 - uSheen; float sb = smoothstep(0.1, 0.094, abs(sd)) + smoothstep(0.026, 0.02, abs(sd + 0.17)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.99, 0.985, 0.97), 0.3 * sb);'); };
+    sh.fragmentShader = 'uniform float uFill, uSheen, uHot, uT;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n if (uHot > 0.5){ vec2 q = (vUv - 0.5) * vec2(384.0, 528.0); float tk = floor(uT) + smoothstep(0.0, 0.2, fract(uT)), an = atan(q.x, q.y) - tk * 0.5236, rr = length(q), c = abs(fract(an / 0.5236 + 0.5) - 0.5), e = 118.0 + 28.0 * (1.0 - smoothstep(0.17, 0.27, c)), k = 1.0 - smoothstep(0.04, 0.12, distance(diffuseColor.rgb, vec3(0.949, 0.478, 0.208))); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.835, 0.345, 0.10), k * (1.0 - smoothstep(e - 2.0, e + 2.0, rr)) * smoothstep(66.0, 70.0, rr)); }\n if (vUv.y < uFill) diffuseColor.rgb = mix(vec3(0.925, 0.47, 0.465), vec3(0.985, 0.955, 0.935), step(0.6, fract((vUv.y * 1.265 - vUv.x * 0.34) * 4.6)));\n float sd = vUv.y - vUv.x * 0.27 - uSheen; float sb = smoothstep(0.1, 0.094, abs(sd)) + smoothstep(0.026, 0.02, abs(sd + 0.17)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.99, 0.985, 0.97), 0.3 * sb);'); };
   m.customProgramCacheKey = () => 'card'; return u;
 }
+function heatUp(f, it){ if (it.k !== 'r') return; const u = f.material.userData.u || cardSkin(f.material); u.uHot.value = 1; f.onBeforeRender = () => { u.uT.value = still ? 0 : performance.now() / 1000 % 3600; }; } // the cog behind the picture turns
 const CW = 0.92, CH2 = 1.265;
 function addCard(id, it){
   const o = new T.Group(), sh = flatPlane(CW, CH2, cardSh, Math.PI / 2), f = flatPlane(CW, CH2, cardTex(it), Math.PI / 2);
-  const u = cardSkin(f.material); sh.material.opacity = 0.2; sh.position.set(0.045, 0.006, -0.06); f.position.y = 0.02; f.userData.it = it; f.renderOrder = 1; o.add(sh, f); o.rotation.y = rnd(-.02, .02);
+  const u = cardSkin(f.material); sh.material.opacity = 0.2; sh.position.set(0.045, 0.006, -0.06); f.position.y = 0.02; f.userData.it = it; f.renderOrder = 1; heatUp(f, it); o.add(sh, f); o.rotation.y = rnd(-.02, .02);
   fl3.add(o); const c = {o, f, sh, u, j: o.rotation.y, spin: 0, ord: 0, hv: 0, fly: 0, fill: 0}; cards3.set(id, c); return c;
 }
 
@@ -5663,7 +5713,7 @@ function stepFloor(real){
   { const [tx, tz] = tall ? at2(-.8 * fs, 0) : [-.75, -.05]; goldP.position.set(gx + tx, FY + .006, gz + tz); goldP.scale.setScalar(fs); } goldP.visible = game.state !== 'title' && gold > 0;
   if (goldV !== gold){ goldV = gold; const g = goldC[1]; g.clearRect(0, 0, 256, 128); g.fillStyle = redF ? '#2b0e0e' : '#5e5c58'; g.font = '800 92px Pretendard, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(gold, 128, 70); goldTx.needsUpdate = true; }
   // cards
-  const hn = game.hand.length; handP.visible = hn > 0; { const [x, z] = tall ? at2(3.95, 5.55) : [edge.x1 + 1.95, edge.z1 + 1.02]; handP.position.set(x, FY + .004, z); handP.scale.setScalar(fs); }
+  const hn = used(); handP.visible = hn > 0; { const [x, z] = tall ? at2(3.95, 5.55) : [edge.x1 + 1.95, edge.z1 + 1.02]; handP.position.set(x, FY + .004, z); handP.scale.setScalar(fs); }
   if (handV !== hn + '/' + slots()){ handV = hn + '/' + slots(); const g = handC[1]; g.clearRect(0, 0, 256, 128); g.fillStyle = '#5e5c58'; const big = '800 80px Pretendard, sans-serif', small = '700 54px Pretendard, sans-serif', of = '/' + slots(); g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.font = big; const a = g.measureText(hn).width + 8; g.font = small; const x = 128 - (a + g.measureText(of).width) / 2; g.fillStyle = redF ? '#5a2624' : '#8b877f'; g.fillText(of, x + a, 97); g.font = big; g.fillStyle = redF ? '#2b0e0e' : '#3b3936'; g.fillText(hn, x, 97); handTx.needsUpdate = true; }
   for (const [id, c] of cards3) if (!owned(id)){ cards3.delete(id); c.t = 0; c.p0 = c.o.position.clone(); sold3.push(c); }
   for (let i = sold3.length - 1; i >= 0; i--){ // a sold card slides over to the coins
@@ -5745,8 +5795,9 @@ const num = t => t.replace(/[+-]?\d+(\.\d+)?(%|배|칸|장|초|명|개|번째|�
 const suitLines = id => symsOf(id).map(s => symSVG(s, owned(id) && symOf(id) !== s ? 'dim' : '')).join('');
 // the level shows in the name alone: silver at 2, gold at 3
 const KIND = {pawn: $t('폰'), knight: $t('나이트'), bishop: $t('비숍'), rook: $t('룩'), queen: $t('퀸'), king: $t('킹')};
-const NOW = {march: () => (P.trod || 0) >= MARCH ? $t('다음 베기에 발동') : $t`${MARCH - (P.trod || 0)}칸 남음`, lens: () => $t`지금 피해 +${lensHit()} · 합계 ${game.hand.reduce((n, id) => n + sellOf(id), 0)}`, kaleido: () => $t`지금 피해 +${kaleHit()}`, flask: () => $t`지금 피해 +${sipHit()}`, fullm: () => $t`지금 피해 +${moonHit()}`, seed: () => $t`${SPROUT - (game.sprout || 0)}라운드 남음`, wanted: () => game.state === 'wave' && game.want ? $t`이번 라운드 · ${KIND[game.want] || (INTRO[game.want] || [''])[0] || $t('보스')}` : $t('다음 라운드에 정해진다'), frame: () => $t`지금 피해 +${frameHit()}`, straw: () => $t`지금 피해 +${strawHit()} · ${game.straw || 0}명`}; // where a growing card stands
-const cardBody = (it, up) => `<h4 class="nm"><span class="l${it === MEND ? 1 : lev(it.id) + (up ? 1 : 0)}">${it.name}</span>${it === MEND || fd ? '' : suitLines(it.id)}</h4><p>${num(it === MEND ? it.d : textOf(it, lev(it.id) || 1, up))}</p>${NOW[it.id] && owned(it.id) ? `<p class="now">${num(NOW[it.id]())}</p>` : ''}`, offer = it => cardBody(it, it !== MEND && canUp(it.id));
+const overNote = () => `<p class="bad" style="color:var(--red);font-weight:700">${$t('카드 칸 2개를 차지합니다')}</p><p class="now" style="font-size:11.5px;color:#918d85">${$t('과부하 카드는 하나만 보유할 수 있습니다')}</p>`;
+const NOW = {ring: () => $t`지금 피해 +${ringHit()}`, curse: () => $t`지금 반격 피해 ${spite()}`, march: () => (P.trod || 0) >= MARCH ? $t('다음 베기에 발동') : $t`${MARCH - (P.trod || 0)}칸 남음`, lens: () => $t`지금 피해 +${lensHit()} · 합계 ${game.hand.reduce((n, id) => n + sellOf(id), 0)}`, kaleido: () => $t`지금 피해 +${kaleHit()}`, flask: () => $t`지금 피해 +${sipHit()}`, fullm: () => $t`지금 피해 +${moonHit()}`, seed: () => $t`${SPROUT - (game.sprout || 0)}라운드 남음`, wanted: () => game.state === 'wave' && game.want ? $t`이번 라운드 · ${KIND[game.want] || (INTRO[game.want] || [''])[0] || $t('보스')}` : $t('다음 라운드에 정해진다'), frame: () => $t`지금 피해 +${frameHit()}`, straw: () => $t`지금 피해 +${strawHit()} · ${game.straw || 0}명`}; // where a growing card stands
+const cardBody = (it, up) => `<h4 class="nm"><span class="l${it === MEND ? 1 : lev(it.id) + (up ? 1 : 0)}"${it.k === 'r' ? ` style="color:${HOT}"` : ''}>${it.name}</span>${it === MEND || fd ? '' : suitLines(it.id)}</h4>${it.k === 'r' ? `<p class="now"><b style="color:${HOT}">${$t('과부하')}</b></p>` : ''}<p>${num(it === MEND ? it.d : textOf(it, lev(it.id) || 1, up))}</p>${it.k === 'r' ? overNote() : ''}${NOW[it.id] && owned(it.id) ? `<p class="now">${num(NOW[it.id]())}</p>` : ''}`, offer = it => cardBody(it, it !== MEND && canUp(it.id));
 const KEY = touchOnly ? $t('탭') : 'Space', price = n => `<span class="pr">${iconSVG('coin')}${n}</span>`;
 const act = (label, n) => `<aside>${n != null ? price(n) : ''}<kbd>${KEY}</kbd><small>${label}</small></aside>`;
 // portraits for the book: every boss and every trophy as it stands on the board
@@ -5816,8 +5867,8 @@ function sheetHTML(){
   if (fd){ const q = !fd.out && fd.l[fd.on]; sheetAt = q ? q.o : null; return q ? `<div class="body">${cardBody(byId[q.id])}</div>` : ''; }
   if (menu === 'codex'){ sheetAt = null; return dexSheet(); }
   if (game.paused || game.state === 'title' || game.state === 'over') return '';
-  const pic = it => `<img src="${cardPic(it)}" alt="">`, tile = (k, c) => `<div class="tile" style="background:${c}">${iconSVG(k)}</div>`, box = (k, c, h, p, a) => `${tile(k, c)}<div class="body"><h4>${h}</h4><p>${num(p)}</p></div>${a}`;
-  const ped = p => `${p.item === MEND ? tile('mend', '#e0393e') : `<img src="${cardPic(p.item)}" alt="">`}<div class="body">${offer(p.item)}</div>${p.x === P.x && p.z === P.z ? act(p.item !== MEND && canUp(p.item.id) ? $t('강화') : p.price ? $t('사기') : $t('갖기'), p.price || null) : p.price ? `<aside>${price(p.price)}</aside>` : ''}`;
+  const pic = cardImg, tile = (k, c) => `<div class="tile" style="background:${c}">${iconSVG(k)}</div>`, box = (k, c, h, p, a) => `${tile(k, c)}<div class="body"><h4>${h}</h4><p>${num(p)}</p></div>${a}`;
+  const ped = p => `${p.item === MEND ? tile('mend', '#e0393e') : cardImg(p.item)}<div class="body">${offer(p.item)}</div>${p.x === P.x && p.z === P.z ? act(p.item !== MEND && canUp(p.item.id) ? $t('강화') : p.price ? $t('사기') : $t('갖기'), p.price || null) : p.price ? `<aside>${price(p.price)}</aside>` : ''}`;
   if (tut && tut.q && tut.q.noshop) return '';
   if (hoverId && owned(hoverId)) return sheetAt = cards3.get(hoverId)?.o, `${pic(byId[hoverId])}<div class="body">${cardBody(byId[hoverId])}</div>${game.state === 'rest' ? `<aside><small>${$t('꾹 눌러 판매')}</small>${price(sellOf(hoverId))}</aside>` : ''}`;
   if (hoverTr && shelf.includes(hoverTr)){ const q = perkInfo(hoverTr.k); return sheetAt = hoverTr.o, `<div class="body"><h4>${q[0]}</h4><p>${num(q[1])}</p></div>`; }
@@ -6079,10 +6130,10 @@ function chainUp(b){ // on a card lying with its face up and its top towards -x
   g.arms = armG.map(q => { const o = new T.Mesh(q.g, m); o.position.set(q.x, 0, q.z); o.home = q; o.renderOrder = 4; g.add(o); return o; });
   g.lock = new T.Mesh(lockG, m); g.lock.position.y = .01; g.lock.renderOrder = 5; g.add(g.lock); b.add(g); return g;
 }
-const cardFace = (it, ok) => { const f = flatPlane(CW, CH2, dexCard(it, ok), Math.PI / 2); f.material.alphaTest = .5; f.material.depthWrite = true; f.renderOrder = 2; return f; }; // a plain flat card, no thickness
+const cardFace = (it, ok) => { const f = flatPlane(CW, CH2, dexCard(it, ok), Math.PI / 2); f.material.alphaTest = .5; f.material.depthWrite = true; f.renderOrder = 2; if (ok) heatUp(f, it); return f; }; // a plain flat card, no thickness
 const dexTex = {};
 function dexCard(it, ok){ // its suit is dealt anew every run, so here the colour tells what it is for
-  const key = it.id + ok; if (dexTex[key]) return dexTex[key]; const [c, g] = mkCanvas(384, 528), ip = new Path2D(ICON_D[it.id]), box = (x, r, f) => { g.fillStyle = f; g.beginPath(); g.roundRect(x, x, 384 - 2 * x, 528 - 2 * x, r); g.fill(); };
+  if (ok && it.k === 'r') return cardTex(it); const key = it.id + ok; if (dexTex[key]) return dexTex[key]; const [c, g] = mkCanvas(384, 528), ip = new Path2D(ICON_D[it.id]), box = (x, r, f) => { g.fillStyle = f; g.beginPath(); g.roundRect(x, x, 384 - 2 * x, 528 - 2 * x, r); g.fill(); };
   box(3, 46, ok ? '#faf8f3' : '#6c6861'); box(ok ? 20 : 15, 32, ok ? KINDS[kindOf(it.id)][1] : '#a09c94'); g.translate(52, 124); g.scale(280 / 512, 280 / 512);
   if (ok){ g.fillStyle = '#fdfcf9'; g.fill(ip); } else { g.lineJoin = 'round'; g.lineWidth = 26; g.strokeStyle = '#6c6861'; g.stroke(ip); g.fillStyle = '#a09c94'; g.fill(ip); }
   return dexTex[key] = canvasTex(c);
@@ -6091,7 +6142,7 @@ const dexPer = c => c === 4 ? 8 : 13, dexAll = DEX.map(q => q[1]), dexN = DEX.ma
 const dexDots = dexPages.map(() => { const m = casts(new T.Mesh(new T.CylinderGeometry(.1, .1, .04, 32), arrOff)); m.visible = false; achSet.add(m); return m; });
 const dexSpots = (n, card) => { const l = []; if (card){ for (const r of n > 8 ? [-4, -2, 0, 2, 4] : [-2, 0]) for (let c = -4; c <= 4; c += 2){ const x = (r + c) / 2, z = (r - c) / 2; if (Math.abs(x) < 3 && Math.abs(z) < 3 && (x + z) % 2 === 0 && Math.abs(c) <= 4 - Math.abs(r)) l.push([x, z]); } } else if (n > 9){ for (let z = -2; z <= 2; z++) for (let x = -2; x <= 2; x++) if (!((x + z) & 1)) l.push([x, z]); if (n < 13) l.splice(0, 1); if (n < 12) l.pop(); } else if (n > 5) for (let z = -2; z <= 2; z += 2) for (let x = -2; x <= 2; x += 2) l.push([x, z]); else l.push([-2, 1], [-1, -1], [1, -2], [0, 2], [2, 0]); return l; };
 function dexSet(p){ // puts one page on the board
-  dexG.clear(); dxSel = -1; dxP = p; const [c, i] = dexPages[p], rank = e => e.ok ? kindOf(e.card.id) : 3, all = c === 5 ? dexAll[c]().sort((a, b) => rank(a) - rank(b)) : dexAll[c](), l = all.slice(i * dexPer(c), (i + 1) * dexPer(c)), sp = l[0].big ? [[-1, -1], [-2, 1], [1, -2], [2, 2]] : dexSpots(l.length, c === 5), mx = (RG.x0 + RG.x1) / 2, mz = (RG.z0 + RG.z1) / 2;
+  dexG.clear(); dxSel = -1; dxP = p; const [c, i] = dexPages[p], rank = e => e.ok ? kindOf(e.card.id) : 4, all = c === 5 ? dexAll[c]().sort((a, b) => rank(a) - rank(b)) : dexAll[c](), l = all.slice(i * dexPer(c), (i + 1) * dexPer(c)), sp = l[0].big ? [[-1, -1], [-2, 1], [1, -2], [2, 2]] : dexSpots(l.length, c === 5), mx = (RG.x0 + RG.x1) / 2, mz = (RG.z0 + RG.z1) / 2;
   dxL = l.map((e, j) => { const o = new T.Group(), at = tpos(Math.round(mx + sp[j][0]), Math.round(mz + sp[j][1])); o.position.copy(at); let b;
     if (e.card){ b = new T.Group(); b.face = cardFace(e.card, e.ok); b.face.position.y = .103; b.add(b.face); if (!e.ok) b.ch = chainUp(b); } else { b = e.ok ? e.mk() : dexShade(e.mk(), sp[j][0] + sp[j][1]); if (e.ok) b.traverse(m => { if (m.isMesh) m.castShadow = true; }); }
     const sh = new T.Mesh(e.card ? new T.PlaneGeometry(CW, CH2).rotateX(-Math.PI / 2).rotateY(Math.PI / 4) : shG, shM); sh.position.set(.05, .012, -.05); sh.renderOrder = 1; o.add(sh, b); dexG.add(o); return {...e, o, b, sh, h: 0}; });
@@ -6177,7 +6228,7 @@ function dexShut(){ if (menu !== 'codex' || !dxGo) return; dxGo = 0; dxT = null;
 function dexEnd(){ dxGo = dxK = 0; dxT = null; dxSel = -1; dxL = []; dexG.clear(); if (menu !== 'codex') return; menu = ''; $('an')?.remove(); const box = $('ov').querySelector('.box'); if (box) box.inert = false; for (const k of ['ach', 'bk']) if ($(k)) $(k).hidden = false; paintMode(); }
 addEventListener('pointermove', e => { if (menu === 'codex' && dxK === 1 && !dxT && e.pointerType !== 'touch') dexPick(e.target.closest && e.target.closest('button') ? -1 : dexAt(e.clientX, e.clientY)); });
 function dexKey(k){ const d = {a: -1, arrowleft: -1, d: 1, arrowright: 1}[k], u = {w: -1, arrowup: -1, s: 1, arrowdown: 1}[k]; if (d) dexTurn(d); else if (u && !dxT && dxK === 1) dexPick((dxSel + u + (dxSel < 0 && u < 0 ? 1 : 0) + dxL.length) % dxL.length); }
-const dexWords = q => `<div class="body">${q.ok && q.card ? `<p class="now"><b style="color:${KINDS[kindOf(q.card.id)][1]}">${KINDS[kindOf(q.card.id)][0]}</b></p>` : ''}<h4>${q.ok ? q.n : '???'}</h4><p>${q.ok ? num(q.d) : '???'}</p></div>${q.ok && q.x ? q.x : ''}`;
+const dexWords = q => `<div class="body">${q.ok && q.card ? `<p class="now"><b style="color:${KINDS[kindOf(q.card.id)][1]}">${KINDS[kindOf(q.card.id)][0]}</b></p>` : ''}<h4>${q.ok ? q.n : '???'}</h4><p>${q.ok ? num(q.d) : '???'}</p>${q.ok && q.card && q.card.k === 'r' ? overNote() : ''}</div>${q.ok && q.x ? q.x : ''}`;
 function dexSheet(){ const q = dxL[dxSel]; if (!q) return ''; sheetAt = q.o; return dexWords(q); }
 function achUI(){
   if (tut) return;
@@ -6210,8 +6261,8 @@ function step(real){
   if (game.state === 'wave'){
     if (game.queue.length){ game.qt -= dt; if (game.qt <= 0){ if (foes.filter(o => o.state !== 'dead' && o.type !== 'block').length < capAlive() && spawn(game.queue[0])) game.queue.shift(); game.qt = rnd(.4, 1.1) * (coop ? .6 : 1); } }
     else if (!tut && !foes.some(f => f.state !== 'dead' && f.type !== 'block') && !dying.some(d => d.type === 'king')){ game.state = 'clear'; const prize = game.prize; game.prize = null; heroes().forEach(h => withH(h, () => { game.sip = 0; givePrize(prize); if (game.perk.medal && game.hurtW !== game.wave) dropCoins(P.x, P.z, 15); if (game.perk.throne && game.gold >= 10) dropCoins(P.x, P.z, Math.min(10, Math.floor(game.gold / 10))); if (P.hp === 1 && game.wave % 5 === 0) achieve('edge'); if (game.wave % 5 === 0 && game.hurtW !== game.wave) achieve('clean'); if (game.wave === 20 && !game.hurtW) achieve('untouch'); if (game.wave === 15 && game.peak < 2) achieve('ace'); })); foes = foes.filter(f => f.type === 'block'); $('ov').innerHTML = ''; sfx('clear'); ripple(P.x, P.z); game.extra = game.wave % 5 === 0 ? 1 : 0; heroes().forEach((h, i) => withH(h, () => { const c = (i ? 0 : 3) + (U.pandora ? val('pandora') : 0); if (c) dropCoins(P.x, P.z, c, tpos(P.x, P.z, 2.2)); if (U.egg) game.paid.egg = (game.paid.egg || 0) + 2 * val('egg'); if (U.mirror && game.wave % 5 === 0){ dupes().filter(t => t.id !== 'mirror').slice(0, val('mirror')).forEach(t => grant(t, 2)); }
-      if (U.seed && (game.sprout = (game.sprout || 0) + 1) >= SPROUT){ const n = val('seed'); dropCard('seed'); for (let j = 0; j < n; j++){ const c = full() ? dupes()[0] : rollCards(2).find(t => t.id !== 'seed'); cardFrom = tpos(P.x, P.z, .4); if (c) grant(c); } }
-      if (U.hat && game.wave % val('hat') === 0 && !full()){ const c = rollCards(1)[0]; if (c){ cardFrom = tpos(P.x, P.z, .4); grant(c, 2); } } if (U.leaf && game.hurtW !== game.wave) heal(val('leaf')); recalc(); if (game.extra) heal(1); if (U.grail && game.wave % 2 === 0) heal(val('grail')); })); clearFx(); ui(); const after = () => { if (game.state !== 'clear') return; if (game.wave === 20 && !game.won) mark4(); showShop(); }; later(1300, after); }
+      if (U.seed && (game.sprout = (game.sprout || 0) + 1) >= SPROUT){ const n = val('seed'); dropCard('seed'); for (let j = 0; j < n; j++){ const c = full() ? dupes()[0] : rollCards(2, false, false, true).find(t => t.id !== 'seed'); cardFrom = tpos(P.x, P.z, .4); if (c) grant(c); } }
+      if (U.hat && game.wave % val('hat') === 0 && !full()){ const c = rollCards(1, false, false, true)[0]; if (c){ cardFrom = tpos(P.x, P.z, .4); grant(c, 2); } } if (U.leaf && game.hurtW !== game.wave) heal(val('leaf')); recalc(); if (game.extra) heal(1); if (U.grail && game.wave % 2 === 0) heal(val('grail')); })); clearFx(); ui(); const after = () => { if (game.state !== 'clear') return; if (game.wave === 20 && !game.won) mark4(); showShop(); }; later(1300, after); }
   }
 
   if (game.state === 'wave' || game.state === 'clear') game.time = (game.time || 0) + real;
