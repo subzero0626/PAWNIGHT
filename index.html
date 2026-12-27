@@ -3212,9 +3212,21 @@ const boxEl = (q, pad = 10) => { const el = document.querySelector(q); if (!el) 
 const joinB = (...l) => l.filter(Boolean).reduce((a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])]);
 const boxLand = () => boxAt([[RG.x0 - .6, RG.z0 - .6], [RG.x1 + .6, RG.z0 - .6], [RG.x0 - .6, RG.z1 + .6], [RG.x1 + .6, RG.z1 + .6]].flatMap(([x, z]) => [new T.Vector3(X(x), -.5, X(z)), new T.Vector3(X(x), .8, X(z))]));
 const boxFl = (vs, pad) => boxAt(vs.map(v => v.clone().setY(FY + .15)), pad * VH / 800), titleB = () => { const a = boxEl('.logo'), b = boxEl('#start'); return a && b ? joinB(a, b) : null; };
-const wasd = () => touchy() ? '' : `<br><span class="wasd">${[['W', 0], ['A', -90], ['S', 180], ['D', 90]].map(([k, a]) => `<kbd>${k}${arr(a)}</kbd>`).join('')}</span>`;
+const wasd = () => touchy() ? '' : `<br><span class="wasd">${[['W', 45], ['A', -45], ['S', 225], ['D', 135]].map(([k, a]) => `<kbd>${k}${arr(a)}</kbd>`).join('')}</span>`;
 const hitKey = () => touchy() ? $t('<b>탭</b>') : '<kbd>Space</kbd>';
 const goalM = new T.Mesh(teleFill[0].geometry, basic(0xf0b52e, .7)); goalM.visible = false; S.add(goalM);
+// W A S D lie on the four squares around the pawn while it teaches the first fight
+const keyTex = k => { // drawn when first needed, the lettering has loaded by then
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#77746d'; g.font = '900 100px Pretendard, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(k, 64, 69);
+  const t = new T.CanvasTexture(c); t.anisotropy = 8; return t; };
+const keyM = [['W', 0, -1], ['A', -1, 0], ['S', 0, 1], ['D', 1, 0]].map(([k, x, z]) => {
+  const q = new T.PlaneGeometry(.72, .72); q.rotateX(-Math.PI / 2); q.rotateY(Math.PI / 4);
+  const m = new T.Mesh(q, new T.MeshBasicMaterial({transparent: true, opacity: 0, depthWrite: false})); m.renderOrder = 1; m.visible = false; m.userData = {k, x, z}; S.add(m); return m; });
+function stepKeys(real){
+  const on = tut && !tut.tell && tut.can.includes('m') && game.state === 'wave' && !touchy();
+  keyM.forEach(m => { const u = m.userData, x = P.x + u.x, z = P.z + u.z, at = x * N + z, show = on && free(x, z), o = m.material;
+    if (u.at !== at){ u.at = at; o.opacity = 0; } o.opacity = !show ? 0 : still ? .95 : Math.min(.95, o.opacity + real * 7); m.visible = o.opacity > 0; if (show){ if (!o.map){ o.map = keyTex(u.k); o.needsUpdate = true; } onTile(m, x, z, .012); } });
+}
 const tutFoe = (hp, dull) => { // a pawn dropped a few squares away; a dull one only stands there
   const o = landTiles().filter(([x, z]) => free(x, z)).sort((a, b) => { const d = q => Math.abs(Math.abs(q[0] - P.x) + Math.abs(q[1] - P.z) - 3); return d(a) - d(b); }); if (!o[0] || !spawn('pawn', o[0])) return;
   const f = foes[foes.length - 1]; f.hp = f.maxhp = hp; f.dull = dull; };
@@ -3286,7 +3298,7 @@ const tutCan = k => !tut || tut.can.includes(k);
 function tutPlay(){ if (!tut.go || mode){ tut.no = 1; tut.nm = mode; const b = $('start'); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); sfx('tok', .6); return; } hardPref = false; reset(); closeRest(); game.state = 'wave'; ui(); }
 function tutEnd(done){
   game.counted = true;
-  tut = null; try { localStorage.setItem('last-pawn-tut', '1'); } catch(e) {} goalM.visible = false; document.body.classList.remove('tut', 'hush', 'hasR'); $('guide').classList.remove('on'); $('spot').classList.remove('on'); $('point').classList.remove('on');
+  tut = null; try { localStorage.setItem('last-pawn-tut', '1'); } catch(e) {} goalM.visible = false; stepKeys(0); document.body.classList.remove('tut', 'hush', 'hasR'); $('guide').classList.remove('on'); $('spot').classList.remove('on'); $('point').classList.remove('on');
   if (done){ tipped = true; toTitle(); cloudPaint(); }
 }
 function tutSay(html){
@@ -3309,7 +3321,7 @@ function tutStand(real){
   const s = $('spot'), on = !!f && !t.hop; s.classList.toggle('on', on); if (f){ const m = t.spot && s.classList.contains('on') ? Math.min(1, real * 12) : 1; t.spot = t.spot ? t.spot.map((v, i) => v + (f[i] - v) * m) : f.slice(); const b = t.spot; s.style.transform = `translate(${b[0]}px,${b[1]}px)`; s.style.width = b[2] - b[0] + 'px'; s.style.height = b[3] - b[1] + 'px'; }
 }
 function stepTut(real){
-  const t = tut, q = t.q; t.age += real; const h = q.s(); if (h !== t.html) tutSay(h); tutStand(real);
+  const t = tut, q = t.q; stepKeys(real); t.age += real; const h = q.s(); if (h !== t.html) tutSay(h); tutStand(real);
   if (t.n < t.len && !t.hop){ const was = Math.floor(t.n); t.n = Math.min(t.len, t.n + real * 34); const now = Math.floor(t.n); for (let i = was; i < now; i++) t.cs[i].classList.add('on'); if (Math.floor(was / 3) !== Math.floor(now / 3)) sfx('talk'); }
   const talk = t.n < t.len && !still, a = clock * 1, k = talk ? Math.abs(Math.sin(performance.now() / 85)) : 0; t.k = (t.k || 0) + (k - (t.k || 0)) * Math.min(1, real * 20); $('gpic').style.transform = `translateY(${-t.k * 7}px) scale(${1 - t.k * .025},${1 + t.k * .035}) rotate(${talk ? Math.sin(performance.now() / 210) * 2.4 : 0}deg)`;
   $('guide').querySelector('.nx').classList.toggle('on', t.tell && t.n >= t.len);
@@ -5218,6 +5230,16 @@ function setPause(on){
 addEventListener('blur', () => { if (!net && !game.paused && game.state === 'wave') pause(); });
 /* ---------- input ---------- */
 const DIRS = {w: [0,-1], a: [-1,0], s: [0,1], d: [1,0], arrowup: [0,-1], arrowleft: [-1,0], arrowdown: [0,1], arrowright: [1,0]};
+// a held key walks by the game's own clock, not the keyboard's repeat: no hitch after the first square, no extra one after letting go
+const HOLD = 240, walk = []; let walkT = 0, walkA = null; // walkT: the next order may go out, walkA: the hop that already has its next order
+addEventListener('keyup', e => { const i = walk.findIndex(q => q.c === e.code); if (i >= 0) walk.splice(i, 1); }, true);
+addEventListener('blur', () => { walk.length = 0; });
+function stepWalk(){
+  if (!walk.length || game.paused || fd || !['wave', 'clear', 'rest'].includes(game.state)) return;
+  const now = performance.now(), st = me().st, a = st.anim, lead = .02 + (net ? Math.max(0, net.sent - net.tick) * TICK : 0); // online an order takes a few ticks to arrive, so it leaves that much sooner
+  if (now < walkT || st.q || (a && (a === walkA || (1 - a.t) * a.dur > lead))) return;
+  walkA = a; walkT = now + 33 + (net ? lead * 1000 : 0); cmd('m', ...walk[walk.length - 1].d);
+}
 var heldK = null;
 addEventListener('keyup', e => {
   const k = e.key.toLowerCase(); if (!heldK || heldK.k !== k) return;
@@ -5239,7 +5261,7 @@ addEventListener('keydown', e => {
     else if (menu === 'ach'){ const d = {a: -1, arrowleft: -1, d: 1, arrowright: 1}[k]; if (d){ e.preventDefault(); achTurn(d); } }
     else if (!menu){ const d = {a: -1, arrowleft: -1, d: 1, arrowright: 1}[k]; if (d){ e.preventDefault(); pickMode(mode + d); } else if ((k === ' ' || k === 'enter') && !e.target.closest('.tools,#ach,#bk') && !(k === 'enter' && e.target.id === 'flip')){ e.preventDefault(); if (!e.repeat) playMode(); } } return; }
   if (room && room.open && k >= '1' && k <= '9' && k.length === 1){ const i = +k - 1; if (i < room.goods.length){ if (room.sel === i) cmd('u', i); else { room.sel = i; sfx('tick'); } } return; }
-  if (DIRS[k]){ e.preventDefault(); cmd('m', ...DIRS[k]); }
+  if (DIRS[k]){ e.preventDefault(); if (!walk.some(q => q.c === e.code)){ walk.push({c: e.code, d: DIRS[k]}); walkT = performance.now() + HOLD; walkA = null; } if (!e.repeat) cmd('m', ...DIRS[k]); }
   else if (k === ' ' || k === 'j'){ e.preventDefault(); swingCmd(); }
   else if (false && CK.includes(k)){ if (!e.repeat && DK.hand[CK.indexOf(k)]){ heldK = {k, id: DK.hand[CK.indexOf(k)]}; previewId = heldK.id; $('hand').querySelectorAll('button.hc')[CK.indexOf(k)]?.classList.add('held'); } }
   else if ((k === 'p' || k === 'escape') && (game.state === 'wave' || game.state === 'clear' || game.state === 'rest' || game.paused)) pause();
@@ -6174,7 +6196,7 @@ function achEnd(){ menu = ''; $('al')?.remove(); const box = $('ov').querySelect
 
 function frame(now){
   requestAnimationFrame(frame); // asked for first: one bad frame must not stop the game
-  easeOff(now - last); pollPads(); const real = Math.max(0, Math.min((now - last) / 1000, 0.05)); last = now;
+  easeOff(now - last); pollPads(); stepWalk(); const real = Math.max(0, Math.min((now - last) / 1000, 0.05)); last = now;
   if (net) netRun(now); else if (!game.paused) step(real);
   if (!game.paused) withH(me(), () => view(real)); if (tut && !game.paused) stepTut(real);
   achView(real); newsStep(real); foundView(real);
