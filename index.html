@@ -3186,7 +3186,7 @@ function planWave(w){
 const GLYPH = {pawn: '♟', knight: '♞', bishop: '♝', rook: '♜', queen: '♛', king: '♚', camel: '駝', arch: '主', chanc: '相', rider: '乘', bero: '卒', amazon: '♛♞'};
 const friended = () => heroes().some(h => h.kit.v.perk.friend);
 function startWave(){
-  game.wave++; game.state = 'wave'; if (game.wave === 30 || game.wave === 45) heroes().forEach(h => withH(h, () => { achieve(game.wave === 30 ? 'night' : 'abyss'); if (hard && game.wave === 30) achieve('nmare'); }));
+  game.wave++; game.state = 'wave'; tallyRound(game.wave); if (game.wave === 30 || game.wave === 45) heroes().forEach(h => withH(h, () => { achieve(game.wave === 30 ? 'night' : 'abyss'); if (hard && game.wave === 30) achieve('nmare'); }));
   const nx = game.next || planWave(game.wave); game.next = null;
   hideTip();
   heroes().forEach(h => { if (h.kit.U.pandora) nx.queue.push('pawn', 'pawn', 'pawn'); });
@@ -4686,12 +4686,25 @@ let cloud = null, user = null, cloudT = null, dropping = false;
 const recs = () => ({best, wins: wins(), ach: [...[...got].filter(k => ALLACH.some(a => a[0] === k)), ...opened.map(id => 'c_' + id)].sort()}); // the cards travel in the same list
 const joinRec = (a, b) => ({best: Math.max(a.best, b.best || 0), wins: Math.max(a.wins, b.wins || 0), ach: [...new Set([...a.ach, ...(Array.isArray(b.ach) ? b.ach : [])])].filter(k => ALLACH.some(q => q[0] === k) || LOCK.some(id => 'c_' + id === k)).sort()});
 // totals add up over devices: stat is all that is known, statD the part the account has not been told yet
+// how many people come, start and how far they get, for GoatCounter: no cookies, no names, nothing but the words below and where the visitor came from.
+// Only the real pages count. Opening the page once with ?nocount leaves this browser out, with ?count takes it in again.
+const TALLY = 'https://subzero0626.goatcounter.com/count'; let toldW = 0;
+try { if (/[?&]nocount\b/.test(location.search)) localStorage.setItem('skipgc', 't'); else if (/[?&]count\b/.test(location.search)) localStorage.removeItem('skipgc'); } catch(e) {}
+function tally(p, ev = true){
+  try {
+    if (location.search.includes('debug')) return void (window.__tally = window.__tally || []).push(p);
+    if (!(onItch || location.hostname === 'subzero0626.github.io') || navigator.webdriver || localStorage.getItem('skipgc') === 't') return;
+    const u = TALLY + '?' + new URLSearchParams({p: (onItch ? 'itch' : 'web') + '/' + p, t: 'PAWNIGHT', ...(ev ? {e: 'true'} : {r: document.referrer}), s: screen.width, rnd: Math.random().toString(36).slice(2, 7)});
+    if (!navigator.sendBeacon || !navigator.sendBeacon(u)) new Image().src = u;
+  } catch(e) {}
+}
+function tallyRound(w){ if (tut) return; if (w === 1) toldW = 0; if (w <= toldW) return; toldW = w; if (w === 1) tally('start-' + (coop ? 'coop' : hard ? 'hard' : 'normal')); else if ([2, 3, 5, 10, 15, 20, 30, 45].includes(w)) tally('round-' + String(w).padStart(2, '0')); }
 const NOSTAT = {runs: 0, kills: 0, time: 0}, loadStat = k => { const o = {...NOSTAT}; try { const q = JSON.parse(localStorage.getItem(k) || '{}'); for (const i in o) o[i] = Math.max(0, Math.floor(+q[i] || 0)); } catch(e) {} return o; };
 let stat = loadStat('last-pawn-stat'), statD = loadStat('last-pawn-statd');
 const plus = (a, b, m = 1) => { const o = {}; for (const i in NOSTAT) o[i] = Math.max(0, (a[i] || 0) + m * (b[i] || 0)); return o; };
 function keepStat(){ try { localStorage.setItem('last-pawn-stat', JSON.stringify(stat)); localStorage.setItem('last-pawn-statd', JSON.stringify(statD)); } catch(e) {} }
 function runDone(){ // once for each run, however it ends
-  if (tut || game.counted || !game.wave) return; game.counted = true; findCards(); const q = {runs: 1, kills: (coop ? me().kit.v.felled : game.kills) || 0, /* for two, only what this player felled */ time: Math.round(game.time || 0)}; stat = plus(stat, q); statD = plus(statD, q); keepStat(); achTotals(); cloudSave();
+  if (tut || game.counted || !game.wave) return; game.counted = true; tally('end-' + String(game.wave).padStart(2, '0')); findCards(); const q = {runs: 1, kills: (coop ? me().kit.v.felled : game.kills) || 0, /* for two, only what this player felled */ time: Math.round(game.time || 0)}; stat = plus(stat, q); statD = plus(statD, q); keepStat(); achTotals(); cloudSave();
 }
 function setRecs(q){
   best = q.best; got = new Set(q.ach.filter(k => ALLACH.some(a => a[0] === k))); opened = LOCK.filter(id => q.ach.includes('c_' + id)); if (!opened.includes(freshC)) freshC = ''; keepCards();
@@ -6324,7 +6337,7 @@ function view(real){
 // the boss test begins on the stairs before round 20, with whichever boss is picked waiting below
 if (location.search.includes('debug')) window.__pawn = {allies, hurt, planWave, get cards3(){ return cards3; }, get tut(){ return tut; }, TUT, tutGo, tutStep, tutNext, tutEnd, tintS, tiles, pickMode, playMode, get mode(){ return mode; }, cmd, netGet, takeSnap, get simS(){ return simS; }, get net(){ return net; }, netStart, netTick, netRun, netGone, netLeave, netHash, lob: () => lob, setLob(v){ lob = v; netUI(); }, linkUp, patchUI, titleUI, get hard(){ return hard; }, set hardPref(v){ hardPref = v; }, set still(v){ still = v; }, get still(){ return still; }, speed, unitHP, get H(){ return [H1, H2]; }, me, LAND, toTitle, get clock(){ return clock; }, fx, reap, toll, explode, lightBomb, bombs, fxGuard, fxHeart, fxThorns, fxPhoenix, fxDome, fxCoin, fxBubbles, fxApple, fxStar, heal, pg, blast, graveG, captureBoss, cards3, capture, codex, shelf, growLand, landTiles, quizHits, planWave, R, S, tpos, cardPic, models: {makeMerchant, makeChest, makeFountain, makeAltar, makeDice, makeAnvil, makePot, makeSword, makeTrader, makeWheel, makeTarget, makeDealer, makeTrophy, makeCup, STALL}, BOSS, BK, strike, freeze, closeRest, enterPortal, get P1(){ return H1.st; }, isHaz: (x, z) => bombs.some(b => Math.max(Math.abs(b.x - x), Math.abs(b.z - z)) < 2), think, get freezeT(){ return freezeT; }, game, get U(){ return U; }, get P(){ return P; }, get foes(){ return foes; }, get room(){ return room; }, coins, startWave, openRest, damage, tryMove, slash, reset, spawn, set inv(v){ P.inv = v; }, inB, foeAt, slashTiles, ITEMS, owned, priceOf, grant, hazards: [], RG, landTiles, restAct, priceOf, shopUse, get aug(){ return aug; }, recalc, withH, capAlive, step, sellCard, flipCard, sellOf, symOf, symsOf, full, BK, SYM, get decoy(){ return decoy; }, makeBlock, setRoom(k){ pickRoom = () => k; }, get cam(){ return cam; }, splits};
 pg.position.copy(tpos(P.x, P.z));
-recalc(); ui(); title(); firstLook(); if (canLogin()) setTimeout(() => cloudOpen().catch(() => {}), 800);
+recalc(); ui(); title(); tally('visit', false); firstLook(); if (canLogin()) setTimeout(() => cloudOpen().catch(() => {}), 800);
 requestAnimationFrame(frame);
 // nothing is shown until the first picture and the lettering are ready, so a reload never flashes half a page
 Promise.race([document.fonts ? Promise.all([
