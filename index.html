@@ -5450,7 +5450,7 @@ R.domElement.addEventListener('pointerdown', e => {
   e.preventDefault(); if (touch || game.paused || game.state === 'over') return;
   const hit = ray3.intersectObjects(tiles)[0], t = touch = {id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, tile: hit && hit.object.userData, card: game.state === 'rest' && tutCan('f') ? nearCard(e) : null, was: hoverId};
   hideTip(); if (t.card){ hoverId = t.card; t.timer = setTimeout(() => { if (touch !== t || t.moved || game.state !== 'rest' || !tutCan('x')) return; t.hold = true; sellHold = {id: t.card, t: .22}; sfx('tick'); }, 220); }
-  else if (net && helping(me())){ t.moved = true; swingCmd(); }
+  else if (net) t.timer = setTimeout(() => { if (touch !== t || t.moved || game.paused || !helping(me())) return; t.help = true; swingCmd(); }, 160); // a finger that stays put beside a fallen partner lifts them up; one that swipes still walks
 });
 let touch = null;
 function nearCard(e){ // fingers are wide: a card within 14px counts
@@ -5480,10 +5480,11 @@ function tapSlash(tile){
 addEventListener('pointermove', e => {
   if (!touch || e.pointerId !== touch.id || touch.moved) return; const dx = e.clientX - touch.x, dy = e.clientY - touch.y, far = Math.hypot(dx, dy);
   if (touch.hold){ if (far > 70){ touch.moved = true; hideTip(); } return; }
-  if (far < 26) return; clearTimeout(touch.timer); if (touch.card) hideTip(); touch.moved = true; cmd('m', ...swipeDir(dx, dy));
+  // a resting finger drifts a little, so letting go of a rescue takes a longer swipe
+  if (far < (touch.help ? 48 : 26)) return; clearTimeout(touch.timer); if (touch.help) endHold(); if (touch.card) hideTip(); touch.moved = true; cmd('m', ...swipeDir(dx, dy));
 });
 addEventListener('pointerup', e => {
-  if (!touch || e.pointerId !== touch.id) return; const t = touch; touch = null; clearTimeout(t.timer); if (t.moved || game.paused) return;
+  if (!touch || e.pointerId !== touch.id) return; const t = touch; touch = null; clearTimeout(t.timer); if (t.moved || t.help || game.paused) return;
   if (t.card){ hoverId = t.card; if (!t.hold && t.was === t.card) cmd('f', t.card); return; } // first tap reads the card, the next one changes its colour
   if (room && room.open && !tut) return void shutShop();
   if (t.was && game.state === 'rest') return; // that tap only put the card's text away
