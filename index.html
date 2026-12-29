@@ -531,9 +531,6 @@ const $en = {
   "아주 어려운<br><b class=\"r\">특별 업적</b>도 있어.<br>전부 모아봐!": "There are some very hard<br><b class=\"r\">special achievements</b> too.<br>Try to get them all!",
   "이 검은 기물들은 <b>도감</b>이야.<br>누르면 지금까지 만난 적이랑<br>카드를 다시 볼 수 있어!": "These black pieces are the <b>Codex</b>.<br>Tap to look back at the enemies<br>and cards you've met!",
   "<b>사슬에 묶인 카드</b>는<br>아직 못 얻은 카드야.<br>게임을 하다 보면 새로 열려!": "<b>Chained cards</b> are the ones<br>you don't have yet.<br>Keep playing to unlock them!",
-  "여기는 <b>프로필</b>!<br>내 기록도 보고, 기물이랑<br>배경도 마음대로 꾸며봐.": "This is your <b>profile</b>!<br>Check your records, and pick<br>any piece and background you like.",
-  "여기는 <b>친구</b>!<br>이름으로 친구를 추가하고<br>같이 놀 수 있어.": "These are your <b>friends</b>!<br>Add them by name<br>and play together.",
-  "여기는 <b>메뉴</b>!<br>패치노트를 보거나<br>설정에서 소리를 바꿀 수 있어.": "This is the <b>menu</b>!<br>Read the patch notes, or change<br>the sound in the settings.",
   "<b class=\"r\">하드</b>는 아직 일러!<br>나를 눌러서 <b>하얀색</b>으로 바꿔줘.": "<b class=\"r\">Hard</b> can wait!<br>Tap me until I'm <b>white</b>.",
   "<b class=\"u\">멀티</b>는 친구가 있어야 해!<br>나를 눌러서 <b>하얀색</b>으로 바꿔줘.": "<b class=\"u\">Co-op</b> needs a friend!<br>Tap me until I'm <b>white</b>.",
   "하얀색이 <b>일반</b>이야.<br>처음엔 이걸로 하자. 시작!": "White is <b>Normal</b>.<br>Let's begin with this one. Start!",
@@ -3246,7 +3243,7 @@ function hurt(src){
 /* ---------- waves ---------- */
 const game = {state: 'title', wave: 0, kills: 0, score: 0, combo: 0, comboT: 0, queue: [], qt: 0, banner: 0, total: 0};
 for (const k of Object.keys(OWN())) Object.defineProperty(game, k, {get: () => curH.kit.v[k], set: v => { const o = curH.kit.v; if (k === 'gold' && v < o.gold) o.spent += o.gold - v; o[k] = v; }});
-let best = 0; try { best = +localStorage.getItem('last-pawn-best') || 0; } catch(e) {}
+let best = 0, metMech = false; try { best = +localStorage.getItem('last-pawn-best') || 0; metMech = !!localStorage.getItem('last-pawn-mech'); } catch(e) {} // metMech: the first round 20 has been played
 let hardBest = 0; try { hardBest = +localStorage.getItem('last-pawn-best-hard') || 0; } catch(e) {} // kept on this device only: firestore.rules has no field for it
 const keepHard = n => { hardBest = n; try { localStorage.setItem('last-pawn-best-hard', n); } catch(e) {} };
 let hardPref = false, hard = false;
@@ -3270,7 +3267,8 @@ function dealBosses(){ // from round 20 a coin is tossed: a machine, or a chess 
   const b = game.bosses = {}, bag = {}, all = {chess: CHESS, mech: Object.keys(SPAN)}; let last = '';
   BPOOL.forEach((l, i) => { last = b[5 * (i + 1)] = gpick(l); }); bag.chess = gshuffle(CHESS.filter(k => !Object.values(b).includes(k))); bag.mech = [];
   const draw = k => { if (!bag[k].length) bag[k] = gshuffle(all[k].slice()); const i = Math.max(0, bag[k].findIndex(q => q !== last)); return last = bag[k].splice(i, 1)[0]; };
-  for (let w = 20; w <= 1000; w += 5){ b[w] = draw(MECHA && gr() < .5 ? 'mech' : 'chess'); }
+  const first = (net ? net.cards : [myCards()]).some(c => c.m); // whoever gets to round 20 for the first time always meets a machine there
+  for (let w = 20; w <= 1000; w += 5){ const m = gr() < .5; b[w] = draw(MECHA && (m || w === 20 && first) ? 'mech' : 'chess'); }
 }
 const bossesAt = w => [bossAt(w)], bossLine = w => bossesAt(w).map(k => $t`${BOSS[k]} · 체력 ${bossHP(k, w)}`);
 const bossAt = w => (game.bosses && game.bosses[w]) || (game.bosses ? game.bosses[w] = gpick(CHESS) : 'knight');
@@ -3334,7 +3332,8 @@ function stepFF(real){ // nobody thinks and nobody is hurt while it runs
 const GLYPH = {pawn: '♟', knight: '♞', bishop: '♝', rook: '♜', queen: '♛', king: '♚', camel: '駝', arch: '主', chanc: '相', rider: '乘', bero: '卒', amazon: '♛♞'};
 const friended = () => heroes().some(h => h.kit.v.perk.friend);
 function startWave(){
-  game.wave++; game.state = 'wave'; if (game.wave === 1 && game.first){ lastFirst = game.first; try { localStorage.setItem('last-pawn-first', JSON.stringify(lastFirst)); } catch(e) {} } tallyRound(game.wave); if (game.wave === 30 || game.wave === 45) heroes().forEach(h => withH(h, () => { achieve(game.wave === 30 ? 'night' : 'abyss'); if (hard && game.wave === 30) achieve('nmare'); }));
+  game.wave++; game.state = 'wave'; if (game.wave === 20){ metMech = true; if (net) net.cards.forEach(c => { c.m = false; }); try { localStorage.setItem('last-pawn-mech', 1); } catch(e) {} }
+  if (game.wave === 1 && game.first){ lastFirst = game.first; try { localStorage.setItem('last-pawn-first', JSON.stringify(lastFirst)); } catch(e) {} } tallyRound(game.wave); if (game.wave === 30 || game.wave === 45) heroes().forEach(h => withH(h, () => { achieve(game.wave === 30 ? 'night' : 'abyss'); if (hard && game.wave === 30) achieve('nmare'); }));
   const nx = game.next || planWave(game.wave); game.next = null;
   hideTip();
   setTheme(themeFor(game.wave)); if (game.wave > 1) setTerrain(); placeBlocks(); game.aid = 0; if (friended() && game.wave % 5 === 0){ heroes().forEach(h => { h.kit.v.perk.friend = 0; }); game.aid = game.wave; } game.queue = nx.queue; game.form = nx.form; game.bossOut = false; heroes().forEach(h => h.st.crowned = false);
@@ -3379,7 +3378,6 @@ const tutFoe = (hp, dull) => { // a pawn dropped a few squares away; a dull one 
   const f = foes[foes.length - 1]; f.hp = f.maxhp = hp; f.dull = dull; };
 const pawns = () => foes.filter(f => f.type === 'pawn' && f.state !== 'dead');
 const tutRoom = kind => { tut.kind = kind; closeRest(); clearFx(); openRest(); room.portal.visible = false; tut.px = room.px; room.px = -9; };
-const topTut = q => ({f: () => boxEl(q, 13), n: () => { const b = boxEl(q, 13); return b && [b[0], b[1], b[2], b[3] + 48]; }, o: 'bl', a: () => { const p = mid2(q, 'b'); return p && [p[0], p[1] + 9, p[2]]; }}); // the buttons in the corner
 const dexTut = {f: () => boxEl('#bk', 10), n: () => boxEl('#bk', 10), o: 'blra', a: () => [...onScr(tpos(RG.x0 + 2, RG.z0, 1.25)), 0]};
 const cupTut = {f: () => boxEl('#ach', 24), n: () => { const b = boxEl('#ach', 24); return b && [b[0], b[1] - 40, b[2], b[3]]; }, o: 'arlb', a: () => { const p = mid2('#ach'); return p && [p[0], p[1] - 26, p[2]]; }};
 const TUT = [
@@ -3392,9 +3390,6 @@ const TUT = [
   {hush: 1, s: () => $t('아주 어려운<br><b class="r">특별 업적</b>도 있어.<br>전부 모아봐!'), ...cupTut},
   {hush: 1, s: () => $t('이 검은 기물들은 <b>도감</b>이야.<br>누르면 지금까지 만난 적이랑<br>카드를 다시 볼 수 있어!'), ...dexTut},
   {hush: 1, s: () => $t('<b>사슬에 묶인 카드</b>는<br>아직 못 얻은 카드야.<br>게임을 하다 보면 새로 열려!'), ...dexTut},
-  {hush: 1, s: () => $t('여기는 <b>프로필</b>!<br>내 기록도 보고, 기물이랑<br>배경도 마음대로 꾸며봐.'), ...topTut('#acct')},
-  {hush: 1, s: () => $t('여기는 <b>친구</b>!<br>이름으로 친구를 추가하고<br>같이 놀 수 있어.'), ...topTut('#pal'), if: () => $('pal')},
-  {hush: 1, s: () => $t('여기는 <b>메뉴</b>!<br>패치노트를 보거나<br>설정에서 소리를 바꿀 수 있어.'), ...topTut('#cog')},
   {s: () => mode === 1 ? $t('<b class="r">하드</b>는 아직 일러!<br>나를 눌러서 <b>하얀색</b>으로 바꿔줘.') : mode === 2 ? $t('<b class="u">멀티</b>는 친구가 있어야 해!<br>나를 눌러서 <b>하얀색</b>으로 바꿔줘.') : $t('하얀색이 <b>일반</b>이야.<br>처음엔 이걸로 하자. 시작!'), f: () => mode ? boxEl('#flip', 14) : boxEl('#start', 12), n: titleB, a: () => mid2(mode ? '#flip' : '#start'), on(){ tut.go = 1; }, ok: () => game.state === 'wave'},
   {s: () => $t`${touchy() ? $t('화면을 <b>밀면</b> 움직여.') : $t('움직이는 법부터!')}<br><b class="g">노란 칸</b>까지 가볼래?${wasd()}`, can: 'm', on(){ tut.goal = [3, 4]; }, ok: () => P.x === 3 && P.z === 4 && !P.anim},
   {s: () => $t('좋아! 이번엔 저쪽까지.'), on(){ tut.goal = [6, 6]; }, ok: () => P.x === 6 && P.z === 6 && !P.anim},
@@ -3432,7 +3427,6 @@ function tutGo(){
   const q = $('gpic'); if (!still) q.animate([{transform: `translateY(${-.6 * VH}px) ` + 'rotate(-7deg)', easing: 'cubic-bezier(.5,0,1,.6)'}, {transform: 'translateY(0) rotate(-6deg)', offset: .55, easing: 'ease-out'}, {transform: 'rotate(3deg)', offset: .78, easing: 'ease-in-out'}, {transform: 'none'}], {duration: 620}); tutStep(0);
 }
 function tutStep(i){
-  while (TUT[i].if && !TUT[i].if()) i++;
   const q = TUT[i]; Object.assign(tut, {i, q, html: '', n: 0, wait: 0, age: 0, goal: null, tell: !q.ok, no: 0}); tut.can += q.can || ''; if (q.on) q.on(); document.body.classList.toggle('hasR', tut.can.includes('R')); document.body.classList.toggle('hush', !!q.hush); $('guide').classList.toggle('do', !!q.ok);
 }
 // a first press finishes the sentence, the next one goes on
@@ -3927,7 +3921,7 @@ const LOCK = ['hat', 'seed', 'mirror', 'album', 'frame', 'lens', 'kaleido', 'str
 const cardsOk = l => LOCK.filter(id => Array.isArray(l) && l.includes(id)), hasCard = (id, h = curH) => !LOCK.includes(id) || h.kit.v.open.includes(id);
 let opened = [], freshC = '', due = []; try { due = cardsOk(JSON.parse(localStorage.getItem('last-pawn-due') || '[]')); opened = cardsOk(JSON.parse(localStorage.getItem('last-pawn-cards') || '[]')); freshC = cardsOk([localStorage.getItem('last-pawn-fresh')])[0] || ''; } catch(e) {}
 function keepCards(){ try { localStorage.setItem('last-pawn-cards', JSON.stringify(opened)); localStorage.setItem('last-pawn-fresh', freshC); localStorage.setItem('last-pawn-due', JSON.stringify(due)); } catch(e) {} }
-const myCards = () => ({o: opened, f: freshC}), cardsIn = c => { const o = cardsOk(c && c.o); return {o, f: o.includes(c && c.f) ? c.f : ''}; };
+const myCards = () => ({o: opened, f: freshC, m: best < 20 && !metMech}), cardsIn = c => { const o = cardsOk(c && c.o); return {o, f: o.includes(c && c.f) ? c.f : '', m: !!(c && c.m)}; }; // m: has never seen round 20
 function findCards(){ // at the end of a run: the further it went the likelier, and a run that brought nothing helps the next one
   const left = LOCK.filter(id => !opened.includes(id) && !due.includes(id)), n = Math.max(0, game.wave - (['rest', 'clear'].includes(game.state) ? 0 : 1)), out = []; if (!left.length || !n) return out;
   let luck = 0; try { luck = Math.max(0, +localStorage.getItem('last-pawn-luck') || 0); } catch(e) {}
@@ -4881,11 +4875,13 @@ const joinRec = (a, b) => ({best: Math.max(a.best, b.best || 0), wins: Math.max(
 // Only the real pages count. Opening the page once with ?nocount leaves this browser out, with ?count takes it in again.
 const TALLY = 'https://subzero0626.goatcounter.com/count'; let toldW = 0;
 try { if (/[?&]nocount\b/.test(location.search)) localStorage.setItem('skipgc', 't'); else if (/[?&]count\b/.test(location.search)) localStorage.removeItem('skipgc'); } catch(e) {}
+// what each word means, shown beside it on the statistics page
+const TELL = {visit: '1. 들어옴', 'start-normal': '2. 판 시작 · 일반', 'start-hard': '2. 판 시작 · 하드', 'start-coop': '2. 판 시작 · 멀티'}, tellOf = p => { const [k, n] = p.split('-'), w = +n; return TELL[p] || (k === 'round' ? `3. ${w}라운드 도달` : k === 'end' ? `4. ${w}라운드에서 끝남` : p); };
 function tally(p, ev = true){
   try {
     if (location.search.includes('debug')) return void (window.__tally = window.__tally || []).push(p);
     if (!(onItch || location.hostname === 'subzero0626.github.io') || navigator.webdriver || localStorage.getItem('skipgc') === 't') return;
-    const u = TALLY + '?' + new URLSearchParams({p: (onItch ? 'itch' : 'web') + '/' + p, t: 'PAWNIGHT', ...(ev ? {e: 'true'} : {r: document.referrer}), s: screen.width, rnd: Math.random().toString(36).slice(2, 7)});
+    const u = TALLY + '?' + new URLSearchParams({p: (onItch ? 'itch' : 'web') + '/' + p, t: tellOf(p), ...(ev ? {e: 'true'} : {r: document.referrer}), s: screen.width, rnd: Math.random().toString(36).slice(2, 7)});
     if (!navigator.sendBeacon || !navigator.sendBeacon(u)) new Image().src = u;
   } catch(e) {}
 }
