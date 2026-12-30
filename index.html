@@ -3556,6 +3556,12 @@ function splits(bx, bz){
   while (q.length){ const [x, z] = q.pop(); for (const [a, b] of ORTH){ const k = (x + a) * N + z + b; if (!solid(x + a, z + b) && !seen.has(k)){ seen.add(k); q.push([x + a, z + b]); } } }
   return seen.size < open.length;
 }
+// can everyone still walk to this square, with these squares filled as well?
+function wayTo(x, z, more = []){
+  const shut = new Set(more.map(q => q[0] * N + q[1]));
+  return heroes().every(h => { const seen = new Set([h.st.x * N + h.st.z]), q = [[h.st.x, h.st.z]];
+    for (const [a, b] of q){ if (a === x && b === z) return true; for (const [i, j] of ORTH){ const c = a + i, d = b + j, k = c * N + d; if (seen.has(k) || !inB(c, d) || holeAt(c, d) || shut.has(k) || ground(c, d)) continue; seen.add(k); q.push([c, d]); } } return false; });
+}
 // nobody may stay walled in: if an enemy cannot be reached, the stones beside it crumble
 let freeT = 2;
 function unseal(dt){
@@ -4378,7 +4384,8 @@ function makePortal(){
 let room = null;
 function shopTile(x, z, taken){
   const ok = (a, b) => inB(a, b) && !holeAt(a, b) && !heroAt(a, b) && !taken.some(t => t[0] === a && t[1] === b) && !foeAt(a, b);
-  for (let r = 0; r < 8; r++) for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++){ if (Math.max(Math.abs(a), Math.abs(b)) !== r) continue; if (ok(x + a, z + b)){ taken.push([x + a, z + b]); return [x + a, z + b]; } }
+  // first where it leaves the board in one piece
+  for (const cut of [false, true]) for (let r = 0; r < 8; r++) for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++){ if (Math.max(Math.abs(a), Math.abs(b)) !== r) continue; if (ok(x + a, z + b) && (cut || !splits(x + a, z + b))){ taken.push([x + a, z + b]); return [x + a, z + b]; } }
   return null;
 }
 const topSym = () => aug.n.indexOf(Math.max(...aug.n)), canForge = () => game.hand.length < 2 ? [] : game.hand.filter(id => symsOf(id).length && symOf(id) !== topSym()).map(id => byId[id]);
@@ -4418,7 +4425,7 @@ function openRest(){
   const dist = ([x, z]) => Math.min(...heroes().map(hh => Math.abs(x - hh.st.x) + Math.abs(z - hh.st.z)));
   const nooks = coop && kind === 'start' ? [[RG.x0, RG.z1], [RG.x0, RG.z0], [RG.x1, RG.z0], [RG.x1, RG.z1]] : []; // two players find the first cards in the corners, so the way down keeps clear of those
   const far = landTiles().filter(([x, z]) => !nooks.some(([a, b]) => Math.max(Math.abs(a - x), Math.abs(b - z)) < 2) && !holeAt(x, z) && !foeAt(x, z) && !heroAt(x, z) && x > RG.x0 && x < RG.x1 && z > RG.z0 && z < RG.z1).sort((a, b) => dist(b) - dist(a));
-  const [px, pz] = far[0] || [mid, RG.z0 + 1]; taken.push([px, pz]);
+  let [px, pz] = far[0] || [mid, RG.z0 + 1]; taken.push([px, pz]);
   for (const [a, b] of [...ORTH, ...DIAG]) taken.push([px + a, pz + b]);
   // the event sits between hero and portal, near the middle
   const ex = Math.round((mid + P.x + px) / 3), ez = Math.round((cz + P.z + pz) / 3);
@@ -4463,7 +4470,7 @@ function openRest(){
   } else if (kind === 'aim'){
     const t = shopTile(ex, ez, taken), m = makeTarget(true); m.scale.setScalar(PS); m.position.copy(tpos(...t)); S.add(m); room.objs.push(m); room.npc = occupy(t[0], t[1], m, {aimS: true});
   } else if (kind === 'cups'){
-    setCups(taken, ex, ez);
+    if (!setCups(taken, ex, ez, px, pz)) setPots(taken, ex, ez);
   } else if (kind === 'quiz'){
     if (!setQuiz(taken, px, pz))setPots(taken, ex, ez);
   } else if (kind === 'mercy'){
@@ -4471,6 +4478,7 @@ function openRest(){
   } else if (kind === 'pots'){
     setPots(taken, ex, ez);
   }
+  if (!wayTo(px, pz)){ const o = landTiles().filter(q => free(...q) && dist(q) > 1 && wayTo(...q)).sort((a, b) => dist(b) - dist(a))[0]; if (o) [px, pz] = o; } // whatever stands in the room, the stairs can be walked to
   room.portal = makePortal(); room.portal.position.copy(tpos(px, pz)); S.add(room.portal); room.objs.push(room.portal); room.px = px; room.pz = pz; game.prize = null; setFork(); if (!game.next) game.next = planWave(game.wave + 1);
   if (!tut && mustPick()){ room.hid = [px, pz]; room.px = -9; room.portal.visible = false; }
   room.objs.forEach((o, i) => { const gx = Math.round(o.position.x + (N - 1) / 2), gz = Math.round(o.position.z + (N - 1) / 2); if (o === room.portal || (room.fork && o === room.fork.g) || o.userData.stay) return; if (!o.userData.flat){ o.rotation.y += rnd(-.09, .09); o.position.x += rnd(-.03, .03); o.position.z += rnd(-.03, .03); } if (!o.userData.ground && GROUND[room.kind]) o.userData.ground = GROUND[room.kind]; place(o, 0.15, gx, gz); }); // put down by hand, never quite square
@@ -4534,13 +4542,13 @@ function takePed(p){
   if (p.free) mineR().took = 1; if (p.free && heroes().every(h => withH(h, () => mineR().took))) room.peds.forEach(q => { if (q !== p && !q.sold){ q.gone = true; } });
 }
 // find the gem: three cups in a row, shuffled on the board
-function setCups(taken, ex, ez){
+function setCups(taken, ex, ez, px, pz){
   const ok = (x, z) => free(x, z) && !taken.some(t => t[0] === x && t[1] === z), rows = [];
   for (const [x, z] of landTiles()) for (const [a, b] of [[1, 0], [0, 1]]){ const q = [0, 1, 2].map(i => [x + a * i, z + b * i]); if (q.every(t => ok(...t)) && [0, 1, 2].every(i => inB(q[i][0] + b, q[i][1] + a) || inB(q[i][0] - b, q[i][1] - a))) rows.push(q); }
-  if (!rows.length) return; const mid = q => Math.abs(q[1][0] - ex) + Math.abs(q[1][1] - ez), row = rows.sort((p, q) => mid(p) - mid(q))[0];
+  const mid = q => Math.abs(q[1][0] - ex) + Math.abs(q[1][1] - ez), row = rows.sort((p, q) => mid(p) - mid(q)).find(q => wayTo(px, pz, q)); if (!row) return false; // never across the only way to the stairs
   room.cups = row.map(([x, z]) => { const m = makeCup(); m.scale.setScalar(PS); m.position.copy(tpos(x, z)); S.add(m); room.objs.push(m); return occupy(x, z, m, {cup: true}); });
   room.gem = Math.floor(gr() * 3); room.round = room.won = 0; room.cupS = 'idle'; room.npc = room.cups[1];
-  const g = new T.Group(); solid(g, heartS, GOLD1, .22, .2, 0, .15, 0, Math.PI / 4, .09); g.visible = false; S.add(g); room.objs.push(g); room.gemG = g; g.userData.stay = 1;
+  const g = new T.Group(); solid(g, heartS, GOLD1, .22, .2, 0, .15, 0, Math.PI / 4, .09); g.visible = false; S.add(g); room.objs.push(g); room.gemG = g; g.userData.stay = 1; return true;
 }
 // the cup this player means: the one straight ahead, else the one right beside, else the corner they look towards
 const cupNear = () => { const far = c => { const a = c.x - P.x, b = c.z - P.z, n = Math.abs(a) + Math.abs(b), on = a * P.fx + b * P.fz; return n === 1 ? (on > 0 ? 0 : 1) : 10 * n - on; }; return room.cups.reduce((a, b) => far(b) < far(a) ? b : a); };
@@ -4599,7 +4607,7 @@ function setQuiz(taken, px, pz){ // the stairs have to be under attack like the 
       let best = null, bs = 1e9; for (let i = 0; i < 9 + Math.min(n, 30); i++){ const [x, z] = gpick(spots) || []; if (x == null || m.some(q => q[1] === x && q[2] === z)) continue; const l = safe([...m, [k, x, z]]), c = l.length; if (l.some(q => !way(q)) && c < bs){ bs = c; best = [k, x, z]; } }
       if (!best) break; m.push(best); if (bs === 1) break;
     }
-    const a = safe(m); if (m.length > 1 && a.length === 1 && !way(a[0]) && !behind(m, a[0]) && heroes().every(h => !(a[0][0] === h.st.x && a[0][1] === h.st.z) && walk(m, a[0], h))) men = m; // both players have to be able to walk there
+    const a = safe(m); if (m.length > 1 && a.length === 1 && !way(a[0]) && !behind(m, a[0]) && heroes().every(h => !(a[0][0] === h.st.x && a[0][1] === h.st.z) && walk(m, a[0], h)) && wayTo(px, pz, m.map(q => [q[1], q[2]]))) men = m; // both players have to be able to walk there, and to the stairs
   }
   if (!men) return false;
   room.quiz = men; room.tries = 2; room.men = men.map(([k, x, z]) => { const g = piece(k, foeMat()); g.scale.setScalar(fitK(k, FOE_W)); g.position.copy(tpos(x, z)); S.add(g); room.objs.push(g); return occupy(x, z, g, {prop: true, man: k}); });
@@ -5762,10 +5770,12 @@ const gemMat = (lo, mid, hi) => { const m = new T.MeshBasicMaterial({color: 0xff
     sh.fragmentShader = 'varying vec3 vW; uniform vec3 gA, gB, gC;\n' + sh.fragmentShader.replace('#include <map_fragment>', 'vec3 fn = normalize(cross(dFdx(vW), dFdy(vW))); float gl = dot(fn, normalize(vec3(-0.62, 0.62, 0.48))); diffuseColor.rgb = gl < 0.35 ? mix(gA, gB, clamp((gl + 0.5) / 0.85, 0.0, 1.0)) : mix(gB, gC, clamp((gl - 0.35) / 0.6, 0.0, 1.0));'); };
   m.customProgramCacheKey = () => 'gem'; return m; };
 const gemOn = gemMat(0x8e1220, 0xe0393e, 0xffb3ae), gemOff = gemMat(0x8f8c85, 0xb9b6af, 0xd8d5ce);
-const hearts = [], SPOT = [[0, 0], [0.7, 0.34], [0.12, 0.74], [1.44, 0.02], [1.1, 0.92], [2.02, 0.56], [2.62, 0.02], [1.82, 1.2], [2.8, 0.78], [3.36, 0.36], [0.5, 1.46], [2.6, 1.5]];
+const hearts = [], SPOT = [[0, 0], [0.76, 0.34], [0.1, 0.84], [1.56, 0.02], [1.14, 1.02], [2.16, 0.6]]; // a handful lies scattered, more of them in rows
+// more hearts than there are places for: they lie in rows, only as much smaller as it takes to keep them apart and within the same patch of the table
+function heartRows(n, w, h, sx, sz){ for (let q = 1; ; q -= .02){ const c = 1 + Math.floor(w / (sx * q) + .001); if (q < .3 || c * Math.floor(h / (sz * q) + .001) >= n) return {q, c}; } }
 function addHeart(){
   const i = hearts.length, o = new T.Group(), t = new T.Mesh(gemG, gemOn); o.add(t); t.rotation.set(rnd(-.1, .1), Math.PI / 4 + rnd(-.75, .75), rnd(-.1, .1), 'YXZ'); const u = new T.Mesh(gemS, basic(0x000000, .5)); u.rotation.y = t.rotation.y; u.position.set(.055, .006, -.044); o.add(u); fl3.add(o);
-  const p = SPOT[i % SPOT.length]; hearts.push({o, t, u, k: 0, pop: 0, x: p[0] + rnd(-.07, .07), z: p[1] + rnd(-.07, .07) + Math.floor(i / SPOT.length) * 0.4}); return o;
+  const p = SPOT[i % SPOT.length]; hearts.push({o, t, u, k: 0, pop: 0, x: p[0] + rnd(-.04, .04), z: p[1] + rnd(-.04, .04)}); return o;
 }
 
 // a big ordinary die beside the board; it rolls when you bet on it
@@ -5853,12 +5863,13 @@ function stepFloor(real){
   const max = P.max, hp = P.hp;
   while (hearts.length < max){ const o = addHeart(); o.position.y = FY; if (game.state !== 'title') place(o, 0, null, null, true); }
   while (hearts.length > max) fl3.remove(hearts.pop().o);
+  const hr = tall ? hearts.length > 10 ? heartRows(hearts.length, 2.96, 2.05, .74, .8) : {q: 1, c: 5} : hearts.length > 6 ? heartRows(hearts.length, 3.1, 2.3, .76, .74) : null, rz = hearts.length > 10 ? .8 : 1.05, hs1 = fs * (hr ? hr.q : 1);
   hearts.forEach((h, i) => {
-    if (tall) glide(h.o, ...at2(-3.95 + (i % 5) * .74 * fs + (h.x * 7 % .1), 4.15 + Math.floor(i / 5) * 1.05 * fs + (i % 2) * .22), 1); else glide(h.o, edge.x0 + 0.1 + h.x, edge.z1 + 1.35 + h.z, 1); h.o.scale.setScalar(fs);
+    if (tall) glide(h.o, ...at2(-3.95 + (i % hr.c) * .74 * hs1 + (h.x * 7 % .1) * hr.q, 4.15 + Math.floor(i / hr.c) * rz * hs1 + (i % hr.c % 2) * .22 * hr.q), 1); else if (hr) glide(h.o, edge.x0 + .05 + (i % hr.c + Math.floor(i / hr.c) % 2 * .4) * .76 * hr.q, edge.z1 + 1.3 + Math.floor(i / hr.c) * .74 * hr.q, 1); else glide(h.o, edge.x0 + 0.1 + h.x, edge.z1 + 1.35 + h.z, 1); h.o.scale.setScalar(hs1);
     const off = i >= hp; if (off !== !!h.off){ h.off = off; h.pop = 1; h.t.material = off ? gemOff : gemOn; sfx('tok', 0.5); burst(h.o.getWorldPosition(new T.Vector3()).setY(FY), off ? C.red : C.white, 7); }
     h.pop = Math.max(0, h.pop - real * 2.6); h.t.position.y = still ? 0 : Math.sin(h.pop * Math.PI) * 0.45; const z = (off ? 0.86 : 1) * (1 + Math.sin(h.pop * Math.PI) * 0.18); h.t.scale.setScalar(z);
     { // the shadow stays flat on the table and slides away from the lamp by the whole height, a hop included
-      const lift = Math.max(0, h.o.position.y - FY) / fs, up = lift + h.t.position.y, q = h.o.quaternion.clone().invert(); h.u.scale.setScalar(z);
+      const lift = Math.max(0, h.o.position.y - FY) / hs1, up = lift + h.t.position.y, q = h.o.quaternion.clone().invert(); h.u.scale.setScalar(z);
       h.t.castShadow = up > .1; h.u.visible = !h.t.castShadow; // up in the air the lamp's own shadow is clean, and it never doubles with the crumbs' shadows
       h.u.position.set(.055 + up * .45, .006 - lift, -.044 - up * .36).applyQuaternion(q); h.u.quaternion.setFromAxisAngle(cam.up, h.o.rotation.y + h.t.rotation.y).premultiply(q); }
   });
