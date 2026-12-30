@@ -341,7 +341,8 @@ h4.nm{display:flex;align-items:center;gap:6px}h4.nm .sym{width:21px;height:21px;
 #ff{position:fixed;inset:0;z-index:6;pointer-events:none;overflow:hidden}#ff div{position:absolute;left:50%;top:15%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:8px;color:var(--ink)}#ff svg{width:112px;height:auto;fill:currentColor}#ff b{font-size:17px;font-weight:800}#ff path{animation:ffa .36s linear infinite}#ff path+path{animation-delay:.12s}#ff i{position:absolute;left:0;width:34%;height:3px;border-radius:2px;background:var(--ink);opacity:.16;animation:ffl .42s linear infinite}#ff i:nth-child(1){top:12%}#ff i:nth-child(2){top:31%;animation-delay:-.17s}#ff i:nth-child(3){top:47%;animation-delay:-.31s}#ff i:nth-child(4){top:62%;animation-delay:-.08s}#ff i:nth-child(5){top:76%;animation-delay:-.25s}#ff i:nth-child(6){top:90%;animation-delay:-.36s}#ff.calm i{display:none}#ff.calm path{animation:none}@keyframes ffa{0%,100%{opacity:1}50%{opacity:.35}}@keyframes ffl{from{transform:translateX(-110%)}to{transform:translateX(400%)}}
 #nets{left:50%;top:50%;transform:translate(-50%,-50%);background:var(--ink);color:var(--paper);font-weight:700;padding:10px 18px;border-radius:10px;z-index:9}#nets:empty{display:none}
 #pz{position:fixed;top:118px;left:max(16px,calc(var(--vw) * 2));width:44px;height:44px;border:0;padding:0;background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer;z-index:3}#pz svg{width:30px;height:30px;transition:transform .15s}#pz:hover svg{transform:scale(1.12)}#pz:focus-visible{outline:3px solid var(--red);border-radius:10px}body.floor #pz{top:max(16px,calc(var(--vw) * 2))}body.t #pz,body:has(#ov.dim) #pz,body.t #mate,body:has(#ov.dim) #mate{display:none}
-#mate{position:fixed;top:170px;left:max(16px,calc(var(--vw) * 2));display:flex;align-items:center;gap:8px;z-index:3;pointer-events:none}#mate:empty{display:none}body.floor #mate{top:calc(max(16px,calc(var(--vw) * 2)) + 54px)}#mate img{width:44px;height:50px;object-fit:contain;display:block}#mate span{display:flex;flex-wrap:wrap;gap:3px;max-width:105px}#mate i{width:18px;height:18px}#mate svg{display:block;width:100%;height:100%;fill:var(--red)}#mate i.e svg{fill:rgba(0,0,0,.14)}#mate.dn img{transform:rotate(90deg)}
+#mate{position:fixed;top:170px;left:max(16px,calc(var(--vw) * 2));display:flex;align-items:center;gap:8px;z-index:3;pointer-events:none}#mate:empty{display:none}body.floor #mate{top:calc(max(16px,calc(var(--vw) * 2)) + 54px)}#mate img{width:44px;height:50px;object-fit:contain;display:block}#mate span{display:flex;flex-wrap:wrap;gap:3px;max-width:105px}#mate i{width:18px;height:18px}#mate svg{display:block;width:100%;height:100%;fill:var(--red)}#mate i.e svg{fill:rgba(0,0,0,.14)}#mate.dn img{transform:rotate(90deg)}#mate:not(:empty){pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}#mate img{pointer-events:none}@media(max-width:600px){body.tall #mate{gap:4px}body.tall #mate span{gap:2px;max-width:46px}body.tall #mate i{width:14px;height:14px}}
+#aug em .eb{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;background:var(--c)}#aug em{position:relative}#aug .gx{position:absolute;inset:0;display:flex;align-items:flex-end}#aug .gx.gx *{pointer-events:none}#aug.gl .sy:hover{z-index:2}#aug.gl .gx{filter:drop-shadow(2px 0 rgba(0,214,255,.6)) drop-shadow(-2px 0 rgba(255,36,92,.55))}#aug.gl.hit .gx{filter:drop-shadow(6px 0 rgba(0,214,255,.8)) drop-shadow(-6px 0 rgba(255,36,92,.75));animation:glt .16s steps(1) infinite}#aug.gl.hit .sy:nth-child(even) .gx{animation-delay:-.07s}@keyframes glt{0%{transform:translateX(-7px);clip-path:inset(0 -20px 62% -20px)}25%{transform:translateX(6px) skewX(-9deg);clip-path:inset(30% -20px 18% -20px)}50%{transform:translateX(-3px);clip-path:inset(0 -20px 0 -20px)}75%{transform:translateX(8px);clip-path:inset(52% -20px 0 -20px)}}
 .end{width:min(440px,calc(var(--vw) * 100 - 32px));box-sizing:border-box;background:#fbfaf7;border-radius:24px;box-shadow:0 6px 0 #cfccc4;padding:22px 24px 24px;animation:endc .34s cubic-bezier(.2,.8,.3,1)}@keyframes endc{from{opacity:0;transform:translateY(26px)}}
 .end .hd{display:flex;align-items:flex-end;justify-content:center;gap:22px}.end.co .hd{justify-content:space-between}.end .pw{width:96px;display:grid;justify-items:center;gap:4px;font-size:14px;font-weight:800;color:var(--ink)}.end .pw img{height:96px;width:96px;object-fit:contain;box-sizing:border-box;padding:4px 0 8px;display:block;border-radius:16px;background:#dcd9d2}.end .pw:first-child img{background:#bfd2f4}.end .pw:last-child img{transform:scaleX(-1)}
 .end .rd{display:grid;justify-items:center;align-self:center;font-size:14px;font-weight:700;color:var(--soft)}#ov .end h2{color:var(--ink);font-size:76px;font-weight:900;line-height:.98}.end .rd em{font-style:normal;font-size:12px;font-weight:800;color:#fff;background:#2f6fdb;border-radius:20px;padding:4px 11px;margin-top:5px}
@@ -366,7 +367,7 @@ h4.nm{display:flex;align-items:center;gap:6px}h4.nm .sym{width:21px;height:21px;
 #aug .sy{position:relative;display:flex;align-items:flex-end;height:52px;cursor:default}#aug em{order:1;margin-right:-24px;z-index:1;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;flex:none;pointer-events:auto}#aug em .sym{width:30px;height:30px;color:#fdfcf9!important}#aug .up em{animation:aup .5s ease-out;transform-origin:50% 100%}
 #aug .ga{order:2;display:flex}#aug .z{display:block;height:24px;padding-top:10px;box-sizing:border-box;pointer-events:auto}#aug .zw{position:relative;display:block;text-decoration:none}#aug .zn{position:absolute;right:4px;bottom:-13px;font-style:normal;font-size:11px;font-weight:800;line-height:1;color:#b4b0a8;pointer-events:none;font-variant-numeric:tabular-nums;opacity:0;transition:opacity .12s}#aug .sy:hover .zn{opacity:1}#aug .z svg{display:block;height:14px;overflow:visible;transition:filter .12s}#aug .z:hover svg{filter:brightness(.86)}#aug .z path:first-child{opacity:.24}
 #aug .ct{position:absolute;left:55px;bottom:18px;font-size:21px;font-weight:800;line-height:1;color:var(--ink);pointer-events:none;font-variant-numeric:tabular-nums}.ct small{font-size:14px;font-weight:700;color:#918d85;margin-left:3px}
-#aug .tp{position:absolute;right:calc(100% + 12px);top:50%;transform:translate(6px,-50%);width:max-content;background:#faf8f3;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.18);padding:10px 14px;opacity:0;pointer-events:none;transition:opacity .12s,transform .16s;font-style:normal;font-size:14px;font-weight:600;line-height:1.4;color:#77746f}#aug .tp.got{color:var(--ink)}#aug .tp i{font-style:normal}#aug .tp b{display:block;color:var(--ink);font-size:15px;font-weight:800}#aug em:hover .tp,#aug .z:hover .tp{opacity:1;transform:translate(0,-50%)}
+#aug .tp{position:absolute;right:calc(100% + 12px);top:50%;transform:translate(6px,-50%);width:max-content;background:#faf8f3;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.18);padding:10px 14px;opacity:0;pointer-events:none;transition:opacity .12s,transform .16s;font-style:normal;font-size:14px;font-weight:600;line-height:1.4;color:#77746f}#aug .tp.got{color:var(--ink)}#aug .tp i{font-style:normal}#aug .tp b{display:block;color:var(--ink);font-size:15px;font-weight:800}#aug em:hover~.t0{opacity:1;transform:translate(0,-50%)}#aug .sy:has(.z:nth-child(1):hover)>.t1,#aug .sy:has(.z:nth-child(2):hover)>.t2,#aug .sy:has(.z:nth-child(3):hover)>.t3{opacity:1;transform:translate(0,-50%)}
 @media(max-width:440px){#aug,body.floor #aug{top:88px;right:12px;gap:15px;zoom:.9}}
 body{transition:opacity .22s}body.boot{opacity:0}
 #ov.title{z-index:2}#ov.title:has(.go){background:none}
@@ -403,7 +404,7 @@ body.paused #aug,body.paused #track{opacity:0!important;pointer-events:none}
 #ov.lite h2{font-weight:900}#ov.lite .go{margin-top:26px}
 .sets{display:flex;justify-content:center;gap:10px;margin-top:26px}.sets button{width:72px;border:0;background:none;color:var(--ink);cursor:pointer;display:grid;justify-items:center;gap:5px;padding:8px 0;font:600 12px Pretendard,sans-serif}.sets span{color:var(--soft)}.sets svg{width:26px;height:26px;stroke-width:1.900;transition:transform .14s}.sets button:hover svg{transform:translateY(-2px)}.sets .off svg{opacity:.28}.sets .off span{text-decoration:line-through;opacity:.6}
 @media(max-width:560px){.duo img{height:92px}.code i{width:44px}}
-@media(max-width:600px){#aug,body.floor #aug{top:96px;right:18px;gap:17px;zoom:.9}}@media(max-width:600px){body.tall #aug{top:100px;gap:15px 14px;zoom:.86;grid-template-columns:auto auto;direction:rtl}body.tall #aug>*{direction:ltr}body.lifted #aug{opacity:0;pointer-events:none}body.tall #aug .tp{right:0;top:calc(100% + 10px);transform:translate(0,-6px)}body.tall #aug em:hover .tp,body.tall #aug .z:hover .tp{transform:none}}
+@media(max-width:600px){#aug,body.floor #aug{top:96px;right:18px;gap:17px;zoom:.9}}@media(max-width:600px){body.tall #aug{top:100px;gap:15px 14px;zoom:.86;grid-template-columns:auto auto;direction:rtl}body.tall #aug>*{direction:ltr}body.lifted #aug{opacity:0;pointer-events:none}body.tall #aug .tp{right:0;top:calc(100% + 10px);transform:translate(0,-6px)}body.tall #aug em:hover~.t0{transform:none}body.tall #aug .sy:has(.z:nth-child(1):hover)>.t1,body.tall #aug .sy:has(.z:nth-child(2):hover)>.t2,body.tall #aug .sy:has(.z:nth-child(3):hover)>.t3{transform:none}}
 #ov .box{position:relative}#ov .hardp{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin:14px 0 0;display:flex;gap:18px;white-space:nowrap;font-size:14px;font-weight:600;color:var(--soft)}#ov .hardp b{color:var(--red);font-size:17px;font-weight:900}#ov.net .hardp{top:calc(100% - 22px)}
 .wares button .upw{position:absolute;top:-5px;right:-5px;width:26px;height:26px;fill:#1c1c1f;stroke:#faf8f3;stroke-width:5px;stroke-linejoin:round;paint-order:stroke;overflow:visible;pointer-events:none}.nm .l2,.nm .l3{--a:#7f858d;--b:#d3d8de;color:transparent;-webkit-background-clip:text;background-clip:text;background-image:linear-gradient(105deg,var(--a) 44%,var(--b) 50%,var(--a) 56%);background-size:300% 100%;background-position:100% 0;animation:glint 2.6s ease-in-out infinite}.nm .l3{--a:#c58a0a;--b:#ffe08a}@keyframes glint{55%,100%{background-position:0% 0}}
 
@@ -1212,6 +1213,14 @@ const $en = {
   "나": "You",
   "<em>새 최고 기록</em>": "<em>New best</em>",
   "팀원": "Teammate",
+  "멀티에서 팀원 카드 보기": "See your partner's cards in co-op",
+  "멀티에서 팀원이 어떤 카드와 시너지를 모았는지 언제든 볼 수 있습니다.": "In co-op you can now check your partner's cards and synergies at any time.",
+  "Tab을 누르고 있으면 내 카드와 시너지 자리에 팀원 것이 보입니다. 팀원 카드의 설명도 읽을 수 있습니다.": "Hold Tab to see your partner's cards and synergies in place of your own. You can read their cards too.",
+  "휴대폰에서는 카드 옆 표시나 팀원 말을 한 번 터치하면 보이고, 움직이거나 빈 곳을 터치하면 돌아옵니다.": "On phones, tap the label by the cards or your partner's pawn. Move or tap an empty spot to go back.",
+  "휴대폰에서도 전투 중에 카드를 꾹 누르면 설명이 나옵니다.": "On phones, hold a card during a fight to read it.",
+  "좁은 휴대폰 화면에서 팀원 하트가 시너지에 가려지던 문제를 고쳤습니다.": "Fixed your partner's hearts hiding behind the synergies on narrow phones.",
+  "팀원 카드": "Partner's cards",
+  "터치": "Tap",
   "<b>$0</b>처치": "<b>$0</b>Kills",
   "<b>$0:$1</b>시간": "<b>$0:$1</b>Time",
   "<b>$0</b>최고 기록": "<b>$0</b>Best",
@@ -4015,7 +4024,7 @@ function grant(c, paid = 0){
   if (!mine()) cardFrom = null;
   if (c === MEND){ heal(2); sfx('clear'); return; }
   if (owned(c.id)){ if (!canUp(c.id)) return; // the same card once more: it goes up a level
-    const l = game.lvs[c.id] = lev(c.id) + 1, k = mine() && cards3.get(c.id); game.paid[c.id] = (game.paid[c.id] || 0) + (paid || Math.round(cardPrice())); recalc(); swell(); cardFrom = null; sfx('clear'); ripple(P.x, P.z);
+    const l = game.lvs[c.id] = lev(c.id) + 1, k = mine() && !peek && cards3.get(c.id); game.paid[c.id] = (game.paid[c.id] || 0) + (paid || Math.round(cardPrice())); recalc(); swell(); cardFrom = null; sfx('clear'); ripple(P.x, P.z);
     if (k){ k.spin = 1; k.u.uSheen.value = -.4; burst(k.o.getWorldPosition(new T.Vector3()), GOLD1, 8 + l * 5); } ui(); return; }
   game.lvs[c.id] = 1; game.hand.push(c.id); game.peak++; game.paid[c.id] = paid || Math.round(cardPrice()); const was = aug.t.slice(); recalc(); swell();
   sfx('clear'); ripple(P.x, P.z); augNews(was); ui();
@@ -4049,7 +4058,7 @@ function augNews(was){ if (mine()) aug.t.forEach((t, s) => { if (t > was[s]){ au
 function dropCard(id){ if (id === 'seed') game.sprout = 0; delete game.lvs[id]; game.hand = game.hand.filter(k => k !== id); recalc(); ui(); }
 function flipCard(id){
   if (game.state !== 'rest' || symsOf(id).length < 2) return false;
-  const was = aug.t.slice(); game.face[id] = (game.face[id] || 0) ? 0 : 1; game.hand = [id].concat(game.hand.filter(k => k !== id)); const c = mine() && cards3.get(id); if (c) c.spin = 1;
+  const was = aug.t.slice(); game.face[id] = (game.face[id] || 0) ? 0 : 1; game.hand = [id].concat(game.hand.filter(k => k !== id)); const c = mine() && !peek && cards3.get(id); if (c) c.spin = 1;
   recalc(); sfx('tok', 0.6); augNews(was); ui(); return true;
 }
 function sellCard(id){
@@ -5181,9 +5190,12 @@ function ui(){
   $('hearts').innerHTML = hs(P);
   { const o = coop && game.state !== 'title' && mate(me()), t = o ? `${piecePic(o === H1 ? 'hero' : 'mate')}<span>${hs({hp: o.st.down ? 0 : o.st.hp, max: o.st.max})}</span>` : '', el = $('mate'); if (el.h !== t) el.innerHTML = el.h = t; el.classList.toggle('dn', !!(o && o.st.down)); }
   $('bl').innerHTML = game.sym ? game.hand.map(id => `<span class="rl" data-id="${id}" style="background:${symsOf(id).length > 1 ? `linear-gradient(163deg,${SYM[symOf(id)].c} 50%,${SYM[symsOf(id).find(q => q !== symOf(id))].c} 50%)` : symsOf(id).length ? SYM[symOf(id)].c : HOT}">${iconSVG(id)}</span>`).join('') : '';
-  const ah = game.sym ? SYM.map((q, i) => { const n = aug.n[i], t = aug.t[i]; return n ? `<div class="sy${performance.now() - augUp[i] < 700 && augUp[i] ? ' up' : ''}"><em style="background:${q.c}">${symSVG(i)}<span class="tp got"><b style="color:${q.c}">${q.n}</b>${q.w}</span></em><span class="ga">${q.k.map((need, j) => `<span class="z${j < t ? ' got' : ''}" style="color:${q.c}"><u class="zw"><i class="zn">${need}</i>${gauge(i, j)}</u><span class="tp${j < t ? ' got' : ''}"><b><i style="color:${q.c}">${q.n}</i> ${lo($t`${need}장 이상`)}</b>${q.w} ${q.s(q.v[j + 1])}</span></span>`).join('')}</span>${ofN(Math.min(n, symTop(i)), symTop(i))}</div>` : ''; }).join('') : '';
-  if ($('aug').h !== ah) $('aug').innerHTML = $('aug').h = ah;
+  withH(seenH(), augUI);
   if (!$('gold').querySelector('svg')) $('gold').firstChild.innerHTML = iconSVG('coin');
+}
+function augUI(){ // each row is laid out twice: a clear one that feels the mouse and holds still, and the picture (.gx) over it, which tears as one piece
+  const ah = game.sym ? SYM.map((q, i) => { const n = aug.n[i], t = aug.t[i]; return n ? `<div class="sy${!peek && performance.now() - augUp[i] < 700 && augUp[i] ? ' up' : ''}"><em></em><span class="ga">${q.k.map((_, j) => `<span class="z"><u class="zw" style="width:${GA[gaugeP(i, j)][0]}px;height:14px"></u></span>`).join('')}</span><div class="gx"><em style="--c:${q.c}"><u class="eb">${symSVG(i)}</u></em><span class="ga">${q.k.map((need, j) => `<span class="z${j < t ? ' got' : ''}" style="color:${q.c}"><u class="zw"><i class="zn">${need}</i>${gauge(i, j)}</u></span>`).join('')}</span>${ofN(Math.min(n, symTop(i)), symTop(i))}</div><span class="tp t0 got"><b style="color:${q.c}">${q.n}</b>${q.w}</span>${q.k.map((need, j) => `<span class="tp t${j + 1}${j < t ? ' got' : ''}"><b><i style="color:${q.c}">${q.n}</i> ${lo($t`${need}장 이상`)}</b>${q.w} ${q.s(q.v[j + 1])}</span>`).join('')}</div>` : ''; }).join('') : '';
+  if ($('aug').h !== ah) $('aug').innerHTML = $('aug').h = ah;
 }
 const decor = [];
 function setDecor(on){
@@ -5221,7 +5233,8 @@ const isMet = k => met.has(k), DEX = [ // name, and one entry for each thing: is
   [$t('카드'), () => [...ITEMS].sort((a, b) => kindOf(a.id) - kindOf(b.id)).map(t => ({ok: !LOCK.includes(t.id) || opened.includes(t.id), card: t, n: t.name, d: allText(t).replace(/ \/ /g, '\u00a0/\u00a0')}))]
 ];
 // the newest on top: version, day, headline, a few words from us, then the changes by subject
-const VER = '1.5.13', PATCH = [
+const VER = '1.5.14', PATCH = [
+  {v: '1.5.14', d: '2026.12.30', h: $t("멀티에서 팀원 카드 보기"), p: [$t("멀티에서 팀원이 어떤 카드와 시너지를 모았는지 언제든 볼 수 있습니다.")], l: [[$t("멀티"), [$t("Tab을 누르고 있으면 내 카드와 시너지 자리에 팀원 것이 보입니다. 팀원 카드의 설명도 읽을 수 있습니다."), $t("휴대폰에서는 카드 옆 표시나 팀원 말을 한 번 터치하면 보이고, 움직이거나 빈 곳을 터치하면 돌아옵니다.")]], [$t('카드'), [$t("휴대폰에서도 전투 중에 카드를 꾹 누르면 설명이 나옵니다.")]], [$t("고친 것"), [$t("좁은 휴대폰 화면에서 팀원 하트가 시너지에 가려지던 문제를 고쳤습니다.")]]]},
   {v: '1.5.13', d: '2026.12.30', h: $t("라운드마다 다른 적을 만납니다"), p: [$t("같은 라운드라도 적의 조합이 판마다 달라집니다. 폰이 떼로 몰려오거나 강한 적만 나오는 특별한 라운드도 생겼습니다. 과부하 카드도 더 강해졌습니다.")], l: [[$t('카드'), [$t("새 카드 시간의 태엽: 라운드를 10 / 12.5 / 15% 확률로 건너뜁니다 (보스 라운드 제외)"), $t("과부하 카드가 첫 번째 상점에도 나옵니다."), $t("유리 검: 라운드마다 첫 베기 피해 3배 → 4배"), $t("저주받은 왕관: 최대 체력 +2 → +4"), $t("판도라의 상자: 폭발 피해 3 → 4"), $t("크로노스의 모래시계: 적이 멈추는 시간 0.7 / 0.9 / 1.2초 → 0.5 / 0.75 / 1초"), $t("현상수배지를 없앴습니다.")]], [$t('적'), [$t("나이트 옆에 붙으면 바로 달아나지 않고 잠깐 머뭇거립니다."), $t("적의 피해가 늘기 시작하는 라운드: 15 → 18"), $t("보스를 뺀 적의 체력이 라운드마다 덜 늘어납니다. 20라운드 폰은 14 → 12, 퀸은 43 → 36")]], [$t("멀티"), [$t("멀티도 5×5 보드에서 시작합니다. 대신 보드가 훨씬 빨리, 더 크게 넓어집니다.")]], [$t("바위의 검"), [$t("바위에 꽂힌 검이 뽑힐 확률: 30 / 35 / 40% → 40 / 45 / 50%")]], [$t('마법'), [$t("마법 피해는 기본 공격을 제외한 모든 피해입니다. 대마법사의 구슬이 이제 화상, 펜리르의 사슬, 같은 편이 된 적의 공격에도 적용됩니다.")]], [$t("고친 것"), [$t("멀티에서 두 사람의 다음 방이 서로 어긋날 수 있던 문제를 고쳤습니다."), $t("휴대폰 화면이 더 선명합니다. 한 번 흐려지면 돌아오지 않던 문제도 고쳤습니다.")]]]},
   {v: '1.5.12', d: '2026.12.29', h: $t("한 번 누르면 한 가지만"), p: [$t("동료를 살리다가 보스 유물까지 집어 버리던 문제를 고쳤습니다. 후반의 적과 멀티의 적도 조금 덜 버겁게 바꿨습니다.")], l: [[$t('적'), [$t("보스를 뺀 적의 체력이 라운드마다 덜 늘어납니다. 20라운드 폰은 16 → 14, 퀸은 47 → 43"), $t("멀티에서 나오는 적의 수: 혼자 할 때의 약 2배 → 약 1.75배")]], [$t("고친 것"), [$t("Space를 꾹 눌러 동료를 살리면 옆에 있던 보스 유물까지 바로 집던 문제를 고쳤습니다."), $t("쉬는 방에서는 Space를 한 번 누를 때마다 한 가지만 합니다. 전투 중에는 전처럼 꾹 눌러 계속 벨 수 있습니다."), $t("휴대폰에서 쓰러진 팀원 옆에 있으면 움직일 수 없던 문제를 고쳤습니다.")]]]},
   {v: '1.5.11', d: '2026.12.29', h: $t("최고 기록을 메인 화면에서"), p: [$t("메인 화면에서 최고 기록을 바로 볼 수 있습니다. 카드와 전투도 함께 다듬었습니다.")], l: [[$t("카드"), [$t("저주받은 왕관: 맞으면 가까운 적 3명 → 모든 적에게 최대 체력만큼 피해"), $t("메두사의 머리: 맞으면 모든 적이 멈추는 시간 1.5 / 2 / 2.5초 → 0.5 / 0.75 / 1초"), $t("수집가의 앨범: 카드를 얻거나 강화할 때마다 판매가 +1 / 1.5 / 2 → +2 / 3 / 4")]], [$t("전투"), [$t("한 칸 이동하는 시간: 0.2초 → 0.22초"), $t("크게 휩쓰는 광선이 더 빨라집니다. 한 번 휩쓰는 시간 1.9초 → 1.6초, 분노하면 1.6초 → 1.35초")]], [$t("컵 고르기"), [$t("컵을 더 많이, 더 빠르게 섞습니다. 섞는 횟수 5 / 8번 → 7 / 10번"), $t("보석을 찾으면 받는 금화: 25 / 40 → 20 / 30 (라운드가 오를수록 늘어나는 것은 그대로)")]], [$t("메인 화면"), [$t("보드 옆에 최고 기록이 나옵니다. 하드를 고르면 하드 기록이 나오고, 하드 기록은 이번 버전부터 쌓입니다.")]]]},
@@ -5413,7 +5426,7 @@ function reset(){
   if (coop){ Object.assign(H2.st, {x: 6, z: 6, fx: 0, fz: 1, hp: 5, max: 5, inv: 0, anim: null, cd: 0, dcd: 0, q: null, guard: 0, guards: 0, spin: 0, blink: 0, crown: 0, crowned: false, dead: false}); H2.swing = null; H2.pg.position.copy(tpos(6, 6)); H2.pg.visible = H2.blob.visible = true; }
   else { H2.pg.visible = H2.blob.visible = false; H2.st.x = H2.st.z = -9; }
   Object.assign(game, {wave: 0, kills: 0, score: 0, shopIn: 2, shops: 0, combo: 0, comboT: 0, queue: [], won: false, mod: null, next: null, used: {}, maxCombo: 0, time: 0, lastRoom: '', mix: '', ff: 0, fast: false}); $('ff')?.remove();
-  clearFx(); for (const k in cardT){ cardT[k].dispose(); delete cardT[k]; } for (const [id, c] of cards3){ fl3.remove(c.o); cards3.delete(id); }
+  clearFx(); for (const k in cardT){ cardT[k].dispose(); delete cardT[k]; } peek = false; for (const m of [cards3, stash]){ m.forEach(c => fl3.remove(c.o)); m.clear(); }
   (net ? net.cards : [myCards(), {}]).forEach((c, i) => { const q = cardsIn(c), v = (i ? H2 : H1).kit.v; v.open = q.o; v.fresh = q.f; });
   dealColors(); H2.kit.v.sym = JSON.parse(JSON.stringify(game.sym)); dealBosses(); heroes().forEach(h => withH(h, () => { Object.assign(P, {ward: 0, stay: 0, shellUp: false, purse: 0, load: 0, whole: true, slid: 0, beats: 0, trod: 0, dawn: clock + 10, riposte: false, hoT: 0}); recalc(); }));
   $('ov').innerHTML = ''; $('ov').className = ''; seen.clear();
@@ -5449,6 +5462,10 @@ function stepWalk(){
   if (now < walkT || st.q || (a && (a === walkA || (1 - a.t) * a.dur > lead))) return;
   walkA = a; walkT = now + 33 + (net ? lead * 1000 : 0); cmd('m', ...walk[walk.length - 1].d);
 }
+addEventListener('keyup', e => { if (e.key === 'Tab') peekK = false; }); addEventListener('blur', () => { peekK = false; });
+function holdPeek(e){ if (e.pointerType === 'touch'){ peekK = !peekK; return; } peekK = true; for (const q of ['pointerup', 'pointercancel']) addEventListener(q, function f(u){ if (u.pointerId !== e.pointerId) return; peekK = false; removeEventListener(q, f); }); } // a mouse holds the partner's pawn or the label by the cards like Tab; a finger taps it once and it stays until the next move, or a tap on anything but a card
+addEventListener('pointerdown', e => { if (peekK && e.pointerType === 'touch' && e.target !== R.domElement && !(e.target.closest && e.target.closest('#mate,#aug'))) peekK = false; }, true);
+$('mate').addEventListener('pointerdown', e => { e.preventDefault(); holdPeek(e); }); $('mate').addEventListener('contextmenu', e => e.preventDefault());
 var heldK = null;
 addEventListener('keyup', e => {
   const k = e.key.toLowerCase(); if (!heldK || heldK.k !== k) return;
@@ -5469,6 +5486,7 @@ addEventListener('keydown', e => {
     else if (menu === 'codex'){ if (k.startsWith('arrow')) e.preventDefault(); dexKey(k); }
     else if (menu === 'ach'){ const d = {a: -1, arrowleft: -1, d: 1, arrowright: 1}[k]; if (d){ e.preventDefault(); achTurn(d); } }
     else if (!menu){ const d = {a: -1, arrowleft: -1, d: 1, arrowright: 1}[k]; if (d){ e.preventDefault(); pickMode(mode + d); } else if ((k === ' ' || k === 'enter') && !e.target.closest('.tools,#ach,#bk') && !(k === 'enter' && e.target.id === 'flip')){ e.preventDefault(); if (!e.repeat) playMode(); } } return; }
+  if (k === 'tab' && coop && game.state !== 'over'){ e.preventDefault(); if (!e.altKey) peekK = true; return; }
   if (room && room.open && k >= '1' && k <= '9' && k.length === 1){ const i = +k - 1; if (i < room.goods.length){ if (room.sel === i) cmd('u', i); else { room.sel = i; sfx('tick'); } } return; }
   if (DIRS[k]){ e.preventDefault(); if (!walk.some(q => q.c === e.code)){ walk.push({c: e.code, d: DIRS[k]}); walkT = performance.now() + HOLD; walkA = null; } if (!e.repeat) cmd('m', ...DIRS[k]); }
   else if (k === ' ' || k === 'j'){ e.preventDefault(); swingCmd(e.repeat); }
@@ -5492,6 +5510,7 @@ R.domElement.addEventListener('pointerdown', e => {
   const r = R.domElement.getBoundingClientRect();
   mp.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
   ray3.setFromCamera(mp, cam); ray3.ray.origin.addScaledVector(ray3.ray.direction, -40);
+  if (onTag(e)){ e.preventDefault(); return holdPeek(e); }
   if (e.pointerType === 'mouse'){
     // mouse: left click slashes, same as Space
     if (game.state === 'title' || game.paused || cardClick(e) || e.button !== 0) return;
@@ -5501,11 +5520,17 @@ R.domElement.addEventListener('pointerdown', e => {
   }
   // a finger: a swipe is one step, a tap is a slash, nothing else on the screen
   e.preventDefault(); if (touch || game.paused || game.state === 'over') return;
-  const hit = ray3.intersectObjects(tiles)[0], t = touch = {id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, tile: hit && hit.object.userData, card: game.state === 'rest' && tutCan('f') ? nearCard(e) : null, was: hoverId};
-  hideTip(); if (t.card){ hoverId = t.card; t.timer = setTimeout(() => { if (touch !== t || t.moved || game.state !== 'rest' || !tutCan('x')) return; t.hold = true; sellHold = {id: t.card, t: .22}; sfx('tick'); }, 220); }
-  else if (net) t.timer = setTimeout(() => { if (touch !== t || t.moved || game.paused || !helping(me())) return; t.help = true; swingCmd(); }, 160); // a finger that stays put beside a fallen partner lifts them up; one that swipes still walks
+  const hit = ray3.intersectObjects(tiles)[0], t = touch = {id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, tile: hit && hit.object.userData, card: !peek && game.state === 'rest' && tutCan('f') ? nearCard(e) : null, was: hoverId, pk: peek ? nearCard(e) || 1 : 0};
+  if (t.pk && t.pk !== 1){ hideTip(); hoverId = t.pk; return; } // the partner's card: only read
+  const read = !tut && game.state !== 'rest' ? nearCard(e) : null, look = () => { if (read && touch === t && !t.moved) t.timer = setTimeout(() => { if (touch !== t || t.moved || game.paused) return; t.look = true; hoverId = read; }, net ? 90 : 250); }; // in a fight a finger held on a card reads it, a quick tap there is still a slash
+  hideTip(); if (t.card){ hoverId = t.card; t.timer = setTimeout(() => { if (touch !== t || t.moved || peek || game.state !== 'rest' || !tutCan('x')) return; t.hold = true; sellHold = {id: t.card, t: .22}; sfx('tick'); }, 220); }
+  else if (net) t.timer = setTimeout(() => { if (touch !== t || t.moved || game.paused || !helping(me())) return void look(); t.help = true; swingCmd(); }, 160); else look(); // a finger that stays put beside a fallen partner lifts them up; one that swipes still walks
 });
 let touch = null;
+function onTag(e){ // the label is small, so a finger beside it counts too, unless it is on a card
+  if (!peekP.visible || game.paused) return false; if (ray3.intersectObject(peekP).length) return true; if (e.pointerType !== 'touch' || cardUnder(e)) return false;
+  const v = peekP.getWorldPosition(new T.Vector3()).project(cam), b = R.domElement.getBoundingClientRect(); return Math.abs(b.left + (v.x + 1) / 2 * b.width - e.clientX) < 34 && Math.abs(b.top + (1 - v.y) / 2 * b.height - e.clientY) < 24;
+}
 function nearCard(e){ // fingers are wide: a card within 14px counts
   for (const [x, y] of [[0, 0], [14, 0], [-14, 0], [0, 14], [0, -14]]){ const id = cardUnder({clientX: e.clientX + x, clientY: e.clientY + y}); if (id) return id; }
   return null;
@@ -5534,11 +5559,11 @@ addEventListener('pointermove', e => {
   if (!touch || e.pointerId !== touch.id || touch.moved) return; const dx = e.clientX - touch.x, dy = e.clientY - touch.y, far = Math.hypot(dx, dy);
   if (touch.hold){ if (far > 70){ touch.moved = true; hideTip(); } return; }
   // a resting finger drifts a little, so letting go of a rescue takes a longer swipe
-  if (far < (touch.help ? 48 : 26)) return; clearTimeout(touch.timer); if (touch.help) endHold(); if (touch.card) hideTip(); touch.moved = true; cmd('m', ...swipeDir(dx, dy));
+  if (far < (touch.help ? 48 : 26)) return; clearTimeout(touch.timer); if (touch.help) endHold(); if (touch.card || touch.look) hideTip(); touch.moved = true; if (touch.pk) peekK = false; cmd('m', ...swipeDir(dx, dy));
 });
 addEventListener('pointerup', e => {
-  if (!touch || e.pointerId !== touch.id) return; const t = touch; touch = null; clearTimeout(t.timer); if (t.moved || t.help || game.paused) return;
-  if (t.card){ hoverId = t.card; if (!t.hold && t.was === t.card) cmd('f', t.card); return; } // first tap reads the card, the next one changes its colour
+  if (!touch || e.pointerId !== touch.id) return; const t = touch; touch = null; clearTimeout(t.timer); if (t.pk){ if (t.pk !== 1 || t.moved) return; peekK = false; if (game.state === 'rest' && !t.help) return; } if (t.look) return void hideTip(); if (t.moved || t.help || game.paused) return;
+  if (t.card){ hoverId = t.card; if (!t.hold && !peek && t.was === t.card) cmd('f', t.card); return; } // first tap reads the card, the next one changes its colour
   if (room && room.open && !tut) return void shutShop();
   if (t.was && game.state === 'rest') return; // that tap only put the card's text away
   tapSlash(t.tile);
@@ -5803,6 +5828,35 @@ const handC = mkCanvas(256, 128), handTx = canvasTex(handC[0]), handP = flatPlan
 
 // relics: cards laid along the board; hover reads them
 let pileOrder = [], cardFrom = null; const sold3 = [];
+// Tab held in co-op: the cards and synergies on this screen are the partner's, torn like a bad signal. Only the picture changes, never the shared game
+let glOn = false, peek = false, peekK = false, stashPile = [], glT = 0; const stash = new Map();
+const seenH = () => peek && mate(me()) || me();
+function setPeek(on){
+  if (on === peek) return; peek = on; if (touch && (touch.card || touch.look)){ clearTimeout(touch.timer); touch.moved = true; } hideTip(); cardFrom = null;
+  const a = [...cards3], b = [...stash]; cards3.clear(); stash.clear();
+  a.forEach(([id, c]) => { c.o.visible = false; stash.set(id, c); }); b.forEach(([id, c]) => { c.o.visible = true; cards3.set(id, c); }); [pileOrder, stashPile] = [stashPile, pileOrder];
+  withH(seenH(), () => { for (const [id, c] of cards3) if (!owned(id)){ fl3.remove(c.o); cards3.delete(id); } aug.n.forEach((n, i) => { gaugeV[i] = Math.min(symTop(i), n); }); });
+  glT = 0; glOn = true; ui(); sfx('tick');
+}
+// the key lies flat on the table at the right end of the cards, smaller than they are
+const peekC = mkCanvas(384, 256), peekTx = canvasTex(peekC[0]), PW = 1.15, peekP = flatPlane(PW, PW * 2 / 3, peekTx, Math.PI / 2); let peekV = ''; peekP.visible = false; fl3.add(peekP);
+function peekTag(real){
+  const o = coop && mate(me()), on = peekP.visible = !!o && ['wave', 'clear', 'rest'].includes(game.state) && !fd && !(room && room.warp) && !peek && o.kit.v.hand.length > 0; // out of the way while it is held
+  if (!on){ peekP.userData.set = 0; return; }
+  const v = [redF, touchOnly].join(); if (v !== peekV){ peekV = v; const g = peekC[1], key = touchOnly ? $t('터치') : 'Tab'; g.clearRect(0, 0, 384, 256); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '800 82px Pretendard, sans-serif';
+    const w = g.measureText(key).width + 56; g.fillStyle = redF ? '#2b0e0e' : '#3b3936'; g.beginPath(); g.roundRect(192 - w / 2, 8, w, 116, 26); g.fill(); g.fillStyle = '#faf8f3'; g.fillText(key, 192, 70); g.font = '800 82px Pretendard, sans-serif'; g.fillStyle = redF ? '#2b0e0e' : '#5e5c58'; g.fillText($t('팀원 카드'), 192, 188, 372); peekTx.needsUpdate = true; }
+  const n = Math.min(cardN, seenH().kit.v.hand.length), end = n * CW * cs * 1.06 / 2, w = PW * fs; let x, z;
+  if (tall) [x, z] = end + w + .1 < TW ? at2(end + w / 2 + .1, cardD) : at2(3.3 - w / 2, 5.55); // a full row leaves no room: beside the count then
+  else { x = edge.x1 + 1.9; z = edge.z1 - .05 + CW; cards3.forEach(c => { z = Math.min(z, c.o.position.z); }); z -= CW / 2 + .06 + PW / 2; } // the next place in the line of piles
+  peekP.position.y = FY + .004; peekP.rotation.y = tall ? -Math.PI / 4 : 0; peekP.scale.setScalar(fs); // turned the way the cards are
+  glide(peekP, x, z, Math.min(1, real * 12));
+}
+function stepPeek(real){
+  setPeek(peekK && coop && !fd && ['wave', 'clear', 'rest'].includes(game.state)); glT += real;
+  const wild = Math.max(0, 1 - glT / .32), jolt = peek && glT % 1.3 > 1.18 ? .5 : 0; // torn at the switch, then faint with a jolt now and then
+  uGl.value = still ? (peek ? .1 : 0) : Math.max(coop && glOn ? wild : 0, jolt, peek ? .1 : 0); uGt.value = still ? 0 : glT;
+  $('aug').classList.toggle('gl', uGl.value > 0); $('aug').classList.toggle('hit', uGl.value > .3); // only the pictures tear: what the mouse rests on and the words beside it hold still
+}
 const cards3 = new Map(), cardT = {}, cardSh = (() => { const [c, g] = mkCanvas(128, 176); g.fillStyle = '#000'; g.beginPath(); g.roundRect(2, 2, 124, 172, 16); g.fill(); return canvasTex(c); })();
 // an overload card runs hot: glowing orange that stirs a little, under circuit lines that hold still
 const WIRE = [[[96, 20], [96, 92], [146, 142], [146, 196]], [[192, 20], [192, 64], [222, 94], [222, 150]], [[292, 20], [292, 72], [338, 118], [338, 190]], [[20, 150], [56, 186], [56, 300], [92, 336]]].flatMap(w => [w, w.map(([x, y]) => [384 - x, 528 - y])]); // the lower half is the upper one turned round
@@ -5834,10 +5888,11 @@ document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="
 const cardImg = it => it.k === 'r' ? `<svg class="hot" viewBox="0 0 384 528" aria-hidden="true"><rect x="3" y="3" width="378" height="522" rx="46" fill="#fff0d2"/><rect x="20" y="20" width="344" height="488" rx="31" fill="url(#heat)"/><g clip-path="url(#hotin)"><rect class="sway" x="-300" y="-300" width="984" height="1128" fill="url(#hotlit)"/></g><g opacity="${FAINT}" fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" stroke="#fff0d2">${WIRED.map(d => `<path d="${d}"/>`).join('')}${ENDS.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="11" fill="#fff0d2" stroke="none"/>`).join('')}</g>${[[9, '#782800', .28], [0, '#fffdf6', 1]].map(([y, f, o]) => `<path transform="translate(61 ${133 + y}) scale(${262 / 512})" fill="${f}" opacity="${o}" d="${ICON_D[it.id]}"/>`).join('')}</svg>` : `<img src="${cardPic(it)}" alt="">`;
 const cardPic = it => { const t = cardTex(it); return t.url || (t.url = t.image.toDataURL()); };
 // a card can fill up with red stripes while it is being sold, and catch the light when it is picked up
+const uGl = {value: 0}, uGt = {value: 0}; // shared by every card: how torn the picture is, and its clock
 function cardSkin(m){
-  const u = m.userData.u = {uFill: {value: 0}, uSheen: {value: 9}, uHot: {value: 0}, uT: {value: 0}, uWire: {value: wireT}};
+  const u = m.userData.u = {uFill: {value: 0}, uSheen: {value: 9}, uHot: {value: 0}, uT: {value: 0}, uWire: {value: wireT}, uGl, uGt};
   m.onBeforeCompile = sh => { Object.assign(sh.uniforms, u);
-    sh.fragmentShader = 'uniform float uFill, uSheen, uHot, uT; uniform sampler2D uWire;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n if (uHot > 0.5){ float bare = 1.0 - smoothstep(0.42, 0.72, diffuseColor.b); vec2 q = vUv * vec2(3.0, 4.1); q += 0.5 * vec2(sin(q.y * 1.7 + uT * 1.3), cos(q.x * 1.9 - uT * 1.1)); float w = 0.5 + 0.5 * sin(q.x * 1.6 + q.y * 1.3 - uT * 1.7 + 1.3 * sin(q.y * 2.1 + uT)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0, 0.80, 0.32), bare * 0.62 * w * w * w); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.80, 0.20, 0.0), bare * 0.5 * (1.0 - w) * (1.0 - w)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0, 0.94, 0.824), bare * texture2D(uWire, vUv).a * 0.88); }\n if (vUv.y < uFill) diffuseColor.rgb = mix(vec3(0.925, 0.47, 0.465), vec3(0.985, 0.955, 0.935), step(0.6, fract((vUv.y * 1.265 - vUv.x * 0.34) * 4.6)));\n float sd = vUv.y - vUv.x * 0.27 - uSheen; float sb = smoothstep(0.1, 0.094, abs(sd)) + smoothstep(0.026, 0.02, abs(sd + 0.17)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.99, 0.985, 0.97), 0.3 * sb);'); };
+    sh.fragmentShader = 'uniform float uFill, uSheen, uHot, uT, uGl, uGt; uniform sampler2D uWire;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n if (uGl > 0.0){ float gn = fract(sin(floor(vUv.y * 20.0) * 12.9898 + floor(uGt * 15.0) * 78.233) * 43758.5453), gd = 0.014 + 0.06 * uGl; vec2 gq = vUv + vec2(step(1.0 - 0.6 * uGl, gn) * (fract(gn * 57.0) - 0.5) * (0.1 + 0.6 * uGl), 0.0); vec4 ga = mapTexelToLinear(texture2D(map, gq)), gb = mapTexelToLinear(texture2D(map, gq + vec2(gd, 0.0))), gc = mapTexelToLinear(texture2D(map, gq - vec2(gd, 0.0))); diffuseColor = vec4(gb.r, ga.g, gc.b, max(ga.a, max(gb.a, gc.a)) * opacity); diffuseColor.rgb *= 1.0 - 0.2 * step(0.5, fract(vUv.y * 30.0 - uGt * 0.7)); }\n if (uHot > 0.5){ float bare = 1.0 - smoothstep(0.42, 0.72, diffuseColor.b); vec2 q = vUv * vec2(3.0, 4.1); q += 0.5 * vec2(sin(q.y * 1.7 + uT * 1.3), cos(q.x * 1.9 - uT * 1.1)); float w = 0.5 + 0.5 * sin(q.x * 1.6 + q.y * 1.3 - uT * 1.7 + 1.3 * sin(q.y * 2.1 + uT)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0, 0.80, 0.32), bare * 0.62 * w * w * w); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.80, 0.20, 0.0), bare * 0.5 * (1.0 - w) * (1.0 - w)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0, 0.94, 0.824), bare * texture2D(uWire, vUv).a * 0.88); }\n if (vUv.y < uFill) diffuseColor.rgb = mix(vec3(0.925, 0.47, 0.465), vec3(0.985, 0.955, 0.935), step(0.6, fract((vUv.y * 1.265 - vUv.x * 0.34) * 4.6)));\n float sd = vUv.y - vUv.x * 0.27 - uSheen; float sb = smoothstep(0.1, 0.094, abs(sd)) + smoothstep(0.026, 0.02, abs(sd + 0.17)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.99, 0.985, 0.97), 0.3 * sb);'); };
   m.customProgramCacheKey = () => 'card'; return u;
 }
 function heatUp(f, it){ if (it.k !== 'r') return; const u = f.material.userData.u || cardSkin(f.material); u.uHot.value = 1; f.onBeforeRender = () => { u.uT.value = still ? 0 : performance.now() / 1000 % 3600; }; } // the orange stirs; the wires over it stay as they are
@@ -5859,7 +5914,7 @@ function stepFloor(real){
   const k = Math.min(1, real * 4); for (const e of ['x0', 'x1', 'z0', 'z1']) edge[e] += (X(RG[e]) - edge[e]) * k;
   if (tall){ const q = Math.max(VIEW * VW / VH, 6.9) / camFit / TW; fl3.scale.setScalar(q); fl3.position.set((edge.x0 + edge.x1) / 2 + (tallR + tallD) * Math.SQRT1_2, FY * (1 - q), (edge.z0 + edge.z1) / 2 + (tallD - tallR) * Math.SQRT1_2); } else { fl3.scale.setScalar(1); fl3.position.set(0, 0, 0); }
   fs = tall ? Math.min(1.15, Math.max(.7, 50 * 2 * TW / VW)) : 1;
-  cs = tall ? fs * 1.65 : 1; cardN = Math.max(1, Math.floor(9.25 / (CW * cs * 1.06))); cardStep = CH2 * cs + .22; cardD = 6.15 + CH2 * cs / 2; cardEnd = cardD - CH2 * cs / 2 + cardStep * Math.max(1, Math.ceil(game.hand.length / cardN));
+  cs = tall ? fs * 1.65 : 1; cardN = Math.max(1, Math.floor(9.25 / (CW * cs * 1.06))); cardStep = CH2 * cs + .22; cardD = 6.15 + CH2 * cs / 2; cardEnd = cardD - CH2 * cs / 2 + cardStep * Math.max(1, Math.ceil((peek ? Math.max(game.hand.length, seenH().kit.v.hand.length) : game.hand.length) / cardN));
   const max = P.max, hp = P.hp;
   while (hearts.length < max){ const o = addHeart(); o.position.y = FY; if (game.state !== 'title') place(o, 0, null, null, true); }
   while (hearts.length > max) fl3.remove(hearts.pop().o);
@@ -5889,6 +5944,14 @@ function stepFloor(real){
   chips.instanceMatrix.needsUpdate = true;
   { const [tx, tz] = tall ? at2(-.8 * fs, 0) : [-.75, -.05]; goldP.position.set(gx + tx, FY + .006, gz + tz); goldP.scale.setScalar(fs); } goldP.visible = game.state !== 'title' && gold > 0;
   if (goldV !== gold){ goldV = gold; const g = goldC[1]; g.clearRect(0, 0, 256, 128); g.fillStyle = redF ? '#2b0e0e' : '#5e5c58'; g.font = '800 92px Pretendard, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(gold, 128, 70); goldTx.needsUpdate = true; }
+  withH(seenH(), () => layCards(real, gx, gz)); peekTag(real);
+  if (scatter.run !== game.sym){ scatter.run = game.sym; scatter.v = Array.from({length: 4}, () => rnd(-1, 1)); looseP.rotation.y = .5 + scatter.v[0] * .9; }
+  stepShelf(); graveG.position.set(edge.x0, FY, edge.z0); looseP.visible = !graveN; const sv = scatter.v; looseP.position.set(edge.x0 - 1.35 + sv[2] * .22, FY, edge.z0 + 0.2 + sv[3] * .22);
+  { const t = game.state === 'title', h = t || tutCan('H'), c = t || tutCan('C'); hearts.forEach(q => { if (h && !q.o.visible && !still) place(q.o, 0, null, null, true); q.o.visible = h; }); chips.visible = die.visible = c; goldP.visible = goldP.visible && c; }
+  if (tall) stepTall(); else if (wasTall) grave.forEach((o, i) => { if (o) o.position.set(-1.55 - Math.floor(i / 6) * .56, o.position.y, 1.75 - (i % 6) * .52); }); wasTall = tall;
+}
+// the cards of whoever is being looked at
+function layCards(real, gx, gz){
   // cards
   const hn = used(); handP.visible = hn > 0; { const [x, z] = tall ? at2(3.95, 5.55) : [edge.x1 + 1.95, edge.z1 + 1.02]; handP.position.set(x, FY + .004, z); handP.scale.setScalar(fs); }
   if (handV !== hn + '/' + slots()){ handV = hn + '/' + slots(); const g = handC[1]; g.clearRect(0, 0, 256, 128); g.fillStyle = '#5e5c58'; const big = '800 80px Pretendard, sans-serif', small = '700 54px Pretendard, sans-serif', of = '/' + slots(); g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.font = big; const a = g.measureText(hn).width + 8; g.font = small; const x = 128 - (a + g.measureText(of).width) / 2; g.fillStyle = redF ? '#5a2624' : '#8b877f'; g.fillText(of, x + a, 97); g.font = big; g.fillStyle = redF ? '#2b0e0e' : '#3b3936'; g.fillText(hn, x, 97); handTx.needsUpdate = true; }
@@ -5899,7 +5962,7 @@ function stepFloor(real){
   }
   game.hand.forEach(id => {
     const it = byId[id], m = cardTex(it); let c = cards3.get(id);
-    if (!c){ c = addCard(id, it); c.u.uSheen.value = -0.4; if (cardFrom && !still){ fl3.updateMatrixWorld(true); c.o.position.copy(fl3.worldToLocal(cardFrom.clone())); c.o.userData.set = 1; c.y0 = c.o.position.y; c.fly = 1; } else { c.o.position.y = FY; place(c.o, 0, null, null, true); } cardFrom = null; }
+    if (!c){ c = addCard(id, it); c.u.uSheen.value = -0.4; if (peek) c.o.position.y = FY; else if (cardFrom && !still){ fl3.updateMatrixWorld(true); c.o.position.copy(fl3.worldToLocal(cardFrom.clone())); c.o.userData.set = 1; c.y0 = c.o.position.y; c.fly = 1; } else { c.o.position.y = FY; place(c.o, 0, null, null, true); } cardFrom = null; }
     else if (c.f.material.map !== m) c.f.material.map = m;
     c.spin = Math.max(0, c.spin - real * 2.6);
   });
@@ -5926,10 +5989,6 @@ function stepFloor(real){
     const n = Math.floor(sellHold.t * 5); sellHold.t += real; if (Math.floor(sellHold.t * 5) > n) sfx('tick');
     if (sellHold.t >= SELL_T){ const id = sellHold.id; sellHold = null; cmd('x', id); hideTip(); }
   }
-  if (scatter.run !== game.sym){ scatter.run = game.sym; scatter.v = Array.from({length: 4}, () => rnd(-1, 1)); looseP.rotation.y = .5 + scatter.v[0] * .9; }
-  stepShelf(); graveG.position.set(edge.x0, FY, edge.z0); looseP.visible = !graveN; const sv = scatter.v; looseP.position.set(edge.x0 - 1.35 + sv[2] * .22, FY, edge.z0 + 0.2 + sv[3] * .22);
-  { const t = game.state === 'title', h = t || tutCan('H'), c = t || tutCan('C'); hearts.forEach(q => { if (h && !q.o.visible && !still) place(q.o, 0, null, null, true); q.o.visible = h; }); chips.visible = die.visible = c; goldP.visible = goldP.visible && c; }
-  if (tall) stepTall(); else if (wasTall) grave.forEach((o, i) => { if (o) o.position.set(-1.55 - Math.floor(i / 6) * .56, o.position.y, 1.75 - (i % 6) * .52); }); wasTall = tall;
 }
 // upright phone: as big as the board can be with its corners on the screen and its lower sides clear of the hearts and coins
 let lift3 = 0, tallR = 0, tallTo = 0, tallD = 0, tallDTo = 0; // how far the land's middle, left to right on the screen, lies from the middle of its box
@@ -5949,7 +6008,7 @@ function stepTall(){
 function wideFit(){
   const pts = [], up = p => p.sub(look).sub(camC).dot(camUp), at = (x, y, z) => pts.push(up(vA.set(x, y, z)));
   for (const [x, z] of landTiles()){ at(X(x) - .5, .9, X(z) - .5); at(X(x) + .5, -.4, X(z) + .5); }
-  at(edge.x0 + .3, FY, edge.z1 + 2.2); cards3.forEach(c => { at(c.o.position.x + CW / 2, FY, c.o.position.z + CH2 / 2); });
+  at(edge.x0 + .3, FY, edge.z1 + 2.2); (peek ? stash : cards3).forEach(c => { at(c.o.position.x + CW / 2, FY, c.o.position.z + CH2 / 2); });
   const hi = Math.max(...pts), lo = Math.min(...pts), top = 84, bot = 22, z = Math.min(1.12, 2 * VIEW * (VH - top - bot) / VH / (hi - lo));
   return [z, VIEW * (bot - top) / VH / z - (hi + lo) / 2];
 }
@@ -6047,6 +6106,7 @@ function sheetHTML(){
   const pic = cardImg, tile = (k, c) => `<div class="tile" style="background:${c}">${iconSVG(k)}</div>`, box = (k, c, h, p, a) => `${tile(k, c)}<div class="body"><h4>${h}</h4><p>${num(p)}</p></div>${a}`;
   const ped = p => `${p.item === MEND ? tile('mend', '#e0393e') : cardImg(p.item)}<div class="body">${offer(p.item)}</div>${p.x === P.x && p.z === P.z ? act(p.item !== MEND && canUp(p.item.id) ? $t('강화') : p.price ? $t('사기') : $t('갖기'), p.price || null) : p.price ? `<aside>${price(p.price)}</aside>` : ''}`;
   if (tut && tut.q && tut.q.noshop) return '';
+  if (peek && hoverId) return withH(seenH(), () => owned(hoverId) ? (sheetAt = cards3.get(hoverId)?.o, `${pic(byId[hoverId])}<div class="body">${cardBody(byId[hoverId])}</div>`) : '');
   if (hoverId && owned(hoverId)) return sheetAt = cards3.get(hoverId)?.o, `${pic(byId[hoverId])}<div class="body">${cardBody(byId[hoverId])}</div>${game.state === 'rest' ? `<aside><small>${$t('꾹 눌러 판매')}</small>${price(sellOf(hoverId))}</aside>` : ''}`;
   if (hoverTr && shelf.includes(hoverTr)){ const q = perkInfo(hoverTr.k); return sheetAt = hoverTr.o, `<div class="body"><h4>${q[0]}</h4><p>${num(q[1])}</p>${magicNote(q[1])}</div>`; }
   if (!room || room.warp) return '';
@@ -6116,6 +6176,7 @@ function cardTip(e){
 function cardClick(e){ // true when the click was meant for a card
   const id = cardUnder(e); if (!id) return false; cardTip(e);
   if (game.state === 'rest'){
+    if (peek) return true;
     if (e.button === 2 && tutCan('x')) sellHold = {id, t: 0};
     else if (e.button === 0) cmd('f', id);
   }
@@ -6439,7 +6500,7 @@ function frame(now){
   requestAnimationFrame(frame); // asked for first: one bad frame must not stop the game
   easeOff(now - last); pollPads(); stepWalk(); const real = Math.max(0, Math.min((now - last) / 1000, 0.05)); last = now;
   if (net) netRun(now); else if (!game.paused) step(real);
-  if (!game.paused) withH(me(), () => view(real)); if (tut && !game.paused) stepTut(real);
+  if (!game.paused){ stepPeek(real); withH(me(), () => view(real)); } if (tut && !game.paused) stepTut(real);
   achView(real); foundView(real);
 }
 function step(real){
@@ -6561,7 +6622,7 @@ function stepRed(real){
 const vA2 = new T.Vector2();
 function view(real){
   if (stepBlue(real)) paintBoard(); stepRed(real);
-  stepGauge(real); foes.forEach(f => { if (f.ec || f.ecS) echoMark(f, U.echo && f.state !== 'dead' ? echoOf(f) : 0); });
+  withH(seenH(), () => stepGauge(real)); foes.forEach(f => { if (f.ec || f.ecS) echoMark(f, U.echo && f.state !== 'dead' ? echoOf(f) : 0); });
   // danger tiles
   const dang = new Float32Array(N * N), soft = new Float32Array(N * N);
   foes.forEach(f => { if (f.fall && f.state !== 'dead') f.fall.tiles.forEach(([a, b]) => { dang[a * N + b] = 1; }); if (f.state === 'tele') f.plan.tiles.forEach(([a, b]) => { const k = a * N + b, p = 1 - f.t / f.tt, o = f.plan.soft ? soft : dang; if (p > o[k]) o[k] = Math.max(p, 0.02); }); });
