@@ -654,7 +654,7 @@ const $en = {
   "지닌 금화 $0마다 베기 피해 +1 (최대치 없음)": "Slash damage +1 per $0 coins you hold (no limit)",
   "라운드마다 첫 베기는 피해 $0배": "Your first slash each round deals $0x damage",
   "$0번째 처치마다 체력 1 회복<br>벨 때 $1 확률로 체력 1 회복": "Heal 1 HP every $0 kills<br>$1 chance to heal 1 HP on a slash",
-  "최대 체력 +$0<br>맞으면 모든 적에게 최대 체력만큼 피해": "Max HP +$0<br>When hit, deal damage equal to your max HP to all enemies",
+  "최대 체력 +$0<br>맞으면 가까운 적 4명에게 최대 체력의 2배만큼 피해": "Max HP +$0<br>When hit, deal twice your max HP as damage to the 4 nearest enemies",
   "쓰러트린 모든 적이 폭발합니다 (피해 $0)": "Every enemy you defeat explodes ($0 damage)",
   "치명타 피해가 2배에서 $0배로<br>치명타 확률 +$1": "Crit damage goes from 2x to $0x<br>Crit chance +$1",
   "과부하": "Overload",
@@ -3845,7 +3845,7 @@ const TXT = {
   gale: [pc, x => $t`처치하면 3초 동안 이동·베기 속도 +${x}<br>최대 3번 중첩`], plume: [pc, x => $t`베기 속도 +${x}<br>{베기 피해 -1 (최소 1)}`], echo: x => $t`같은 적을 벨 때마다 그 적에게 베기 피해 +${x} (최대치 없음)`, whet: x => $t`${x}번째 베기는 무조건 치명타`,
   pick: [pc, x => $t`적을 벨 때마다 ${x} 확률로 금화 ${PICK}`], bolt: x => $t`4번 벨 때마다 가까운 적 3명에게 피해 ${x}`, sand: x => $t`처치하면 모든 적이 ${x}초 멈춥니다 (7초에 1번)`, medusa: x => $t`맞으면 모든 적이 ${x}초 멈춥니다`, boots: x => $t`적에게 부딪히면 그 적을 1칸 밀어내고 피해 ${x} (보스 제외)`,
   windup: [v => +(v * 100).toFixed(1) + '%', x => $t`라운드를 ${x} 확률로 건너뜁니다 (보스 라운드 제외)`], anchor: x => $t`1초 멈춰 있다가 베면 피해 +${x}`, ring: x => $t`지닌 금화 ${x}마다 베기 피해 +1 (최대치 없음)`, glass: x => $t`라운드마다 첫 베기는 피해 ${x}배`, contract: x => $t`${x}번째 처치마다 체력 1 회복<br>벨 때 ${pc(SIP)} 확률로 체력 1 회복`,
-  curse: x => $t`최대 체력 +${x}<br>맞으면 모든 적에게 최대 체력만큼 피해`, mask: x => $t`베기 피해 +${x}, 연속 처치마다 +1 더 (최대 +2)<br>{체력을 회복할 수 없습니다}`, pandora: x => $t`쓰러트린 모든 적이 폭발합니다 (피해 ${x})`, flip: [pc, x => $t`치명타 피해가 2배에서 ${JACK}배로<br>치명타 확률 +${x}`],
+  curse: x => $t`최대 체력 +${x}<br>맞으면 가까운 적 4명에게 최대 체력의 2배만큼 피해`, mask: x => $t`베기 피해 +${x}, 연속 처치마다 +1 더 (최대 +2)<br>{체력을 회복할 수 없습니다}`, pandora: x => $t`쓰러트린 모든 적이 폭발합니다 (피해 ${x})`, flip: [pc, x => $t`치명타 피해가 2배에서 ${JACK}배로<br>치명타 확률 +${x}`],
   janus: x => $t`이 카드는 시너지 ${x}개로 셉니다`, atlas: (x, f) => $t`최대 체력 +${x}<br>{이동 속도 -${f(VAL.laden.map(pc))}}`
 };
 const BYLV = ['spear', 'obol']; // these change their wording, not just a number
@@ -3978,10 +3978,10 @@ function heal(n){
   if (U.mask || P.hp >= P.max) return false;
   P.hp = Math.min(P.max, P.hp + n); if (U.flask) game.sip = (game.sip || 0) + 1; fxHeart(pg.position.clone()); ui(); return true;
 }
-const spite = () => P.max + pw();
-function lashOut(){ // the cursed crown: every blow taken or turned aside goes back to every enemy
+const spite = () => P.max * 2 + pw();
+function lashOut(){ // the cursed crown: every blow taken or turned aside goes back to the four nearest enemies, twice the full health strong
   if (!U.curse) return; const p = pg.position.clone().setY(pg.position.y + .05), n = spite(); fxRing(p, VIO, 2.2, .45, .9); shake(.2); sfx('kill');
-  foes.filter(f => !f.npc && f.type !== 'block' && f.state !== 'dead' && f.state !== 'spawn').forEach(f => { fxRing(f.g.position.clone().setY(f.g.position.y + .05), VIO, .9, .4, .9); damage(f, null, n); });
+  foes.filter(f => !f.npc && f.type !== 'block' && f.state !== 'dead' && f.state !== 'spawn').sort((a, b) => farOf(a, P.x, P.z) - farOf(b, P.x, P.z) || Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z)).slice(0, 4).forEach(f => { fxRing(f.g.position.clone().setY(f.g.position.y + .05), VIO, .9, .4, .9); damage(f, null, n); });
 }
 // a run opens with cards that do something by themselves, and alone never with the ones the run before opened with
 const FIRST = t => t.k === 's' ? !['tooth', 'scale', 'scarab', 'egg', 'lamp'].includes(t.id) : ['trident', 'bolt', 'dheart', 'crown', 'aegis', 'glove', 'tail', 'sand', 'medusa', 'chain', 'meteor'].includes(t.id);
