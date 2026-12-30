@@ -3257,18 +3257,18 @@ const BK = {
   shade: {n: $t('검은 마지막 폰'), u: ['pawn'], hp: 0.75},
   ace: {n: $t('NO.1 헬리오스'), u: ['ace'], hp: 1}, lance: {n: $t('NO.2 아르테미스'), u: ['lance'], hp: 1}, wing: {n: $t('NO.3 이카루스'), u: ['wing'], hp: 1}, bits: {n: $t('NO.4 오리온'), u: ['bits'], hp: 1.05}
 };
-const MECHA = true; // from round 20 on every other boss is a great machine; false takes them out of the rotation
+const MECHA = true; // from round 20 on most bosses are great machines; false takes them out of the rotation
 const CHESS = Object.keys(BK).filter(k => !SPAN[k]); // the nine that are still chess men
 const BPOOL = [['knight', 'bishop', 'legion'], ['twins', 'rook', 'queen'], ['hydra', 'king', 'shade']]; // rounds 5, 10 and 15: the nine chess men, easy to hard
 const BOSS = Object.fromEntries(Object.entries(BK).map(([k, b]) => [k, b.n]));
-const BOSS_HP = {5: 15, 10: 45, 15: 80, 20: 120};
-const unitHP = (k, w) => Math.round((BOSS_HP[w] || 120) * .88 * (hard ? HARD.boss : 1) * (coop ? COOPB : 1) * BK[k].hp * (w > 20 ? 1 + (w - 20) * 0.05 : 1)), bossHP = (k, w) => BK[k].u.length > 1 ? `${unitHP(k, w)} + ${unitHP(k, w)}` : unitHP(k, w);
-function dealBosses(){ // from round 20 a coin is tossed: a machine, or a chess man this run has not met yet. Nobody comes back before the rest have been
+const BOSS_HP = {5: 15, 10: 45, 15: 80, 20: 120}, lateHP = w => { const d = Math.max(0, w - 20); return 1 + d * .08 + d * d * .002; }; // past round 20 every boss gains more than the one before it, as they do up to there
+const unitHP = (k, w) => Math.round((BOSS_HP[w] || 120) * .88 * (hard ? HARD.boss : 1) * (coop ? COOPB : 1) * BK[k].hp * lateHP(w)), bossHP = (k, w) => BK[k].u.length > 1 ? `${unitHP(k, w)} + ${unitHP(k, w)}` : unitHP(k, w);
+function dealBosses(){ // from round 20 on it is a machine six times in ten, or else a chess man this run has not met yet. Nobody comes back before the rest have been
   const b = game.bosses = {}, bag = {}, all = {chess: CHESS, mech: Object.keys(SPAN)}; let last = '';
   BPOOL.forEach((l, i) => { last = b[5 * (i + 1)] = gpick(l); }); bag.chess = gshuffle(CHESS.filter(k => !Object.values(b).includes(k))); bag.mech = [];
   const draw = k => { if (!bag[k].length) bag[k] = gshuffle(all[k].slice()); const i = Math.max(0, bag[k].findIndex(q => q !== last)); return last = bag[k].splice(i, 1)[0]; };
   const first = (net ? net.cards : [myCards()]).some(c => c.m); // whoever gets to round 20 for the first time always meets a machine there
-  for (let w = 20; w <= 1000; w += 5){ const m = gr() < .5; b[w] = draw(MECHA && (m || w === 20 && first) ? 'mech' : 'chess'); }
+  for (let w = 20; w <= 1000; w += 5){ const m = gr() < .6; b[w] = draw(MECHA && (m || w === 20 && first) ? 'mech' : 'chess'); }
 }
 const bossesAt = w => [bossAt(w)], bossLine = w => bossesAt(w).map(k => $t`${BOSS[k]} · 체력 ${bossHP(k, w)}`);
 const bossAt = w => (game.bosses && game.bosses[w]) || (game.bosses ? game.bosses[w] = gpick(CHESS) : 'knight');
