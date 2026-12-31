@@ -4978,8 +4978,9 @@ const FBV = 'https://www.gstatic.com/firebasejs/12.7.0/firebase-';
 let tutDue = false, known = false; // the tutorial waits for the choice; known: the account has been looked up once
 const wasIn = () => { try { const v = localStorage.getItem('last-pawn-in'); return v ? v === '1' : !!localStorage.getItem('last-pawn-uid'); } catch(e) { return false; } };
 let cloud = null, user = null, cloudT = null, dropping = false;
-const recs = () => ({best, wins: wins(), ach: [...[...got].filter(k => ALLACH.some(a => a[0] === k)), ...opened.map(id => 'c_' + id)].sort()}); // the cards travel in the same list
-const joinRec = (a, b) => ({best: Math.max(a.best, b.best || 0), wins: Math.max(a.wins, b.wins || 0), ach: [...new Set([...a.ach, ...(Array.isArray(b.ach) ? b.ach : [])])].filter(k => ALLACH.some(q => q[0] === k) || LOCK.some(id => 'c_' + id === k)).sort()});
+const recs = () => ({best, wins: wins(), ach: [...[...got].filter(k => ALLACH.some(a => a[0] === k)), ...opened.map(id => 'c_' + id), ...metPack(met)].sort()}); // the cards travel in the same list, and all of the codex as one word in it: the rules allow 100
+const metPack = l => { const o = [...new Set(l)].filter(k => /^[a-z0-9_]{1,24}$/i.test(k)).sort().slice(0, 200); return o.length ? ['m_' + o.join(',')] : []; }, metOf = l => l.filter(k => typeof k === 'string' && k.startsWith('m_')).flatMap(k => k.slice(2).split(','));
+const joinRec = (a, b) => ({best: Math.max(a.best, b.best || 0), wins: Math.max(a.wins, b.wins || 0), ach: (l => [...l.filter(k => ALLACH.some(q => q[0] === k) || LOCK.some(id => 'c_' + id === k)), ...metPack(metOf(l))].sort())([...new Set([...a.ach, ...(Array.isArray(b.ach) ? b.ach : [])])])});
 // totals add up over devices: stat is all that is known, statD the part the account has not been told yet
 // how many people come, start and how far they get, for GoatCounter: no cookies, no names, nothing but the words below and where the visitor came from.
 // Only the real pages count. Opening the page once with ?nocount leaves this browser out, with ?count takes it in again.
@@ -5012,8 +5013,8 @@ function runDone(){ // once for each run, however it ends
   if (tut || game.counted || !game.wave) return; game.counted = true; if (hard && game.wave > hardBest) keepHard(game.wave); tally('end-' + String(game.wave).padStart(2, '0')); findCards(); const q = {runs: 1, kills: (coop ? me().kit.v.felled : game.kills) || 0, /* for two, only what this player felled */ time: Math.round(game.time || 0)}; stat = plus(stat, q); statD = plus(statD, q); keepStat(); achTotals(); cloudSave();
 }
 function setRecs(q){
-  best = q.best; if (hardBest > best) keepHard(0); got = new Set(q.ach.filter(k => ALLACH.some(a => a[0] === k))); opened = LOCK.filter(id => q.ach.includes('c_' + id)); if (!opened.includes(freshC)) freshC = ''; keepCards();
-  try { localStorage.setItem('last-pawn-best', best); localStorage.setItem('last-pawn-wins', q.wins); localStorage.setItem('last-pawn-ach', JSON.stringify([...got])); } catch(e) {}
+  best = q.best; if (hardBest > best) keepHard(0); got = new Set(q.ach.filter(k => ALLACH.some(a => a[0] === k))); opened = LOCK.filter(id => q.ach.includes('c_' + id)); if (!opened.includes(freshC)) freshC = ''; keepCards(); met = new Set(metOf(q.ach));
+  try { localStorage.setItem('last-pawn-best', best); localStorage.setItem('last-pawn-wins', q.wins); localStorage.setItem('last-pawn-met', JSON.stringify([...met])); localStorage.setItem('last-pawn-ach', JSON.stringify([...got])); } catch(e) {}
 }
 function cloudOpen(){ // the library comes only when it is needed, so a slow line never holds up the game
   return cloud || (cloud = (async () => {
