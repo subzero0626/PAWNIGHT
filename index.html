@@ -378,7 +378,7 @@ body{transition:opacity .22s}body.boot{opacity:0}
 #guide .bub{position:relative;box-sizing:border-box;width:max-content;min-width:200px;white-space:nowrap;background:#faf8f3;color:#4a4844;border-radius:18px;padding:15px 18px 13px;font-size:17px;transition:opacity .12s;font-weight:600;line-height:1.5;word-break:keep-all;box-shadow:0 6px 22px rgba(0,0,0,.16);transform-origin:50px 100%}#guide.hop .bub{opacity:0}#guide.R .bub{transform-origin:calc(100% - 50px) 100%}#guide.R .bub::after{left:auto;right:36px}#guide .bub::after{content:'';position:absolute;left:36px;bottom:-9px;width:22px;height:22px;background:inherit;border-radius:4px;transform:rotate(45deg)}
 #guide .bub.pop{animation:gpop .26s cubic-bezier(.2,.9,.3,1.25)}@keyframes gpop{from{transform:scale(.86) translateY(10px);opacity:.3}}
 #guide b{color:var(--ink);font-weight:800}#guide b.r{color:var(--red)}#guide b.u{color:#2f6bd0}#guide b.g{color:#b87a06}#guide s{text-decoration:none;opacity:0}#guide s.on{opacity:1}
-#help{position:fixed;transform:translate(-50%,-100%);display:none;align-items:center;gap:6px;white-space:nowrap;background:var(--ink);color:var(--paper);font-size:15px;font-weight:700;padding:7px 13px 7px 8px;border-radius:11px;pointer-events:none;z-index:3}#help.on{display:flex}#help.far{opacity:.6}#help kbd{font:800 13px Pretendard,sans-serif;background:var(--paper);color:var(--ink);border-radius:6px;padding:4px 9px}body.t #help,body.paused #help{display:none}
+#help{position:fixed;transform:translate(-50%,-100%);display:none;align-items:center;gap:6px;white-space:nowrap;background:var(--ink);color:var(--paper);font-size:15px;font-weight:700;padding:7px 13px 7px 8px;border-radius:11px;pointer-events:none;z-index:3}#help.on{display:flex}#help.far{opacity:.6}#help kbd{font:800 13px Pretendard,sans-serif;background:var(--paper);color:var(--ink);border-radius:6px;padding:4px 9px}@media(pointer:coarse){#help{gap:4px;font-size:11px;padding:4px 8px 4px 5px;border-radius:8px}#help kbd{font-size:10px;border-radius:4px;padding:2px 6px}}body.t #help,body.paused #help{display:none}
 #guide kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;box-sizing:border-box;padding:0 8px;border-radius:7px;background:var(--ink);color:var(--paper);font:800 14px Pretendard,sans-serif;vertical-align:2px}
 #guide .wasd{display:inline-grid;grid-template-columns:repeat(3,46px);gap:6px;margin-top:12px}#guide .wasd kbd{height:46px;padding:0;border-radius:10px;font-size:16px;grid-template-rows:auto auto;align-content:center;gap:1px}#guide .wasd kbd:first-child{grid-column:2}#guide .wasd kbd:nth-child(2){grid-column:1}#guide .wasd svg{width:16px;height:16px;opacity:.75}
 #guide .nx{position:relative;z-index:1;display:block;height:18px;margin-top:6px;text-align:right;font-style:normal;font-size:13px;font-weight:700;color:#918d85;opacity:0;transition:opacity .15s}#guide .nx.on{opacity:1;animation:nx .7s ease-in-out infinite alternate}@keyframes nx{to{transform:translateX(4px)}}#guide.do .nx{display:none}
@@ -4395,6 +4395,7 @@ function makePortal(){
 }
 
 let room = null;
+const SPRING = 3; // hearts a drink from the fountain gives back
 function shopTile(x, z, taken){
   const ok = (a, b) => inB(a, b) && !holeAt(a, b) && !heroAt(a, b) && !taken.some(t => t[0] === a && t[1] === b) && !foeAt(a, b);
   // first where it leaves the board in one piece
@@ -4524,7 +4525,7 @@ function restAct(){
     if (n.trade && !room.used){ room.used = true; n.g.remove(room.giftSp); n.g.userData.nod = 1; const old = room.give, l = Math.min(lev(old) || 1, maxLv(room.gift.id)); dropCard(old); cardFrom = n.g.position.clone(); grant(room.gift); if (l > 1){ game.lvs[room.gift.id] = l; recalc(); ui(); } return true; }
     if (n.fountain && !room.used){
       if (U.mask){ sfx('hurt'); nope(); return true; }
-      room.used = true; heroes().forEach(hh => { hh.st.hp = hh.st.max; hh.st.down = 0; }); ui(); sfx('clear'); ripple(n.x, n.z); burst(n.g.position.clone().setY(n.g.position.y + .3), C.red, 22);
+      room.used = true; heroes().forEach(hh => { hh.st.hp = Math.min(hh.st.max, hh.st.hp + SPRING); hh.st.down = 0; }); ui(); sfx('clear'); ripple(n.x, n.z); burst(n.g.position.clone().setY(n.g.position.y + .3), C.red, 22);
       return true;
     }
     if (n.dice && !room.used && !room.busy){
@@ -6133,7 +6134,7 @@ function sheetHTML(){
       if (n.wheel) return room.spin ? '' : `${tile('coin', '#dc9a12')}<div class="body"><h4>${$t('돌림판')}</h4>${wheelOdds()}<p>${num($t`남은 횟수 ${3 - room.turns}`)}</p></div>` + act($t('돌리기'), wheelCost() || null);
       if (n.sword) return box('swordstone', '#55565e', $t('바위에 꽂힌 검'), $t`뽑힐 확률 ${swordOdds()}%<br>뽑으면 이번 판 공격력 +1`, `<aside><span class="pr" style="color:var(--red);font-size:14px">${$t('체력 -1')}</span><kbd>${KEY}</kbd><small>${$t('당기기')}</small></aside>`);
       if (n.trade) return `<div class="body"><p class="bad">${$t`내놓을 카드 · ${byId[room.give].name}${lev(room.give) > 1 && maxLv(room.gift.id) > 1 ? $t(' (레벨 유지)') : ''}`}</p>${cardBody(room.gift)}</div>${act($t('바꾸기'))}`;
-      if (n.fountain) return box('fountain', '#e0393e', $t('회복의 샘'), $t`체력 ${P.hp} → ${P.max}`, act($t('마시기')));
+      if (n.fountain) return box('fountain', '#e0393e', $t('회복의 샘'), $t`체력 ${P.hp} → ${Math.min(P.max, P.hp + SPRING)}`, act($t('마시기')));
       if (n.dice) return box('dice', '#e0393e', $t('주사위 내기'), $t`4 이상이면 금화 ${pay(10)}<br>6이면 카드 1장도<br>남은 횟수 ${room.rolls}`, act($t('굴리기'), pay(6)));
       if (n.anvil) return `${pic(room.gift)}<div class="body"><h4>${room.gift.name}</h4><p>${$t`${symsOf(room.gift.id).map(q => symSVG(q)).join('')} → ${symSVG(topSym())} ${SYM[topSym()].n} ${aug.n[topSym()] + symW(room.gift.id)}장`}</p></div>${act($t('칠하기'), 10)}`;
       if (n.altar) return `${pic(room.gift)}<div class="body">${cardBody(room.gift)}<p class="bad">${$t`최대 체력 ${P.max} → ${P.max - 1}`}</p></div>${act($t('바치기'))}`;
