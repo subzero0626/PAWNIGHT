@@ -1325,7 +1325,7 @@ const $en = {
   "바꾸기": "Trade",
   "내놓을 카드 · $0$1": "You give · $0$1",
   "회복의 샘": "Healing Fountain",
-  "체력 $0 → $1": "HP $0 → $1",
+  "체력 $0 회복": "Heal $0 HP",
   "마시기": "Drink",
   "주사위 내기": "Dice Game",
   "4 이상이면 금화 $0<br>6이면 카드 1장도<br>남은 횟수 $1": "Roll 4 or more for $0 coins<br>A 6 also gives 1 card<br>Tries left $1",
@@ -6134,7 +6134,7 @@ function sheetHTML(){
       if (n.wheel) return room.spin ? '' : `${tile('coin', '#dc9a12')}<div class="body"><h4>${$t('돌림판')}</h4>${wheelOdds()}<p>${num($t`남은 횟수 ${3 - room.turns}`)}</p></div>` + act($t('돌리기'), wheelCost() || null);
       if (n.sword) return box('swordstone', '#55565e', $t('바위에 꽂힌 검'), $t`뽑힐 확률 ${swordOdds()}%<br>뽑으면 이번 판 공격력 +1`, `<aside><span class="pr" style="color:var(--red);font-size:14px">${$t('체력 -1')}</span><kbd>${KEY}</kbd><small>${$t('당기기')}</small></aside>`);
       if (n.trade) return `<div class="body"><p class="bad">${$t`내놓을 카드 · ${byId[room.give].name}${lev(room.give) > 1 && maxLv(room.gift.id) > 1 ? $t(' (레벨 유지)') : ''}`}</p>${cardBody(room.gift)}</div>${act($t('바꾸기'))}`;
-      if (n.fountain) return box('fountain', '#e0393e', $t('회복의 샘'), $t`체력 ${P.hp} → ${Math.min(P.max, P.hp + SPRING)}`, act($t('마시기')));
+      if (n.fountain) return box('fountain', '#e0393e', $t('회복의 샘'), $t`체력 ${SPRING} 회복`, act($t('마시기')));
       if (n.dice) return box('dice', '#e0393e', $t('주사위 내기'), $t`4 이상이면 금화 ${pay(10)}<br>6이면 카드 1장도<br>남은 횟수 ${room.rolls}`, act($t('굴리기'), pay(6)));
       if (n.anvil) return `${pic(room.gift)}<div class="body"><h4>${room.gift.name}</h4><p>${$t`${symsOf(room.gift.id).map(q => symSVG(q)).join('')} → ${symSVG(topSym())} ${SYM[topSym()].n} ${aug.n[topSym()] + symW(room.gift.id)}장`}</p></div>${act($t('칠하기'), 10)}`;
       if (n.altar) return `${pic(room.gift)}<div class="body">${cardBody(room.gift)}<p class="bad">${$t`최대 체력 ${P.max} → ${P.max - 1}`}</p></div>${act($t('바치기'))}`;
