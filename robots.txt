@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://playpawnight.com/sitemap.xml
