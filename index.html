@@ -1436,7 +1436,7 @@ const $en = {
   "갖기": "Take",
   "확률 오류": "Odds Error", "시간 오류": "Time Error", "집계 오류": "Count Error", "레벨 오류": "Level Error", "무늬 오류": "Suit Error", "중복 오류": "Double Error", "삭제 오류": "Delete Error", "로딩 오류": "Loading Error", "초과 오류": "Overflow Error", "한계 오류": "Limit Error",
   "적을 처치하고 남은 피해가 가장 가까운 적에게 넘어갑니다": "Damage left over from a kill carries on to the nearest enemy", "모든 카드를 $0레벨까지 올릴 수 있습니다": "All cards can go up to level $0", "글리치": "Glitch", "글리치 카드": "Glitch Cards", "고장 난 기계": "Broken Machine",
-  "내 카드의 모든 확률 ×$0배": "Every chance on your cards is ×$0", "적 1명을 처치하면 $0명으로 셉니다": "Each kill counts as $0", "먼저 얻은 카드 $0장이 1레벨 높게 작동합니다<br>최대 레벨인 카드는 세지 않습니다": "The $0 cards you got first work 1 level higher<br>Cards at max level are not counted", "베기 범위에 앞쪽 $0칸 추가<br>공격력 +$1": "Slash reaches $0 more tiles ahead<br>Attack +$1", "베기 범위에 앞쪽 3칸 추가<br>공격력 +2": "Slash reaches 3 more tiles ahead<br>Attack +2", "라운드마다 빈 칸에 무작위 $0레벨 카드 1장을 만듭니다": "Every round, makes 1 random level $0 card in an empty slot", "2색 카드의 무늬가 둘 다 적용됩니다": "Both suits of your two-color cards count", "과부하 카드를 $0장까지 가질 수 있습니다": "You can hold up to $0 Overload cards",
+  "내 카드의 모든 확률 ×$0배": "Every chance on your cards is ×$0", "적 1명을 처치하면 $0명으로 셉니다": "Each kill counts as $0", "라운드마다 무작위 카드 $0장이 1레벨 높게 작동합니다": "Each round, $0 random cards work 1 level higher", "베기 범위에 앞쪽 $0칸 추가<br>공격력 +$1": "Slash reaches $0 more tiles ahead<br>Attack +$1", "베기 범위에 앞쪽 3칸 추가<br>공격력 +2": "Slash reaches 3 more tiles ahead<br>Attack +2", "라운드마다 빈 칸에 무작위 $0레벨 카드 1장을 만듭니다": "Every round, makes 1 random level $0 card in an empty slot", "2색 카드의 무늬가 둘 다 적용됩니다": "Both suits of your two-color cards count", "과부하 카드를 $0장까지 가질 수 있습니다": "You can hold up to $0 Overload cards",
   "벨 때 $0 확률로 적을 삭제 (보스 제외)": "Slashes have a $0 chance to delete the enemy (except bosses)", "적이 나온 뒤 $0초 동안 멈춥니다": "Each enemy can't move for its first $0s",
   "과부하 카드가 2장이면 팔 수 없습니다": "Can't be sold while you hold 2 Overload cards", "과부하 카드는 2장까지 보유할 수 있습니다": "You can hold up to 2 Overload cards",
   "카드를 끌어다 넣으면 다시 뽑습니다<br>어떤 카드든 1번입니다": "Drag a card in to redraw<br>Any card gives 1 redraw",
@@ -1862,8 +1862,10 @@ for (let i = 0; i < N * N; i++){
   b.visible = f.visible = false; S.add(b, f); teleBase.push(b); teleFill.push(f);
 }
 const aimG = (() => { const o = new T.Shape(), h = new T.Path(), r = 0.4, q = 0.36; o.moveTo(-r, -r); o.lineTo(r, -r); o.lineTo(r, r); o.lineTo(-r, r); o.closePath(); h.moveTo(-q, -q); h.lineTo(-q, q); h.lineTo(q, q); h.lineTo(q, -q); h.closePath(); o.holes.push(h); const g = new T.ShapeGeometry(o); g.rotateX(-Math.PI / 2); return g; })();
-const aimM = basic(C.black, 0.16), aimPool = [];
-for (let i = 0; i < 28; i++){ const m = new T.Mesh(aimG, aimM); m.visible = false; S.add(m); aimPool.push(m); }
+// where the blade lands: a rounded frame with a light shade inside. The frame lies over the red of a coming attack, the shade under it, so neither hides the other. The partner's is fainter
+const aimR = (r, q) => { const o = new T.Shape(), box = (p, a, c) => { p.moveTo(-a + c, -a); p.lineTo(a - c, -a); p.quadraticCurveTo(a, -a, a, -a + c); p.lineTo(a, a - c); p.quadraticCurveTo(a, a, a - c, a); p.lineTo(-a + c, a); p.quadraticCurveTo(-a, a, -a, a - c); p.lineTo(-a, -a + c); p.quadraticCurveTo(-a, -a, -a + c, -a); return p; }; box(o, r, .1); if (q) o.holes.push(box(new T.Path(), q, .1 - (r - q))); return new T.ShapeGeometry(o, 6).rotateX(-Math.PI / 2); };
+const aimL = aimR(.43, .385), aimS = aimR(.385), aimC = [[.62, .13], [.2, .04]].map(l => l.map(o => basic(C.black, o))), aimW = new T.Color(0xffffff), aimPool = [];
+for (let i = 0; i < 28; i++){ const m = new T.Mesh(aimL, aimC[0][0]); m.fill = new T.Mesh(aimS, aimC[0][1]); m.fill.position.y = -.006; m.add(m.fill); m.visible = false; S.add(m); aimPool.push(m); }
 let aimN = 0, previewId = null;
 const prevM = basic(C.red, 0.5), prevPool = [];
 for (let i = 0; i < 24; i++){ const m = new T.Mesh(aimG, prevM); m.visible = false; S.add(m); prevPool.push(m); }
@@ -2134,7 +2136,7 @@ function makeHero(bodyM, st){
 const H1 = makeHero(whiteM, {x: 5, z: 6, fx: 0, fz: -1, hp: 5, max: 5, inv: 0, anim: null, cd: 0, dcd: 0, face: Math.PI, q: null});
 const H2 = makeHero(grayM, {x: 6, z: 6, fx: 0, fz: 1, hp: 5, max: 5, inv: 0, anim: null, cd: 0, dcd: 0, face: 0, q: null});
 // what belongs to one player: cards, relics, coins and all they count. game.hand and the like always mean the acting player's
-const OWN = () => ({gold: 0, hand: [], lvs: {}, paid: {}, face: {}, sym: null, blade: 0, perk: {}, tolls: 0, straw: 0, sip: 0, sprout: 0, moonPeak: 0, maxBase: 5, hurtW: 0, peak: 0, sandT: 0, dealt: 0, top: 0, felled: 0, extraK: 0, spent: 0, hits: 0, open: [], fresh: ''}); // open: the locked cards this player has found, fresh: one of them still to be shown in a shop
+const OWN = () => ({gold: 0, hand: [], lvs: {}, paid: {}, face: {}, sym: null, blade: 0, perk: {}, tolls: 0, straw: 0, sip: 0, sprout: 0, moonPeak: 0, maxBase: 5, hurtW: 0, peak: 0, sandT: 0, dealt: 0, top: 0, felled: 0, extraK: 0, lifted: [], spent: 0, hits: 0, open: [], fresh: ''}); // open: the locked cards this player has found, fresh: one of them still to be shown in a shop
 for (const h of [H1, H2]) h.kit = {v: OWN(), U: {}, aug: {n: [0, 0, 0, 0, 0, 0], t: [0, 0, 0, 0, 0, 0]}}; // one slot per colour in SYM, which is declared further down
 let U, aug;
 H2.pg.visible = H2.blob.visible = false;
@@ -3665,12 +3667,12 @@ function startWave(){
   const nx = game.next || planWave(game.wave); game.next = null; game.gl = game.glNext || 0; game.glNext = 0; if (game.gl) glBurst(); game.chaosOn = 0; game.holes = [];
   hideTip();
   setTheme(themeFor(game.wave)); if (game.wave > 1) setTerrain(); placeBlocks(); game.aid = 0; if (friended() && game.wave % 5 === 0){ heroes().forEach(h => { h.kit.v.perk.friend = 0; }); game.aid = game.wave; } game.queue = nx.queue; game.form = nx.form; game.bossOut = false; heroes().forEach(h => h.st.crowned = false);
-  formation(nx.form); heroes().forEach(h => withH(h, () => { recalc(); Object.assign(P, {ward: U.aegis && game.wave % 2 === 0 ? val('aegis') : 0, stay: 0, shellUp: false, purse: 0, load: 0, whole: true, slid: 0, beats: 0, trod: 0, dawn: clock + 10, riposte: false}); }));
+  formation(nx.form); heroes().forEach(h => withH(h, () => { liftNew(); recalc(); Object.assign(P, {ward: U.aegis && game.wave % 2 === 0 ? val('aegis') : 0, stay: 0, shellUp: false, purse: 0, load: 0, whole: true, slid: 0, beats: 0, trod: 0, dawn: clock + 10, riposte: false}); }));
   game.total = game.queue.length + foes.filter(f => f.state === 'spawn').length; game.qt = 0.4;
   const bossQ = nx.queue.concat(foes.filter(f => f.boss).map(f => f.type + '*boss:' + f.bk)).filter(t => t.includes('*boss')), bossW = bossQ.length > 0;
   game.chaos = bossW && !tut && !game.chaosMet && (game.wave >= 10 || GTEST) && gr() < chaosP() ? CHAOS_T : 0; if (game.chaos) game.queue = game.queue.filter(t => t.includes('*boss')).concat(game.queue.filter(t => !t.includes('*boss'))); // the boss comes first and its men wait until it has been taken over
   game.ff = 0; game.fast = !tut && !bossW && heroes().some(h => withH(h, () => U.windup && gr() < luck(val('windup')))); if (game.fast){ game.ff = FFT; game.qt = 0; game.fk = .6; }
-  $('ov').innerHTML = ''; ui(); bar(); sfx('start'); ripple(P.x, P.z); if (game.fast) solo1(ffShow); game.load = !tut && !game.fast && heroes().some(h => withH(h, () => U.gload)) ? VAL.gload[0] : 0; if (game.load) ping('gload'); if (game.fast) ping('windup'); if (U.glevel) ping('glevel');
+  $('ov').innerHTML = ''; ui(); bar(); sfx('start'); ripple(P.x, P.z); if (game.fast) solo1(ffShow); game.load = !tut && !game.fast && heroes().some(h => withH(h, () => U.gload)) ? VAL.gload[0] : 0; if (game.load) ping('gload'); if (game.fast) ping('windup'); heroes().forEach(h => withH(h, () => { if (U.glevel) pingAll('glevel', game.hand.filter(k => U[k] > lev(k))); })); // the three it has drawn hop
   if (bossW){ document.body.classList.add('bosswave'); setTimeout(() => document.body.classList.remove('bosswave'), 1400); shake(0.15); }
 }
 /* ---------- the first visit: the pawn itself shows how to play ---------- */
@@ -4275,7 +4277,7 @@ const TXT = {
   pick: [pc, x => $t`벨 때 ${x} 확률로 금화 ${PICK}`], bolt: x => $t`4번째 베기마다 가까운 적 3명에게 피해 ${x}`, sand: x => $t`처치하면 모든 적이 ${x}초 멈춥니다 (7초에 1번)`, medusa: x => $t`맞으면 모든 적이 ${x}초 멈춥니다`, boots: x => $t`적에게 부딪히면 그 적을 1칸 밀어내고 피해 ${x} (보스 제외)`,
   windup: [v => +(v * 100).toFixed(1) + '%', x => $t`라운드를 ${x} 확률로 건너뜁니다 (보스 라운드 제외)`], anchor: x => $t`1초 멈춰 있다가 베면 베기 피해 +${x}`, ring: x => $t`지닌 금화 ${x}마다 공격력 +1 (최대치 없음)`, glass: x => $t`모든 피해 ×${x}배<br>{맞으면 라운드가 끝날 때까지 비활성화됩니다}`, contract: x => $t`${x}번째 처치마다 체력 1 회복<br>벨 때 ${torn(pc(luck(SIP)), U.gluck && owned('contract'))} 확률로 체력 1 회복`,
   curse: x => $t`최대 체력 +${x}<br>맞으면 가까운 적 4명에게 최대 체력 ×2배만큼 피해`, mask: x => $t`공격력 +${x}, 연속 처치마다 +1 더 (최대 +2)<br>{체력을 회복할 수 없습니다}`, pandora: x => $t`처치한 모든 적이 폭발합니다 (피해 ${x} + 공격력의 100%)<br>모든 폭발 범위 +1칸`, flip: [pc, x => $t`치명타 피해 2배 → ${JACK}배<br>치명타 확률 +${x}`],
-  gluck: x => $t`내 카드의 모든 확률 ×${x}배`, gcount: x => $t`적 1명을 처치하면 ${x}명으로 셉니다`, glevel: x => $t`먼저 얻은 카드 ${x}장이 1레벨 높게 작동합니다<br>최대 레벨인 카드는 세지 않습니다`, gtwin: () => $t('2색 카드의 무늬가 둘 다 적용됩니다'), gdouble: x => $t`과부하 카드를 ${x}장까지 가질 수 있습니다`,
+  gluck: x => $t`내 카드의 모든 확률 ×${x}배`, gcount: x => $t`적 1명을 처치하면 ${x}명으로 셉니다`, glevel: x => $t`라운드마다 무작위 카드 ${x}장이 1레벨 높게 작동합니다`, gtwin: () => $t('2색 카드의 무늬가 둘 다 적용됩니다'), gdouble: x => $t`과부하 카드를 ${x}장까지 가질 수 있습니다`,
   gover: () => $t('적을 처치하고 남은 피해가 가장 가까운 적에게 넘어갑니다'), glimit: x => $t`모든 카드를 ${x}레벨까지 올릴 수 있습니다`,
   gdel: [pc, x => $t`벨 때 ${x} 확률로 적을 삭제 (보스 제외)`], gload: x => $t`적이 나온 뒤 ${x}초 동안 멈춥니다`,
   janus: x => $t`이 카드는 무늬 ${x}장으로 셉니다`, atlas: (x, f) => $t`최대 체력 +${x}<br>{이동 속도 -${f(VAL.laden.map(pc))}}`
@@ -4410,9 +4412,11 @@ function dealColors(){
     else game.sym[id] = [(i - twos) % SUITS];
   }); }
 }
+// the level error: three cards drawn anew every round work a level higher. Never the armor: its hearts would come and go with the draw, and each time one went it would be lost
+const liftNew = () => { game.lifted = owned('glevel') ? gshuffle(game.hand.filter(id => canUp(id) && id !== 'atlas')).slice(0, VAL.glevel[0]) : []; };
 // everything that depends on the hand is worked out here and nowhere else
 function recalc(){
-  ITEMS.forEach(it => U[it.id] = lev(it.id)); if (U.glevel) Object.keys(game.lvs).filter(canUp).slice(0, val('glevel')).forEach(id => U[id]++); /* the level error lifts the cards held longest (lvs keeps the order they came in), passing over those already at the top */ U.sandal = game.perk.sandal ? 1 : 0;
+  ITEMS.forEach(it => U[it.id] = lev(it.id)); if (U.glevel) game.lifted.filter(canUp).forEach(id => U[id]++); U.sandal = game.perk.sandal ? 1 : 0;
   aug.n = SYM.map(() => 0); aug.tw = SYM.map(() => 0); if (U.gtwin) game.hand.forEach(id => symsOf(id).forEach(q => { if (q !== symOf(id)) aug.tw[q] = 1; })); game.hand.forEach(id => { if (symsOf(id).length) for (const q of U.gtwin ? symsOf(id) : [symOf(id)]) aug.n[q] += symW(id); }); // an overload card wears no symbol
   if (Math.max(...aug.n) >= 8) achieve('sync'); if (game.perk.crest){ const l = aug.n.map((n, i) => i < SUITS && n < symTop(i) ? n : 0), m = Math.max(...l); if (m > 0) aug.n[l.indexOf(m)]++; } /* a synergy that is full already has no use for it: the next one gets it */ aug.n[ERR] = game.err ? game.hand.filter(id => byId[id].k === 'g').length : 0; aug.t = aug.n.map(symTier); // here, so turning a card over counts too
   // new hearts arrive full only the first time, so flipping a card back and forth cannot heal
@@ -4466,7 +4470,7 @@ function grant(c, paid = 0, lv = 1){ // lv: only for a card not in the hand yet
   if (owned(c.id)){ if (!canUp(c.id)) return; // the same card once more: it goes up a level
     const l = game.lvs[c.id] = lev(c.id) + 1, k = mine() && !peek && cards3.get(c.id); game.paid[c.id] = (game.paid[c.id] || 0) + (paid || Math.round(cardPrice())); recalc(); swell(); cardFrom = null; sfx('clear'); ripple(P.x, P.z);
     if (k){ k.spin = 1; k.u.uSheen.value = -.4; burst(k.o.getWorldPosition(new T.Vector3()), GOLD1, 8 + l * 5); } ui(); return; }
-  game.lvs[c.id] = lv; game.hand.push(c.id); game.peak++; if (byId[c.id].k === 'g' && mine()) meet('g_' + c.id); game.paid[c.id] = paid || Math.round(cardPrice()); const was = aug.t.slice(); recalc(); swell();
+  game.lvs[c.id] = lv; game.hand.push(c.id); if (c.id === 'glevel') liftNew(); game.peak++; if (byId[c.id].k === 'g' && mine()) meet('g_' + c.id); game.paid[c.id] = paid || Math.round(cardPrice()); const was = aug.t.slice(); recalc(); swell();
   sfx('clear'); ripple(P.x, P.z); augNews(was); ui();
   if (mine()) setTimeout(() => { const l = game.hand.filter(k => k !== c.id); if (c.id === 'glevel') pingAll(c.id, l.filter(k => U[k] > lev(k))); else if (c.id === 'gtwin') pingAll(c.id, l.filter(k => symsOf(k).length > 1)); else if (c.id === 'gluck') pingAll(c.id, l.filter(k => LUCKY.includes(k))); else if (owned('gdouble') && c.k === 'r' && hotN() > 1) pingAll('gdouble', game.hand.filter(k => byId[k].k === 'r')); else if (c.k === 'g') ping(c.id); }, 520); // every card it changes hops in turn
   if (used() >= SLOTS) achieve('many');
@@ -6016,22 +6020,21 @@ const HOLD = 240, walk = []; let walkT = 0, walkA = null; // walkT: the next ord
 addEventListener('keyup', e => { const i = walk.findIndex(q => q.c === e.code); if (i >= 0) walk.splice(i, 1); }, true);
 addEventListener('blur', () => { walk.length = 0; });
 // the mouse: a press goes one square towards it, held down it keeps walking and turns with it, and stops once the pawn is under it
-const mouse = {x: 0, y: 0, on: false, at: -1e9, key: 0}, wayM = new T.Mesh(new T.PlaneGeometry(.8, .8).rotateX(-Math.PI / 2), basic(C.black, .12)); wayM.visible = false; S.add(wayM); // on: the mouse was used last, not the keys
+const mouse = {x: 0, y: 0, on: false, aim: false, d: null}, wayM = new T.Mesh(new T.PlaneGeometry(.8, .8).rotateX(-Math.PI / 2), basic(C.black, .12)); wayM.visible = false; S.add(wayM); // on: the mouse was used last, not the keys
 function mouseDir(){ // which of the four squares round the pawn lies towards the mouse; null right on the pawn's own
   const r = R.domElement.getBoundingClientRect(), st = me().st; mp.set((mouse.x - r.left) / r.width * 2 - 1, -(mouse.y - r.top) / r.height * 2 + 1); ray3.setFromCamera(mp, cam);
   const o = ray3.ray.origin, d = ray3.ray.direction, k = (ht(st.x, st.z) - o.y) / d.y, x = o.x + d.x * k - X(st.x), z = o.z + d.z * k - X(st.z);
   return Math.max(Math.abs(x), Math.abs(z)) < .5 ? null : Math.abs(x) > Math.abs(z) ? [Math.sign(x), 0] : [0, Math.sign(z)];
 }
-// a slash goes towards the mouse, whatever walks: a hand that lies on the mouse moves it now and then, so once the keys have walked for a while without it the pawn strikes ahead again
-const AIMT = 4000;
+// the pawn looks and strikes towards the mouse, whatever walks it, also while the mouse lies still. Only the arrow keys (that hand is not on the mouse), a gamepad or a mouse gone from the page give the direction back to the feet
 function aimDir(){
-  if (tut || mouse.key - mouse.at > AIMT || peek || grab || me().st.down || !(game.state === 'wave' || game.state === 'clear' || (game.state === 'rest' && room && !room.warp && (room.aim || foes.some(f => f.pot))))) return null;
-  return mouseDir();
+  if (tut || !mouse.aim || peek || grab || me().st.down || !(game.state === 'wave' || game.state === 'clear' || (game.state === 'rest' && !(room && room.warp)))) return null; // in a rest room a blow leaves P.fx alone: cups and relics are still picked by the way the pawn stepped
+  return mouse.d = mouseDir() || mouse.d; // right over the pawn it keeps looking where it did
 }
 const mouseUp = () => { const i = walk.findIndex(q => q.c === 'mouse'); if (i >= 0) walk.splice(i, 1); };
 for (const q of ['pointerup', 'pointercancel']) addEventListener(q, e => { if (e.pointerType === 'mouse' && (q === 'pointercancel' || !e.button)) mouseUp(); }, true);
-addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; if (e.movementX || e.movementY){ mouse.on = e.target === R.domElement; mouse.at = performance.now(); } mouse.x = e.clientX; mouse.y = e.clientY; }, true);
-document.documentElement.addEventListener('pointerleave', () => { mouse.on = false; mouse.at = -1e9; });
+addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; if (e.movementX || e.movementY){ mouse.on = e.target === R.domElement; mouse.aim = true; } mouse.x = e.clientX; mouse.y = e.clientY; }, true);
+document.documentElement.addEventListener('pointerleave', () => { mouse.on = mouse.aim = false; });
 function wayShow(){ // the square a press would go to
   wayM.visible = false; if (!mouse.on || walkBy === 'keys' || game.paused || fd || peek || hoverId || grab || !tutCan('m') || !['wave', 'clear', 'rest'].includes(game.state) || me().st.down || (room && room.warp)) return;
   const d = mouseDir(), x = d && me().st.x + d[0], z = d && me().st.z + d[1]; if (!d || !inB(x, z) || holeAt(x, z)) return; wayM.visible = true; onTile(wayM, x, z, .006);
@@ -6069,7 +6072,7 @@ addEventListener('keydown', e => {
     else if (!menu){ const d = {a: -1, arrowleft: -1, d: 1, arrowright: 1}[k]; if (d){ e.preventDefault(); pickMode(mode + d); } else if ((k === ' ' || k === 'enter') && !e.target.closest('.tools,#ach,#bk') && !(k === 'enter' && e.target.id === 'flip')){ e.preventDefault(); if (!e.repeat) playMode(); } } return; }
   if (k === 'tab' && coop && game.state !== 'over'){ e.preventDefault(); if (!e.altKey) peekK = true; return; }
   if (room && room.open && k >= '1' && k <= '9' && k.length === 1){ const i = +k - 1; if (i < room.goods.length){ if (room.sel === i) cmd('u', i); else { room.sel = i; sfx('tick'); } } return; }
-  if (DIRS[k]){ e.preventDefault(); if (walkBy === 'mouse') return; mouse.on = false; mouse.key = performance.now(); if (!walk.some(q => q.c === e.code)){ walk.push({c: e.code, d: DIRS[k]}); walkT = performance.now() + HOLD; walkA = null; } if (!e.repeat) cmd('m', ...DIRS[k]); }
+  if (DIRS[k]){ e.preventDefault(); if (walkBy === 'mouse') return; mouse.on = false; if (k.startsWith('arrow')) mouse.aim = false; if (!walk.some(q => q.c === e.code)){ walk.push({c: e.code, d: DIRS[k]}); walkT = performance.now() + HOLD; walkA = null; } if (!e.repeat) cmd('m', ...DIRS[k]); }
   else if (k === ' ' || k === 'j'){ e.preventDefault(); swingCmd(e.repeat); }
   else if (false && CK.includes(k)){ if (!e.repeat && DK.hand[CK.indexOf(k)]){ heldK = {k, id: DK.hand[CK.indexOf(k)]}; previewId = heldK.id; $('hand').querySelectorAll('button.hc')[CK.indexOf(k)]?.classList.add('held'); } }
   else if ((k === 'p' || k === 'escape') && (game.state === 'wave' || game.state === 'clear' || game.state === 'rest' || game.paused)) pause();
@@ -6097,7 +6100,7 @@ R.domElement.addEventListener('pointerdown', e => {
     if (game.state === 'title' || game.paused || cardClick(e) || e.button !== 0) return;
     if (walkBy === 'keys'){ if (room && room.open) shutShop(); return; }
     if (e.timeStamp - backAt < 350) return; // this one only brought the window to the front
-    mouse.x = e.clientX; mouse.y = e.clientY; mouse.on = true; mouse.at = performance.now(); const d = mouseDir();
+    mouse.x = e.clientX; mouse.y = e.clientY; mouse.on = mouse.aim = true; const d = mouseDir();
     if (!d){ if (room && room.open) shutShop(); } // a click on the pawn itself puts the wares away
     mouseUp(); walk.push({c: 'mouse'}); walkT = performance.now() + HOLD; walkA = null; if (d) cmd('m', ...d);
     return;
@@ -6168,7 +6171,7 @@ function runCmd(h, a){
   withH(h, () => {
     if (k === 'm' && dir) tryMove(x, z);
     else if (k === 's'){ if (!x || game.state !== 'rest') slash(); }
-    else if (k === 't' && dir){ const was = swing; if (!P.anim && !was){ P.fx = x; P.fz = z; } slash(); if (swing && swing !== was) swing.d = [x, z]; } // the blow keeps its own direction: a step taken meanwhile does not turn it
+    else if (k === 't' && dir){ const was = swing; if (!P.anim && !was && game.state !== 'rest'){ P.fx = x; P.fz = z; } slash(); if (swing && swing !== was) swing.d = [x, z]; } // the blow keeps its own direction: a step taken meanwhile does not turn it
     else if (k === 'f' && owned(x)) flipCard(x);
     else if (k === 'x') sellCard(x);
     else if (k === 'g' && owned(x)) glFeed(x);
@@ -6317,7 +6320,7 @@ function pollPads(){
     if (game.paused) return;
     if (game.state === 'title'){ if (menu === 'ach'){ if (hit('l') || hit('r')) achTurn(hit('l') ? -1 : 1); else if (hit('c3')) achShut(); } else if (menu === 'codex'){ if (hit('l') || hit('r')) dexTurn(hit('l') ? -1 : 1); else if (hit('u') || hit('d')) dexKey(hit('u') ? 'w' : 's'); else if (hit('c3')) dexShut(); } else if (menu === 'ask'){ if (hit('a')) $('back').click(); } else if (!menu){ if (hit('l') || hit('r')) pickMode(mode + (hit('l') ? -1 : 1)); else if (hit('a')) playMode(); } return; }
     if (game.state === 'over'){ if (hit('a') && $('again')) again(); return; }
-    mouse.at = -1e9; // a gamepad strikes the way the pawn faces
+    mouse.aim = false; // a gamepad strikes the way the pawn faces
     if (hit('u')) cmd('m', 0, -1); else if (hit('d')) cmd('m', 0, 1); else if (hit('l')) cmd('m', -1, 0); else if (hit('r')) cmd('m', 1, 0);
     if (hit('a')) swingCmd();
   });
@@ -6841,7 +6844,7 @@ let last = performance.now(), clock = 0;
 setTheme(0);
 function stepHero(dt, real){
   const to1 = swing && swing.d || (mine() && !swing && aimDir()) || null; // where the blow goes, if not straight ahead. Only the picture follows the mouse: the partner's game hears of it with the blow
-  if (!P.down && tutCan('s') && (game.state === 'wave' || game.state === 'clear' || game.state === 'rest')) aimTiles(to1).forEach(([a, b]) => { const m = aimPool[aimN++]; if (m){ m.visible = true; onTile(m, a, b, 0.005); } });
+  if (!P.down && tutCan('s') && (game.state === 'wave' || game.state === 'clear' || game.state === 'rest')) aimTiles(to1).forEach(([a, b]) => { const m = aimPool[aimN++]; if (m){ const c = aimC[mine() ? 0 : 1]; m.visible = true; m.material = c[0]; m.fill.material = c[1]; onTile(m, a, b, 0.011); } });
   let hop = 0;
   if (P.anim){ P.g = pg; hop = stepAnim(P, dt); } else pg.position.copy(tpos(P.x, P.z));
   { const o = coop && mate(curH), to = o && o.st.x === P.x && o.st.z === P.z ? .2 : 0; P.off = (P.off || 0) + (to - (P.off || 0)) * Math.min(1, real * 12); if (P.off > .001){ const k = curH === H1 ? -P.off : P.off; pg.position.x += k; pg.position.z -= k; } } // side by side on the stairs
@@ -7319,7 +7322,7 @@ function stepDim(real){ // in a glitch round and beside the machine the table is
   dimK = still || Math.abs(to - dimK) < .01 ? to : dimK + (to - dimK) * Math.min(1, real * 5); tableM3.material.color.copy(dayT).lerp(dimT, dimK); R.setClearColor(new T.Color(C.bg).lerp(new T.Color(0x2b2b35), dimK)); const f = dimK > .5; if (f !== dimF){ dimF = f; goldV = handV = -1; } return true;
 }
 function paintBoard(){
-  const th = THEMES[Math.max(0, themeI)]; [tileM[0], tileM[1], baseM].forEach((m, i) => m.color.copy(lit([th.light, th.dark, th.edge][i])).lerp(RED[i], redK).lerp(BLUE[i], blueK).lerp(DIM[i], dimK)); baseM.emissive.copy(redE[0]).lerp(redE[1], redK).lerp(blueE, blueK).lerp(dimE, dimK);
+  const th = THEMES[Math.max(0, themeI)]; [tileM[0], tileM[1], baseM].forEach((m, i) => m.color.copy(lit([th.light, th.dark, th.edge][i])).lerp(RED[i], redK).lerp(BLUE[i], blueK).lerp(DIM[i], dimK)); baseM.emissive.copy(redE[0]).lerp(redE[1], redK).lerp(blueE, blueK).lerp(dimE, dimK); aimC.flat().forEach(m => m.color.setHex(C.black).lerp(aimW, dimK)); // the slash marks turn white on the dark board
 }
 let redK = 0, redF = false; const RED = [0xf1ddd8, 0xc9a5a0, 0x8f6560].map(lit), redE = [new T.Color(0x4c4b48), new T.Color(0x4a3a37)];
 function stepRed(real){
