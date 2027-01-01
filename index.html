@@ -398,7 +398,7 @@ h4.nm{display:flex;align-items:center;gap:6px}h4.nm .sym{width:21px;height:21px;
 @media(max-width:440px){#aug,body.floor #aug{top:88px;right:12px;gap:15px;zoom:.9}}
 body{transition:opacity .22s}body.boot{opacity:0}
 #ov.title{z-index:2}#ov.title:has(.go){background:none}
-.lo{font-size:.76em;font-weight:600;opacity:.62;letter-spacing:0}.hi{font-size:1.25em;font-weight:900}#ov p .hi,#ov p .who{color:var(--ink);font-weight:800}
+.dm{font-size:.88em;opacity:.68}.lo{font-size:.76em;font-weight:600;opacity:.62;letter-spacing:0}.hi{font-size:1.25em;font-weight:900}#ov p .hi,#ov p .who{color:var(--ink);font-weight:800}
 .chk{width:26px;height:26px;box-sizing:border-box;padding:0;border-radius:50%;font-size:18px;line-height:26px;text-align:center;letter-spacing:0;box-shadow:0 0 0 2.5px #fdfcf8}
 #guide{position:fixed;left:0;top:0;width:max-content;max-width:calc(var(--vw) * 94);z-index:12;display:none;pointer-events:none}#guide.on{display:block}body.paused #guide,body.paused #point,body.paused #spot{display:none}
 #spot{position:fixed;left:0;top:0;z-index:10;pointer-events:none;border-radius:26px;opacity:0;box-shadow:0 0 34px 300vmax rgba(24,21,18,.3);transition:opacity .35s}#spot.on{opacity:1}
@@ -657,7 +657,7 @@ const $en = {
   "벤 적이 2칸 밀립니다<br>공격력 +$0": "Slashed enemies are pushed 2 tiles<br>Attack +$0",
   "밀린 적이 다른 적에게 부딪히면 그 적도 1칸 밀리고 피해 $0": "When a pushed enemy hits another, that one is pushed 1 tile too and takes $0 damage",
   "밀린 적이 부딪히면 피해 $0<br>그 피해로 처치하면 폭발": "Pushed enemies take $0 damage on impact<br>If that kills them, they explode",
-  "3번째 처치마다 폭발 (피해 $0)<br>폭발로 처치한 적도 폭발": "Every 3rd kill explodes ($0 damage)<br>Enemies killed by it explode too",
+  "3번째 처치마다 폭발 (피해 $0)<br>폭발로 처치한 적도 셉니다": "Every 3rd kill explodes ($0 damage)<br>Kills by explosions count too",
   "5번째 처치마다 폭발 (피해 $0)<br>폭발이 적을 1칸 밉니다": "Every 5th kill explodes ($0 damage)<br>The blast pushes enemies 1 tile",
   "공격을 피하면 다음 베기 피해 ×$0배": "After a dodge, your next slash deals ×$0 damage",
   "공격을 피하면 있던 칸이 폭발 (피해 $0)": "When you dodge, the tile you left explodes ($0 damage)",
@@ -694,7 +694,7 @@ const $en = {
   "모든 피해 ×$0배<br>{맞으면 라운드가 끝날 때까지 비활성화됩니다}": "All damage ×$0<br>{Getting hit disables it until the round ends}",
   "$0번째 처치마다 체력 1 회복<br>벨 때 $1 확률로 체력 1 회복": "Heal 1 HP every $0 kills<br>$1 chance to heal 1 HP on a slash",
   "최대 체력 +$0<br>맞으면 가까운 적 4명에게 최대 체력 ×2배만큼 피해": "Max HP +$0<br>When hit, deal your max HP ×2 as damage to the 4 nearest enemies",
-  "처치한 모든 적이 폭발해 $0 + 공격력의 150%의 폭발 피해를 줍니다<br>모든 폭발 범위 +1칸": "Every enemy you defeat explodes for $0 + 150% of your attack as explosion damage<br>All explosions reach 1 tile further", "지금 폭발 피해 $0": "Explosion damage now $0",
+  "처치한 모든 적이 폭발합니다 (피해 $0 + 공격력의 100%)<br>모든 폭발 범위 +1칸": "Every enemy you defeat explodes ($0 + 100% of your attack as damage)<br>All explosions reach 1 tile further", "지금 폭발 피해 $0": "Explosion damage now $0",
   "치명타 피해 2배 → $0배<br>치명타 확률 +$1": "Crit damage 2x → $0x<br>Crit chance +$1",
   "과부하": "Overload",
   "야누스의 가면": "Mask of Janus",
@@ -1021,7 +1021,8 @@ const $en = {
   "수호": "Guardian", "족쇄": "Shackled", "밀리지 않아서 공격을 끊을 수 없습니다": "Can't be knocked back, so its attacks can't be stopped",
   "주변 한 칸의 검은 기물이 주는 피해 +1": "Black pieces within one tile deal +1 damage",
   "하드": "Hard",
-  "하드: 맞으면 하트를 1개 더 잃고, 적의 체력이 높습니다": "Hard: every hit costs 1 more heart, and enemies have more health",
+  "적 공격력 +$0": "Enemy attack +$0",
+  "적 체력 +$0%": "Enemy health +$0%",
   "$0장 이상": "$0+ cards",
   "공격": "Attack",
   "수비": "Defense",
@@ -2912,7 +2913,7 @@ const one1 = n => Math.round(n * 10) / 10, frameHit = () => one1(1 + val('frame'
 const lensHit = () => Math.min(LENS, Math.floor(game.hand.reduce((n, id) => n + sellOf(id), 0) / val('lens'))), kaleHit = () => one1(1 + val('kaleido') * aug.t.filter(t => t > 0).length), moonHit = () => Math.floor(P.hp / val('fullm')), sipHit = () => Math.round(val('flask') * (game.sip || 0));
 const mulP = () => (U.axe && P.hp <= P.max / 2 ? val('axe') : 1) * (U.dawn && clock < (P.dawn || 0) ? val('dawn') : 1) * (U.frame ? frameHit() : 1) * (U.kaleido ? kaleHit() : 1); // what multiplies attack power
 // attack power: what a plain slash deals to nobody in particular. Every kill with Pandora's Box goes off with one and a half times as much on top (a blast adds the orb by itself)
-const atkP = () => { const b = P.beatOn; P.beatOn = false; const a = hitAmt({hp: 0, maxhp: 1}, true); P.beatOn = b; return a * mulP(); }, pandoraHit = () => val('pandora') + Math.round(atkP() * 1.5);
+const atkP = () => { const b = P.beatOn; P.beatOn = false; const a = hitAmt({hp: 0, maxhp: 1}, true); P.beatOn = b; return a * mulP(); }, pandoraHit = () => val('pandora') + Math.round(atkP());
 const ringHit = () => Math.floor((game.gold || 0) / val('ring'));
 const PICK = 5; // coins from the pickpocket's glove, the same all run long
 const echoOf = (f, h = curH) => f.ec ? f.ec[h === H1 ? 0 : 1] : 0; // how often this player has cut that one
@@ -3373,7 +3374,7 @@ function damage(f, from, amt = 1, why){
   if (U.meteor && nth(4)) meteor();
   game.score += 10 * game.combo * ({queen: 5, king: 12, rook: 2}[f.type] || 1) * (f.af ? 2 : 1); comboUI(); ui(); bar();
   shake(0.16); stopT = 0.09; sfx('kill');
-  if ((U.pandora && game.state === 'wave') || (U.keg && why === 'bump') || (U.dheart && (why === 'boom' || nth(3))) || (U.bhorn && nth(5))) boom(f.x, f.z, .09, Math.max(BOOM, U.pandora ? pandoraHit() : 0, U.dheart && (why === 'boom' || nth(3)) ? val('dheart') : 0, U.bhorn && nth(5) ? val('bhorn') : 0));
+  if ((U.pandora && game.state === 'wave') || (U.keg && why === 'bump') || (U.dheart && nth(3)) || (U.bhorn && nth(5))) boom(f.x, f.z, .09, Math.max(BOOM, U.pandora ? pandoraHit() : 0, U.dheart && nth(3) ? val('dheart') : 0, U.bhorn && nth(5) ? val('bhorn') : 0));
   if (f.boss && game.wave === 5) heroes().forEach(h => withH(h, () => achieve('boss1'))); if (f.af === 'gild') gildUp(); if (game.combo >= 7) achieve('combo');
   if (f.bk === 'chaos'){ mendLand(); game.err = 1; heroes().forEach(h => withH(h, () => { const was = aug.t.slice(); recalc(); augNews(was); if (mine()){ errBorn(f.g.position.clone().setY(f.g.position.y + 1)); game.hand.filter(id => byId[id].k === 'g').forEach((id, i) => ping(id, i * .1)); } })); ui(); }
   if (f.boss){ f.mark.visible = false; slowT = .6; zoomK = Math.max(zoomK, .1); sfx('clear'); if (!game.queue.some(t => t.includes('*boss')) && !foes.some(o => o.boss && o.state !== 'dead')) rout(); }
@@ -3539,7 +3540,7 @@ let hardBest = 0; try { hardBest = +localStorage.getItem('last-pawn-best-hard') 
 const keepHard = n => { if (NOREC) return; hardBest = n; try { localStorage.setItem('last-pawn-best-hard', n); } catch(e) {} };
 let hardPref = false, hard = false;
 const wins = () => { try { return +localStorage.getItem('last-pawn-wins') || 0; } catch(e) { return 0; } };
-const hardOpen = () => wins() > 0 || best > 20, HARD = {hp: 1.05, boss: 1.15, dmg: 1}; // hard: a little sturdier, but every blow costs one heart more
+const hardOpen = () => wins() > 0 || best > 20, HARD = {hp: 1.15, dmg: 1}; // hard: sturdier, but every blow costs one heart more
 const RUSH = [[11, 1.1], [16, 1.2], [21, 1.35], [26, 1.5]], rushAt = w => RUSH.reduce((v, [a, k]) => w >= a ? k : v, 1), hasten = () => rushAt(game.wave); // from the second boss on everything strikes faster after each one; a badge beside the round strip says so
 const speed = () => (game.gl && game.state === 'wave' ? .8 : 1) * .92 * Math.max(0.84, 1.12 - (game.wave - 1) * 0.015) * (game.wave === 1 ? 1.2 : game.wave === 2 ? 1.08 : 1) / hasten();
 /* round 5 and 10 bring chess pieces, 15 and 20 the great machines; later rounds mix them, mostly machines */
@@ -3555,7 +3556,7 @@ const CHESS = Object.keys(BK).filter(k => !SPAN[k] && k !== 'chaos'); // the nin
 const BPOOL = [['knight', 'bishop', 'legion'], ['twins', 'rook', 'queen'], ['hydra', 'king', 'shade']]; // rounds 5, 10 and 15: the nine chess men, easy to hard
 const BOSS = Object.fromEntries(Object.entries(BK).map(([k, b]) => [k, b.n]));
 const BOSS_HP = {5: 15, 10: 45, 15: 80, 20: 120}, lateHP = w => { const d = Math.max(0, w - 20); return 1 + d * .08 + d * d * .002; }; // past round 20 every boss gains more than the one before it, as they do up to there
-const unitHP = (k, w) => Math.round((BOSS_HP[w] || 120) * .88 * (hard ? HARD.boss : 1) * (coop ? COOPB : 1) * BK[k].hp * lateHP(w) * inflate(w)), bossHP = (k, w) => unitHP(k, w) * BK[k].u.length;
+const unitHP = (k, w) => Math.round((BOSS_HP[w] || 120) * .88 * (hard ? HARD.hp : 1) * (coop ? COOPB : 1) * BK[k].hp * lateHP(w) * inflate(w)), bossHP = (k, w) => unitHP(k, w) * BK[k].u.length;
 function dealBosses(){ // from round 20 on it is a machine six times in ten, or else a chess man this run has not met yet. Nobody comes back before the rest have been
   const b = game.bosses = {}, bag = {}, all = {chess: CHESS, mech: Object.keys(SPAN)}; let last = '';
   BPOOL.forEach((l, i) => { last = b[5 * (i + 1)] = gpick(l); }); bag.chess = gshuffle(CHESS.filter(k => !Object.values(b).includes(k))); bag.mech = [];
@@ -4143,7 +4144,7 @@ function spawn(type, at){
   dressTrait(g, mat, af);
   const base = boss ? Math.round(unitHP(bk, game.wave)) : Math.round(TYPES[type].hp * hpUp(game.wave) * (hard ? HARD.hp : 1) * (coop ? COOPH : 1));
   const ehp = af === 'gild' ? Math.ceil(base * 1.5) : af === 'crack' ? Math.max(1, Math.ceil(base * 0.6)) : af === 'mute' ? Math.ceil(base * (4 + Math.floor(gr() * 3)) / 4) : base; // the broken one: 1, 1.25 or 1.5 times
-  foes.push({span: span ? body.span : 0, mark, type, af, boss, bk, big, x, z, hp: boss && game.aid === game.wave ? Math.max(1, Math.round(ehp * .8)) : ehp, maxhp: ehp, g, mat, state: 'spawn', t: st, tt: st, ring, dot, face: 0, flash: 0, kick: 0, squash: 0, shield: af === 'shield' ? g.children[g.children.length - 1] : null});
+  foes.push({span: span ? body.span : 0, mark, type, af, boss, bk, big, x, z, hp: boss && game.aid === game.wave ? Math.max(1, Math.round(ehp * .8)) : ehp, maxhp: ehp, g, mat, state: 'spawn', t: st, tt: st, ring, dot, mx: x, mz: z, face: 0, flash: 0, kick: 0, squash: 0, shield: af === 'shield' ? g.children[g.children.length - 1] : null});
   pips(foes[foes.length - 1]); if (boss) meet('b_' + bk); else toast(type); if (af) toast(af);
   return true;
 }
@@ -4247,7 +4248,7 @@ const TXT = {
   giant: x => $t`보스에게 베기 피해 +${x}`, watch: [pc, x => $t`적의 공격이 ${x} 늦게 떨어집니다`], shell: x => $t`${x}초 멈춰 있으면 방어막을 얻어 공격을 1번 막습니다`, grail: x => $t`짝수 라운드를 넘길 때마다 체력 ${x} 회복`, cup: [pc, x => $t`처치하면 ${x} 확률로 체력 1 회복`],
   tooth: [pc, x => $t`적이 떨구는 금화 +${x}`], scale: [pc, x => $t`상점 가격 ${x} 할인`], feather: x => $t`쓰러지면 체력 ${x}로 되살아납니다 (1번 쓰면 사라집니다)`, dragon: x => $t`맞으면 ${x}초 동안 무적`,
   horn: x => $t`밀린 적이 부딪히면 피해 ${x}<br>부딪힌 상대 적도 같은 피해`, trident: x => $t`벤 적이 2칸 밀립니다<br>공격력 +${x}`, gaunt: x => $t`밀린 적이 다른 적에게 부딪히면 그 적도 1칸 밀리고 피해 ${x}`, keg: x => $t`밀린 적이 부딪히면 피해 ${x}<br>그 피해로 처치하면 폭발`,
-  dheart: x => $t`3번째 처치마다 폭발 (피해 ${x})<br>폭발로 처치한 적도 폭발`, bhorn: x => $t`5번째 처치마다 폭발 (피해 ${x})<br>폭발이 적을 1칸 밉니다`,
+  dheart: x => $t`3번째 처치마다 폭발 (피해 ${x})<br>폭발로 처치한 적도 셉니다`, bhorn: x => $t`5번째 처치마다 폭발 (피해 ${x})<br>폭발이 적을 1칸 밉니다`,
   glove: x => $t`공격을 피하면 다음 베기 피해 ×${x}배`, tail: x => $t`공격을 피하면 있던 칸이 폭발 (피해 ${x})`, horse: x => $t`${x}초마다 분신을 남겨 적을 2초 속입니다`, crown: x => $t`맞으면 주변 8칸의 적에게 피해 ${x}`,
   aegis: x => $t`짝수 라운드마다 방어막으로 공격을 ${x}번 막습니다<br>막아도 맞았을 때 효과가 발동합니다`, obol: l => $t`맞으면 체력 대신 {금화 -${VAL.obol[l] + VAL.toll[l] * (game.tolls || 0)}}<br>{쓸 때마다 ${VAL.toll[l]}씩 비싸집니다}`, apple: x => $t`적의 공격에 맞은 다른 적도 피해 ${x}`, lamp: x => $t`상점과 상자에 카드 1장 추가<br>상점마다 새 물건 보기 ${x}번 무료`, hat: x => $t`${x}라운드마다 빈 칸에 무작위 카드 1장을 만듭니다`, mirror: x => $t`보스 라운드를 넘길 때마다 다른 카드 ${x}장의 레벨이 오릅니다`, seed: x => $t`${SPROUT}라운드를 넘기면 사라지고 카드 ${x}장이 됩니다`, march: x => $t`${MARCH}칸 걸을 때마다 다음 베기 피해 +${x}`,
   sisy: x => $t`라운드마다 돌기둥 2개 추가<br>돌기둥을 밀어 적을 맞히면 피해 ${x}`, cerb: x => $t`한 번에 적 2명 이상을 베면 베기 피해 +${x}`, leaf: x => $t`한 대도 안 맞고 라운드를 넘기면 체력 ${x} 회복`,
@@ -4255,7 +4256,7 @@ const TXT = {
   gale: [pc, x => $t`처치하면 3초 동안 이동과 베기 속도 +${x}<br>최대 3번 중첩`], plume: [pc, x => $t`베기 속도 +${x}<br>{공격력 -1 (최소 1)}`], echo: x => $t`같은 적을 벨 때마다 그 적에게 베기 피해 +${x} (최대치 없음)`, whet: x => $t`${x}번째 베기마다 무조건 치명타`,
   pick: [pc, x => $t`벨 때 ${x} 확률로 금화 ${PICK}`], bolt: x => $t`4번째 베기마다 가까운 적 3명에게 피해 ${x}`, sand: x => $t`처치하면 모든 적이 ${x}초 멈춥니다 (7초에 1번)`, medusa: x => $t`맞으면 모든 적이 ${x}초 멈춥니다`, boots: x => $t`적에게 부딪히면 그 적을 1칸 밀어내고 피해 ${x} (보스 제외)`,
   windup: [v => +(v * 100).toFixed(1) + '%', x => $t`라운드를 ${x} 확률로 건너뜁니다 (보스 라운드 제외)`], anchor: x => $t`1초 멈춰 있다가 베면 베기 피해 +${x}`, ring: x => $t`지닌 금화 ${x}마다 공격력 +1 (최대치 없음)`, glass: x => $t`모든 피해 ×${x}배<br>{맞으면 라운드가 끝날 때까지 비활성화됩니다}`, contract: x => $t`${x}번째 처치마다 체력 1 회복<br>벨 때 ${torn(pc(luck(SIP)), U.gluck && owned('contract'))} 확률로 체력 1 회복`,
-  curse: x => $t`최대 체력 +${x}<br>맞으면 가까운 적 4명에게 최대 체력 ×2배만큼 피해`, mask: x => $t`공격력 +${x}, 연속 처치마다 +1 더 (최대 +2)<br>{체력을 회복할 수 없습니다}`, pandora: x => $t`처치한 모든 적이 폭발해 ${x} + 공격력의 150%의 폭발 피해를 줍니다<br>모든 폭발 범위 +1칸`, flip: [pc, x => $t`치명타 피해 2배 → ${JACK}배<br>치명타 확률 +${x}`],
+  curse: x => $t`최대 체력 +${x}<br>맞으면 가까운 적 4명에게 최대 체력 ×2배만큼 피해`, mask: x => $t`공격력 +${x}, 연속 처치마다 +1 더 (최대 +2)<br>{체력을 회복할 수 없습니다}`, pandora: x => $t`처치한 모든 적이 폭발합니다 (피해 ${x} + 공격력의 100%)<br>모든 폭발 범위 +1칸`, flip: [pc, x => $t`치명타 피해 2배 → ${JACK}배<br>치명타 확률 +${x}`],
   gluck: x => $t`내 카드의 모든 확률 ×${x}배`, gcount: x => $t`적 1명을 처치하면 ${x}명으로 셉니다`, glevel: x => $t`다른 카드가 모두 ${x}레벨 높게 작동합니다 (최대 ${torn(maxLv('axe'), owned('glimit'))}레벨)`, gtwin: () => $t('2색 카드의 무늬가 둘 다 적용됩니다'), gdouble: x => $t`과부하 카드를 ${x}장까지 가질 수 있습니다`,
   gover: () => $t('적을 처치하고 남은 피해가 가장 가까운 적에게 넘어갑니다'), glimit: x => $t`모든 카드를 ${x}레벨까지 올릴 수 있습니다`,
   gdel: [pc, x => $t`벨 때 ${x} 확률로 적을 삭제 (보스 제외)`], gload: x => $t`적이 나온 뒤 ${x}초 동안 멈춥니다`,
@@ -4516,7 +4517,7 @@ function push(f, dx, dz, n, depth = 0){
   if (k){
     if (U.slide && game.state === 'wave' && (P.slid = (P.slid || 0) + k) >= val('slide')){ P.slid = 0; boom(x, z); }
     const a = tpos(f.x, f.z); f.x = x; f.z = z; if (f.state === 'tele') f.plan = null;
-    f.state = 'act'; animate(f, a, tpos(x, z), 0.1 + 0.04 * k, 0.12, () => { land(f); f.state = 'idle'; f.t = rnd(0.5, 0.9); });
+    if (f.ring) S.remove(f.ring, f.dot); f.state = 'act'; animate(f, a, tpos(x, z), 0.1 + 0.04 * k, 0.12, () => { land(f); f.state = 'idle'; f.t = rnd(0.5, 0.9); });
   }
   if (!hit) return;
   shake(0.1); tileFlash(f.x, f.z);
@@ -6609,7 +6610,7 @@ function cardUnder(e){
   const h = ray3.intersectObjects([...cards3.values()].map(c => c.f)).map(q => q.object.userData.it.id).sort((a, b) => cards3.get(b).ord - cards3.get(a).ord); return h[0] || null;
 }
 const tierOf = n => n >= 6 ? 3 : n >= 4 ? 2 : n >= 2 ? 1 : 0;
-const num = t => num1(t.replace(/([+×-]?)⟦([^⟧]*)⟧(배|장|초|명|번째|번|칸)?/g, '⟦$1$2$3⟧')).replace(/⟦/g, '<b class="gn">').replace(/⟧/g, '</b>'), num1 = t => t.replace(/[+×-]?\d+(\.\d+)?(%|배|칸|장|초|명|개|번째|번|연속|(?:st|nd|rd|th|s|x)(?![a-z]))?/g, '<i>$&</i>').replace(/\{([^}]*)\}/g, '<strong class="bad">$1</strong>').replace(/남은 (횟수|기회)|Tries left/g, m => lo(m));
+const num = t => num1(t.replace(/([+×-]?)⟦([^⟧]*)⟧(배|장|초|명|번째|번|칸)?/g, '⟦$1$2$3⟧')).replace(/⟦/g, '<b class="gn">').replace(/⟧/g, '</b>'), num1 = t => t.replace(/\((?:피해 [^)]*|[^)]* damage)\)/g, '<data class="dm">$&</data>').replace(/[+×-]?\d+(\.\d+)?(%|배|칸|장|초|명|개|번째|번|연속|(?:st|nd|rd|th|s|x)(?![a-z]))?/g, '<i>$&</i>').replace(/\{([^}]*)\}/g, '<strong class="bad">$1</strong>').replace(/남은 (횟수|기회)|Tries left/g, m => lo(m));
 // a card only says which colour it is; what the colours do is in the list on the right
 const suitLines = id => symsOf(id).map(s => symSVG(s, owned(id) && symOf(id) !== s ? 'dim' : '')).join('');
 // the level shows in the name alone: silver at 2, gold at 3
@@ -6670,7 +6671,7 @@ function piecePic(k){
 function stepTrack(){
   const el = $('track'), on = !!game.bosses && ['rest', 'wave', 'clear'].includes(game.state); el.classList.toggle('on', on); if (!on) return;
   const base = Math.floor((game.state === 'rest' ? game.wave : Math.max(0, game.wave - 1)) / 5) * 5, at = game.wave - base, bks = bossesAt(base + 5), key = base + '|' + bks + hard;
-  if (el.key !== key){ el.key = key; el.at = null; el.innerHTML = [1, 2, 3, 4].map(i => `<i>${base + i}</i>`).join('') + `<i class="b">${(bks.length > 1 ? bks.map(k => BK[k].u[0]) : BK[bks[0]].u).map(piecePic).join('')}</i><s>${piecePic('hero')}</s><div class="mods">${hard ? `<u><svg viewBox="0 0 24 24"><path d="M11 21S2 15.5 2 9.2C2 6 4.3 4 6.9 4c1.9 0 3.3 1 4.2 2.3L9.2 10l3.4 2.6zM13.4 20.6l1.5-8.5-3.3-2.5 1.6-4C14.100 4.500 15.500 4 17.100 4 19.700 4 22 6 22 9.200c0 5-5.300 9.300-8.600 11.400z"/></svg><span class="tip">${$t('하드: 맞으면 하트를 1개 더 잃고, 적의 체력이 높습니다')}</span></u>` : ''}<u class="rs"><svg viewBox="0 0 24 24"><path d="M20.5 3.5 19.6 8 11.9 15.7 8.3 12.1 16 4.4zM6.6 11.7l5.7 5.7-1.3 1.3-2.2-2.2-3.3 3.3-1.3-1.3 3.3-3.3-2.2-2.2z"/><path d="M4.5 4h6.5M2 7.6h6M3.5 11.2h1.6" class="l"/></svg><span class="tip">${rushSay(base + 1)}</span></u></div><div class="tip"></div>`; }
+  if (el.key !== key){ el.key = key; el.at = null; el.innerHTML = [1, 2, 3, 4].map(i => `<i>${base + i}</i>`).join('') + `<i class="b">${(bks.length > 1 ? bks.map(k => BK[k].u[0]) : BK[bks[0]].u).map(piecePic).join('')}</i><s>${piecePic('hero')}</s><div class="mods">${hard ? [['<path d="M12 1.500 14.600 5v9.200H9.400V5zM6 15.200h12v2.600H6zM10.600 18.500h2.800v4h-2.800z"/>', $t`적 공격력 +${HARD.dmg}`], ['<path d="M12 21.200s-7.600-4.700-9.900-9.400C.6 8.600 2.400 4.600 6.300 4.300c2.300-.2 4.100 1.100 5.700 3.100 1.600-2 3.400-3.300 5.700-3.100 3.900.3 5.700 4.300 4.200 7.500-2.300 4.700-9.900 9.400-9.900 9.400z"/>', $t`적 체력 +${Math.round((HARD.hp - 1) * 100)}%`]].map(([d, t]) => `<u><svg viewBox="0 0 24 24">${d}</svg><span class="tip">${t}</span></u>`).join('') : ''}<u class="rs"><svg viewBox="0 0 24 24"><path d="M20.5 3.5 19.6 8 11.9 15.7 8.3 12.1 16 4.4zM6.6 11.7l5.7 5.7-1.3 1.3-2.2-2.2-3.3 3.3-1.3-1.3 3.3-3.3-2.2-2.2z"/><path d="M4.5 4h6.5M2 7.6h6M3.5 11.2h1.6" class="l"/></svg><span class="tip">${rushSay(base + 1)}</span></u></div><div class="tip"></div>`; }
   el.classList.toggle('fast', rushAt(base + 1) > 1);
   const w = base + 5, tip = el.lastChild, info = bks.map(bk => `<h4>${BOSS[bk]}</h4><p>${$t`체력 <b>${bossHP(bk, w)}</b>`}</p><p>${INTRO['b_' + bk][1].replace($t('보스: '), '')}</p>`).join(''); if (tip.h !== info) tip.innerHTML = tip.h = info;
   if (el.at === at) return;
@@ -6690,7 +6691,7 @@ function sheetHTML(){
   if (menu === 'codex'){ sheetAt = null; return dexSheet(); }
   if (game.paused || game.state === 'title' || game.state === 'over') return '';
   const pic = cardImg, tile = (k, c) => `<div class="tile" style="background:${c}">${iconSVG(k)}</div>`, box = (k, c, h, p, a) => `${tile(k, c)}<div class="body"><h4>${h}</h4><p>${num(p)}</p></div>${a}`;
-  const ped = p => `${p.item === MEND ? tile('mend', '#e0393e') : cardImg(p.item)}<div class="body">${offer(p.item)}</div>${p.x === P.x && p.z === P.z ? act(p.item !== MEND && canUp(p.item.id) ? $t('강화') : p.price ? $t('사기') : $t('갖기'), p.price || null) : p.price ? `<aside>${price(p.price)}</aside>` : ''}`;
+  const ped = p => `${p.item === MEND ? tile('mend', '#e0393e') : cardImg(p.item)}<div class="body">${offer(p.item)}</div>${p.free && mineR().took ? '' : p.x === P.x && p.z === P.z ? act(p.item !== MEND && canUp(p.item.id) ? $t('강화') : p.price ? $t('사기') : $t('갖기'), p.price || null) : p.price ? `<aside>${price(p.price)}</aside>` : ''}`;
   if (tut && tut.q && tut.q.noshop) return '';
   if (peek && hoverId) return withH(seenH(), () => owned(hoverId) ? (sheetAt = cards3.get(hoverId)?.o, `${pic(byId[hoverId])}<div class="body">${cardBody(byId[hoverId])}</div>`) : '');
   if (hoverId && owned(hoverId)) return sheetAt = cards3.get(hoverId)?.o, `${pic(byId[hoverId])}<div class="body">${cardBody(byId[hoverId])}</div>${game.state === 'rest' ? `<aside><small>${touchy() ? $t('꾹 눌러 판매') : $t('우클릭 꾹 눌러 판매')}</small>${byId[hoverId].k === 'g' ? `<span class="pr" style="color:${GLI}">???</span>` : price(sellOf(hoverId))}</aside>` : ''}`;
@@ -7046,7 +7047,7 @@ function dexView(real, cx, cz){
   let grow = Math.min(1, Math.max(0, (dxK - .4) / .6)); if (dxT){ dxT.t += still ? 1 : real / .42; if (dxT.t >= .5 && dxP !== dxT.to) dexSet(dxT.to); grow = Math.min(1, Math.abs(Math.min(1, dxT.t) - .5) * 2); if (dxT.t >= 1) dxT = null; }
   { const [r, u, n] = [0, 1, 2].map(i => new T.Vector3().setFromMatrixColumn(cam.matrixWorld, i)); dexN3.copy(n); dexUp.setFromRotationMatrix(new T.Matrix4().makeBasis(u.negate(), n, r.negate())); }
   dxL.forEach((q, i) => { const t = Math.min(1, Math.max(0, grow * 1.6 - i / dxL.length * .6)), k = t <= 0 ? .001 : 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2; q.h += ((i === dxSel ? 1 : 0) - q.h) * (still ? 1 : Math.min(1, real * 12)); if (q.h < .002) q.h = 0;
-    if (q.card){ const z = k * (.62 + q.h * .16), want = i === dxSel ? 1 : dxSel < 0 ? .92 : .7; q.lit = (q.lit || .92) + (want - (q.lit || .92)) * (still ? 1 : Math.min(1, real * 12)); q.b.face.material.color.setScalar(q.lit); if (q.b.ch) q.b.ch.mats.forEach(([m, c]) => m.color.copy(c).multiplyScalar(q.lit));
+    if (q.card){ const z = k * (.62 + q.h * .16), want = i === dxSel ? 1 : dxSel < 0 ? .92 : .7; q.lit = (q.lit || .92) + (want - (q.lit || .92)) * (still ? 1 : Math.min(1, real * 12)); const lit1 = q.lit * (q.card.k === 'g' && !q.ok ? .62 : 1); /* a locked one on the dark board of the glitch page */ q.b.face.material.color.setScalar(lit1); if (lit1 < q.lit) q.b.face.material.color.b *= 1.14; if (q.b.ch) q.b.ch.mats.forEach(([m, c]) => m.color.copy(c).multiplyScalar(lit1));
       q.b.quaternion.copy(dexUp); const top = pv.set(-1, 0, 0).applyQuaternion(q.b.quaternion).y; q.b.scale.setScalar(z); q.b.position.set(0, .01 + top * CH2 / 2 * z + q.h * .3, 0).addScaledVector(dexN3, q.h * 2); q.sh.visible = q.h >= .1; q.sh.scale.setScalar(k * .62); if (!q.h) q.mid = q.b.position.y; } // it stands straight at the camera, so it keeps its shape
     else { q.b.position.y = q.h * .3; q.b.scale.setScalar(k * (1 + q.h * (q.big ? .1 : .3))); q.a = q.h ? (q.a || 0) + (still ? 0 : real * 1.3 * q.h) : 0; q.b.rotation.y = q.a; q.sh.scale.setScalar(k * 1.2 * (q.big || 1)); if (q.big && q.ok) q.b.children[0].userData.live(clock, q.h * .4); } });
   const k3 = achK, t3 = achT, n = dexPages.length; achK = dxK; achT = dxT; achSide(cx, cz, real); achK = k3; achT = t3; const g = Math.min(1, Math.max(0, (dxK - .42) / .4)); dexGlitch(real, cx, cz, g); achDots.forEach(o => { o.visible = false; });
@@ -7186,6 +7187,7 @@ function step(real){
     if (u.rip){ if (u.rw > 0) u.rw -= real; else { u.rip = Math.max(0, u.rip - real * 2.6); if (!still) y += Math.sin(u.rip * Math.PI) * 0.07; } }
     tl.position.y = y;
   });
+  foes.forEach(f => { if (f.ring && f.ring.parent && !f.span){ onTile(f.ring, f.mx, f.mz, .012); f.dot.position.copy(f.ring.position); f.dot.rotation.copy(f.ring.rotation); } }); // a landing mark goes up and down with its square: laid once on a square that was pressed in or still rising, it ended up underneath
   for (let i = parts.length - 1; i >= 0; i--){
     const p = parts[i]; p.life -= real;
     p.v.y -= 11 * real; p.m.position.addScaledVector(p.v, real);
