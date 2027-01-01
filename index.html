@@ -2918,6 +2918,7 @@ function slashTiles(){
   if (P.crown > 0) [...ORTH, ...DIAG].forEach(([a, b]) => t.push([x + a, z + b]));
   return t.filter(([a, b]) => inB(a, b));
 }
+const facing = (d, fn) => { const a = P.fx, b = P.fz; [P.fx, P.fz] = d; try { return fn(); } finally { P.fx = a; P.fz = b; } }, aimTiles = d => d ? facing(d, slashTiles) : slashTiles();
 function slash(){
   if (game.paused) return;
   if (game.state === 'rest' && restAct()) return;
@@ -3399,7 +3400,7 @@ function damage(f, from, amt = 1, why){
 }
 // the void: a slain piece stands up again, eaten through with purple, and fights the way its kind does, with its own strength, until its time is up. Nothing can hurt it, and what it kills stays dead
 const ALLY_CD = .55, ATK = {pawn: 1, bero: 1, knight: 2, bishop: 2, camel: 2, arch: 2, rider: 2, rook: 3, chanc: 3, queen: 4, amazon: 4}, allyM = voided(toon(0x7a4cc9, .66));
-const ALLY_K = .7; // the void hits a little softer than the piece did in life
+const ALLY_K = .6; // the void hits a little softer than the piece did in life
 const atkOf = type => Math.max(1, Math.round((ATK[type] || 1) * hpUp(game.wave) * ALLY_K)); // it grows with the rounds, like their health
 function turnAlly(f){
   const g = piece(f.type, allyM), big = f.big || 1; g.position.copy(tpos(f.x, f.z)); g.rotation.y = f.face; g.scale.setScalar(PS * big); S.remove(f.g); S.add(g);
@@ -3459,7 +3460,7 @@ function rout(){
 const TOUGH = 1.35, FEW = .78, COOPB = 2; // fewer pieces, each one sturdier; bosses have twice the health for two
 const along = (l, w) => l.reduce((r, [b, v], i) => w >= b ? v : i && w > l[i - 1][0] ? l[i - 1][1] + (v - l[i - 1][1]) * (w - l[i - 1][0]) / (b - l[i - 1][0]) : r, l[0][1]); // a value read off a line through a few points
 const inflate = w => along([[1, 1], [3, 1.14], [5, 1.27], [8, 1.35], [10, 1.39], [20, 1.39], [25, 1.37], [30, 1.37], [40, 1.3]], w); // sturdier early on, when a hand already hits hard; late in a run health asks for a good hand, yet grows slowly enough not to get tedious
-const CROWD = w => along([[1, 1], [2, 1.2], [3, 1.3], [5, 1.3], [8, 1.1], [11, 1.1], [14, 1.25], [20, 1.7], [30, 2.4]], w); // fuller first rounds, a breath around round 10, then more and more of them
+const CROWD = w => along([[1, 1], [2, 1.2], [3, 1.3], [5, 1.3], [8, 1.1], [11, 1.1], [14, 1.15], [20, 1.35], [30, 1.8]], w); // fuller first rounds, a breath around round 10, then slowly more of them
 const hpUp = w => hpUp1(w) * inflate(w), hpUp1 = w => w > 20 ? hpUp1(20) + (w - 20) * .16 * TOUGH : (1 + (w - 1) * 0.045 + (w - 1) ** 2 * 0.003) * TOUGH; // enemy health by wave, a steady climb once the run is won
 const GOLD = {pawn: 1, knight: 2, bishop: 2, rook: 3, queen: 5, king: 10};
 function gainGold(f){
@@ -3574,18 +3575,17 @@ const BPOOL = [['knight', 'bishop', 'legion'], ['twins', 'rook', 'queen'], ['hyd
 const BOSS = Object.fromEntries(Object.entries(BK).map(([k, b]) => [k, b.n]));
 const BOSS_HP = {5: 15, 10: 45, 15: 80, 20: 120}, lateHP = w => { const d = Math.max(0, w - 20); return 1 + d * .08 + d * d * .002; }; // past round 20 every boss gains more than the one before it, as they do up to there
 const unitHP = (k, w) => Math.round((BOSS_HP[w] || 120) * .88 * (hard ? HARD.hp : 1) * (coop ? COOPB : 1) * BK[k].hp * lateHP(w) * inflate(w)), bossHP = (k, w) => unitHP(k, w) * BK[k].u.length;
-function dealBosses(){ // from round 20 on it is a machine six times in ten, or else a chess man this run has not met yet. Nobody comes back before the rest have been
+function dealBosses(){ // rounds 20 and 25 are always machines; from round 30 on it is a machine six times in ten, or else a chess man this run has not met yet. Nobody comes back before the rest have been
   const b = game.bosses = {}, bag = {}, all = {chess: CHESS, mech: Object.keys(SPAN)}; let last = '';
   BPOOL.forEach((l, i) => { last = b[5 * (i + 1)] = gpick(l); }); bag.chess = gshuffle(CHESS.filter(k => !Object.values(b).includes(k))); bag.mech = [];
   const draw = k => { if (!bag[k].length) bag[k] = gshuffle(all[k].slice()); const i = Math.max(0, bag[k].findIndex(q => q !== last)); return last = bag[k].splice(i, 1)[0]; };
-  const first = (net ? net.cards : [myCards()]).some(c => c.m); // whoever gets to round 20 for the first time always meets a machine there
-  for (let w = 20; w <= 1000; w += 5){ const m = gr() < .6; b[w] = draw(MECHA && (m || w === 20 && first) ? 'mech' : 'chess'); }
+  for (let w = 20; w <= 1000; w += 5){ const m = gr() < .6; b[w] = draw(MECHA && (m || w <= 25) ? 'mech' : 'chess'); }
 }
 const bossesAt = w => [bossAt(w)], bossLine = w => bossesAt(w).map(k => $t`${BOSS[k]}, 체력 ${bossHP(k, w)}`);
 const bossAt = w => (game.bosses && game.bosses[w]) || (game.bosses ? game.bosses[w] = gpick(CHESS) : 'knight');
 const bossTok = k => BK[k].u.map(t => `${t}*boss:${k}`);
 const COST = {pawn: 1, knight: 2, bishop: 2, rook: 3, queen: 5};
-const capAlive = () => Math.min(14, Math.round(along([[1, 4], [3, 5], [8, 6], [11, 7], [16, 8], [21, 11], [26, 14]], game.wave)) + (game.gl ? 4 : 0) + (coop ? COOPA + Math.floor(game.wave / 8) : 0)); // never more than 14 at once, for the sake of slow computers
+const capAlive = () => Math.min(12, Math.round(along([[1, 4], [3, 5], [8, 6], [11, 7], [16, 8], [21, 9], [26, 11]], game.wave)) + (game.gl ? 4 : 0) + (coop ? COOPA + Math.floor(game.wave / 8) : 0)); // never more than 12 at once, for the sake of slow computers
 function compose(w){
   const out = [];
   if (w % 5 === 0) out.push(...bossTok(bossAt(w)));
@@ -6016,16 +6016,22 @@ const HOLD = 240, walk = []; let walkT = 0, walkA = null; // walkT: the next ord
 addEventListener('keyup', e => { const i = walk.findIndex(q => q.c === e.code); if (i >= 0) walk.splice(i, 1); }, true);
 addEventListener('blur', () => { walk.length = 0; });
 // the mouse: a press goes one square towards it, held down it keeps walking and turns with it, and stops once the pawn is under it
-const mouse = {x: 0, y: 0, on: false}, wayM = new T.Mesh(new T.PlaneGeometry(.8, .8).rotateX(-Math.PI / 2), basic(C.black, .12)); wayM.visible = false; S.add(wayM); // on: the mouse was used last, not the keys
+const mouse = {x: 0, y: 0, on: false, at: -1e9, key: 0}, wayM = new T.Mesh(new T.PlaneGeometry(.8, .8).rotateX(-Math.PI / 2), basic(C.black, .12)); wayM.visible = false; S.add(wayM); // on: the mouse was used last, not the keys
 function mouseDir(){ // which of the four squares round the pawn lies towards the mouse; null right on the pawn's own
   const r = R.domElement.getBoundingClientRect(), st = me().st; mp.set((mouse.x - r.left) / r.width * 2 - 1, -(mouse.y - r.top) / r.height * 2 + 1); ray3.setFromCamera(mp, cam);
   const o = ray3.ray.origin, d = ray3.ray.direction, k = (ht(st.x, st.z) - o.y) / d.y, x = o.x + d.x * k - X(st.x), z = o.z + d.z * k - X(st.z);
   return Math.max(Math.abs(x), Math.abs(z)) < .5 ? null : Math.abs(x) > Math.abs(z) ? [Math.sign(x), 0] : [0, Math.sign(z)];
 }
+// a slash goes towards the mouse, whatever walks: a hand that lies on the mouse moves it now and then, so once the keys have walked for a while without it the pawn strikes ahead again
+const AIMT = 4000;
+function aimDir(){
+  if (tut || mouse.key - mouse.at > AIMT || peek || grab || me().st.down || !(game.state === 'wave' || game.state === 'clear' || (game.state === 'rest' && room && !room.warp && (room.aim || foes.some(f => f.pot))))) return null;
+  return mouseDir();
+}
 const mouseUp = () => { const i = walk.findIndex(q => q.c === 'mouse'); if (i >= 0) walk.splice(i, 1); };
 for (const q of ['pointerup', 'pointercancel']) addEventListener(q, e => { if (e.pointerType === 'mouse' && (q === 'pointercancel' || !e.button)) mouseUp(); }, true);
-addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; if (e.movementX || e.movementY) mouse.on = e.target === R.domElement; mouse.x = e.clientX; mouse.y = e.clientY; }, true);
-document.documentElement.addEventListener('pointerleave', () => { mouse.on = false; });
+addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; if (e.movementX || e.movementY){ mouse.on = e.target === R.domElement; mouse.at = performance.now(); } mouse.x = e.clientX; mouse.y = e.clientY; }, true);
+document.documentElement.addEventListener('pointerleave', () => { mouse.on = false; mouse.at = -1e9; });
 function wayShow(){ // the square a press would go to
   wayM.visible = false; if (!mouse.on || walkBy === 'keys' || game.paused || fd || peek || hoverId || grab || !tutCan('m') || !['wave', 'clear', 'rest'].includes(game.state) || me().st.down || (room && room.warp)) return;
   const d = mouseDir(), x = d && me().st.x + d[0], z = d && me().st.z + d[1]; if (!d || !inB(x, z) || holeAt(x, z)) return; wayM.visible = true; onTile(wayM, x, z, .006);
@@ -6063,7 +6069,7 @@ addEventListener('keydown', e => {
     else if (!menu){ const d = {a: -1, arrowleft: -1, d: 1, arrowright: 1}[k]; if (d){ e.preventDefault(); pickMode(mode + d); } else if ((k === ' ' || k === 'enter') && !e.target.closest('.tools,#ach,#bk') && !(k === 'enter' && e.target.id === 'flip')){ e.preventDefault(); if (!e.repeat) playMode(); } } return; }
   if (k === 'tab' && coop && game.state !== 'over'){ e.preventDefault(); if (!e.altKey) peekK = true; return; }
   if (room && room.open && k >= '1' && k <= '9' && k.length === 1){ const i = +k - 1; if (i < room.goods.length){ if (room.sel === i) cmd('u', i); else { room.sel = i; sfx('tick'); } } return; }
-  if (DIRS[k]){ e.preventDefault(); if (walkBy === 'mouse') return; mouse.on = false; if (!walk.some(q => q.c === e.code)){ walk.push({c: e.code, d: DIRS[k]}); walkT = performance.now() + HOLD; walkA = null; } if (!e.repeat) cmd('m', ...DIRS[k]); }
+  if (DIRS[k]){ e.preventDefault(); if (walkBy === 'mouse') return; mouse.on = false; mouse.key = performance.now(); if (!walk.some(q => q.c === e.code)){ walk.push({c: e.code, d: DIRS[k]}); walkT = performance.now() + HOLD; walkA = null; } if (!e.repeat) cmd('m', ...DIRS[k]); }
   else if (k === ' ' || k === 'j'){ e.preventDefault(); swingCmd(e.repeat); }
   else if (false && CK.includes(k)){ if (!e.repeat && DK.hand[CK.indexOf(k)]){ heldK = {k, id: DK.hand[CK.indexOf(k)]}; previewId = heldK.id; $('hand').querySelectorAll('button.hc')[CK.indexOf(k)]?.classList.add('held'); } }
   else if ((k === 'p' || k === 'escape') && (game.state === 'wave' || game.state === 'clear' || game.state === 'rest' || game.paused)) pause();
@@ -6091,7 +6097,7 @@ R.domElement.addEventListener('pointerdown', e => {
     if (game.state === 'title' || game.paused || cardClick(e) || e.button !== 0) return;
     if (walkBy === 'keys'){ if (room && room.open) shutShop(); return; }
     if (e.timeStamp - backAt < 350) return; // this one only brought the window to the front
-    mouse.x = e.clientX; mouse.y = e.clientY; mouse.on = true; const d = mouseDir();
+    mouse.x = e.clientX; mouse.y = e.clientY; mouse.on = true; mouse.at = performance.now(); const d = mouseDir();
     if (!d){ if (room && room.open) shutShop(); } // a click on the pawn itself puts the wares away
     mouseUp(); walk.push({c: 'mouse'}); walkT = performance.now() + HOLD; walkA = null; if (d) cmd('m', ...d);
     return;
@@ -6162,7 +6168,7 @@ function runCmd(h, a){
   withH(h, () => {
     if (k === 'm' && dir) tryMove(x, z);
     else if (k === 's'){ if (!x || game.state !== 'rest') slash(); }
-    else if (k === 't' && dir){ P.fx = x; P.fz = z; slash(); }
+    else if (k === 't' && dir){ const was = swing; if (!P.anim && !was){ P.fx = x; P.fz = z; } slash(); if (swing && swing !== was) swing.d = [x, z]; } // the blow keeps its own direction: a step taken meanwhile does not turn it
     else if (k === 'f' && owned(x)) flipCard(x);
     else if (k === 'x') sellCard(x);
     else if (k === 'g' && owned(x)) glFeed(x);
@@ -6172,7 +6178,7 @@ function runCmd(h, a){
 // a swing beside the merchant buys what this player has picked. A key kept down goes on slashing in a fight, but in a rest room one press does one thing: getting a partner up must not also take a relic
 let holding = false; const endHold = () => { if (holding){ holding = false; cmd('h', 0); } };
 addEventListener('keyup', e => { if (e.key === ' ' || e.key.toLowerCase() === 'j') endHold(); }); for (const q of ['pointerup', 'pointercancel', 'blur']) addEventListener(q, endHold);
-const swingCmd = rep => { const st = me().st, n = room && room.npc; if (rep && game.state === 'rest' && !(net && helping(me()))) return; if (room && room.off){ room.off = null; return; } if (net && helping(me())){ if (!holding){ holding = true; cmd('h', 1); } if (game.state === 'rest') return; } if (net && game.state === 'rest' && n && n.merchant && !room.warp && Math.max(Math.abs(st.x - n.x), Math.abs(st.z - n.z)) === 1) cmd('u', room.sel); else cmd('s', rep ? 1 : 0); };
+const swingCmd = rep => { const st = me().st, n = room && room.npc; if (rep && game.state === 'rest' && !(net && helping(me()))) return; if (room && room.off){ room.off = null; return; } if (net && helping(me())){ if (!holding){ holding = true; cmd('h', 1); } if (game.state === 'rest') return; } if (net && game.state === 'rest' && n && n.merchant && !room.warp && Math.max(Math.abs(st.x - n.x), Math.abs(st.z - n.z)) === 1) cmd('u', room.sel); else { const d = aimDir(); if (d) cmd('t', ...d); else cmd('s', rep ? 1 : 0); } };
 
 /* ---------- online ---------- */
 // Both computers play the same game from the same numbers and only trade key presses, each one booked a few ticks ahead.
@@ -6311,6 +6317,7 @@ function pollPads(){
     if (game.paused) return;
     if (game.state === 'title'){ if (menu === 'ach'){ if (hit('l') || hit('r')) achTurn(hit('l') ? -1 : 1); else if (hit('c3')) achShut(); } else if (menu === 'codex'){ if (hit('l') || hit('r')) dexTurn(hit('l') ? -1 : 1); else if (hit('u') || hit('d')) dexKey(hit('u') ? 'w' : 's'); else if (hit('c3')) dexShut(); } else if (menu === 'ask'){ if (hit('a')) $('back').click(); } else if (!menu){ if (hit('l') || hit('r')) pickMode(mode + (hit('l') ? -1 : 1)); else if (hit('a')) playMode(); } return; }
     if (game.state === 'over'){ if (hit('a') && $('again')) again(); return; }
+    mouse.at = -1e9; // a gamepad strikes the way the pawn faces
     if (hit('u')) cmd('m', 0, -1); else if (hit('d')) cmd('m', 0, 1); else if (hit('l')) cmd('m', -1, 0); else if (hit('r')) cmd('m', 1, 0);
     if (hit('a')) swingCmd();
   });
@@ -6833,11 +6840,12 @@ $('bl').addEventListener('click', e => {
 let last = performance.now(), clock = 0;
 setTheme(0);
 function stepHero(dt, real){
-  if (!P.down && tutCan('s') && (game.state === 'wave' || game.state === 'clear' || game.state === 'rest')) slashTiles().forEach(([a, b]) => { const m = aimPool[aimN++]; if (m){ m.visible = true; onTile(m, a, b, 0.005); } });
+  const to1 = swing && swing.d || (mine() && !swing && aimDir()) || null; // where the blow goes, if not straight ahead. Only the picture follows the mouse: the partner's game hears of it with the blow
+  if (!P.down && tutCan('s') && (game.state === 'wave' || game.state === 'clear' || game.state === 'rest')) aimTiles(to1).forEach(([a, b]) => { const m = aimPool[aimN++]; if (m){ m.visible = true; onTile(m, a, b, 0.005); } });
   let hop = 0;
   if (P.anim){ P.g = pg; hop = stepAnim(P, dt); } else pg.position.copy(tpos(P.x, P.z));
   { const o = coop && mate(curH), to = o && o.st.x === P.x && o.st.z === P.z ? .2 : 0; P.off = (P.off || 0) + (to - (P.off || 0)) * Math.min(1, real * 12); if (P.off > .001){ const k = curH === H1 ? -P.off : P.off; pg.position.x += k; pg.position.z -= k; } } // side by side on the stairs
-  { const up = turnTo(P, Math.atan2(P.fx, P.fz), real, 0.12, 0.05); if (!P.anim) pg.position.y += up * 0.07; }
+  { const up = turnTo(P, to1 ? Math.atan2(...to1) : Math.atan2(P.fx, P.fz), real, 0.12, 0.05); if (!P.anim) pg.position.y += up * 0.07; }
   pg.rotation.y = P.face;
   P.squash = Math.max(0, (P.squash || 0) - dt * 5); P.bump = Math.max(0, (P.bump || 0) - dt * 6);
   const sqv = still ? 1 : P.anim ? 1 + Math.sin(Math.min(1, P.anim.t) * Math.PI) * 0.06 : 1 - Math.sin(P.squash * Math.PI) * 0.07;
@@ -6866,7 +6874,7 @@ function stepHero(dt, real){
     sword.quaternion.slerpQuaternions(a.q, b.q, f); arm.position.lerpVectors(a.p, b.p, f);
     body.rotation.y = a.b + (b.b - a.b) * f;
     if (t > 0.06 && t < 0.22) sampleTrail();
-    if (!swing.hit && t >= 0.12){ swing.hit = true; doHits(); }
+    if (!swing.hit && t >= 0.12){ swing.hit = true; if (swing.d) facing(swing.d, doHits); else doHits(); }
     trailM.opacity = t < 0.07 ? 0 : t < 0.17 ? 0.85 : Math.max(0, 0.85 - (t - 0.17) * 6);
     if (swing.t >= SWT){ swing = null; trailM.opacity = 0; body.rotation.y = 0; }
   } else {
