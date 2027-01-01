@@ -1080,6 +1080,12 @@ const $en = {
   "흑기사의 박차: 이동 속도 +20% → +25%": "Black Knight's Spur: move speed +20% → +25%",
   "흑왕의 금고, 처형인의 장부, 상인의 빚문서가 사라졌습니다.": "Removed Black King's Vault, Executioner's Ledger and Merchant's IOU.",
   "공격력은 모든 피해가 아니라 베기에만 더해집니다. 해 시너지도 더는 마법 피해를 올리지 않습니다.": "Attack adds to slashes only. The Sun synergy no longer raises magic damage.",
+  "마우스로 겨누고 벱니다": "Aim with your mouse",
+  "마우스가 있는 쪽으로 벨 수 있고, 공격 범위도 알아보기 쉬워졌습니다. 후반의 적은 조금 느려졌습니다.": "You can slash towards your mouse, and your slash area is easier to see. Enemies late in a run are a little slower.",
+  "마우스가 있는 쪽으로 공격합니다. 폰도 그쪽을 부드럽게 바라봅니다.": "You attack towards your mouse, and your pawn turns smoothly to face it.",
+  "방향키로 움직이면 전처럼 움직이는 쪽으로 공격합니다.": "If you move with the arrow keys, you attack the way you move, as before.",
+  "공격 범위를 흰 선 하나로 이어 그려서, 빨간 칸 위에서도 잘 보입니다.": "Your slash area is now drawn with one white outline that stays clear even over red squares.",
+  "적 공격 속도: 16라운드부터 +20% → +15%, 21라운드부터 +35% → +25%, 26라운드부터 +50% → +40%. 11라운드부터 +10%는 그대로입니다.": "Enemy attack speed: +20% → +15% from round 16, +35% → +25% from 21, +50% → +40% from 26. Still +10% from round 11.",
   "적 공격 속도: 11라운드부터 +10%, 16라운드부터 +20%, 21라운드부터 +35%, 26라운드부터 +50%. 라운드 표시 옆 아이콘에서 볼 수 있습니다.": "Enemy attack speed: +10% from round 11, +20% from 16, +35% from 21, +50% from 26. An icon beside the rounds shows it.",
   "한 번에 나와 있는 적: 최대 6명 → 최대 14명. 후반으로 갈수록 늘어납니다.": "Enemies on the board at once: up to 6 → up to 14, growing late in a run.",
   "적 체력: 5라운드는 약 1.25배, 10라운드부터는 약 1.4배": "Enemy health: about 1.25x at round 5, about 1.4x from round 10",
@@ -1862,10 +1868,32 @@ for (let i = 0; i < N * N; i++){
   b.visible = f.visible = false; S.add(b, f); teleBase.push(b); teleFill.push(f);
 }
 const aimG = (() => { const o = new T.Shape(), h = new T.Path(), r = 0.4, q = 0.36; o.moveTo(-r, -r); o.lineTo(r, -r); o.lineTo(r, r); o.lineTo(-r, r); o.closePath(); h.moveTo(-q, -q); h.lineTo(-q, q); h.lineTo(q, q); h.lineTo(q, -q); h.closePath(); o.holes.push(h); const g = new T.ShapeGeometry(o); g.rotateX(-Math.PI / 2); return g; })();
-// where the blade lands: a rounded frame with a light shade inside. The frame lies over the red of a coming attack, the shade under it, so neither hides the other. The partner's is fainter
-const aimR = (r, q) => { const o = new T.Shape(), box = (p, a, c) => { p.moveTo(-a + c, -a); p.lineTo(a - c, -a); p.quadraticCurveTo(a, -a, a, -a + c); p.lineTo(a, a - c); p.quadraticCurveTo(a, a, a - c, a); p.lineTo(-a + c, a); p.quadraticCurveTo(-a, a, -a, a - c); p.lineTo(-a, -a + c); p.quadraticCurveTo(-a, -a, -a + c, -a); return p; }; box(o, r, .1); if (q) o.holes.push(box(new T.Path(), q, .1 - (r - q))); return new T.ShapeGeometry(o, 6).rotateX(-Math.PI / 2); };
-const aimL = aimR(.43, .385), aimS = aimR(.385), aimC = [[.62, .13], [.2, .04]].map(l => l.map(o => basic(C.black, o))), aimW = new T.Color(0xffffff), aimPool = [];
-for (let i = 0; i < 28; i++){ const m = new T.Mesh(aimL, aimC[0][0]); m.fill = new T.Mesh(aimS, aimC[0][1]); m.fill.position.y = -.006; m.add(m.fill); m.visible = false; S.add(m); aimPool.push(m); }
+// where the blade lands: one white line round the whole area with a light shade inside. Each tile draws its own part, by which of its eight neighbours belong to the area. The line lies over the red of a coming attack, the shade under it. The partner's is fainter
+const AIM8 = [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1], [-1, -1], [1, -1]], aimGeo = {};
+function aimParts(k){ // k: one bit for each of AIM8
+  if (aimGeo[k]) return aimGeo[k];
+  const e = .005, w = .06, R = .16, has = i => k >> i & 1, flat = l => new T.ShapeGeometry(l, 8).rotateX(Math.PI / 2), fill = new T.Shape(), line = [];
+  const turn = (i, x, y) => [[x, y], [-y, x], [-x, -y], [y, -x]][i], poly = p => { const o = new T.Shape(); p.forEach(([x, y], j) => o[j ? 'lineTo' : 'moveTo'](x, y)); line.push(o); };
+  const arc = (r, a, b) => Array.from({length: 9}, (_, j) => { const q = a + (b - a) * j / 8, c = .5 - e - R; return [c + Math.cos(q) * r, c + Math.sin(q) * r]; }), edge = [];
+  for (let i = 0; i < 4; i++){ // side i, then the corner between it and the next
+    const a = has(i), b = has((i + 1) % 4), p = has((i + 3) % 4), t = q => q.map(([x, y]) => turn(i, x, y)), o = .5 - e;
+    const lo = !p ? -(o - R) : -.5, hi = !b ? o - R : .5;
+    if (!a) poly(t([[o - w, lo], [o, lo], [o, hi], [o - w, hi]]));
+    if (!a && !b){ const out = arc(R, 0, Math.PI / 2); poly(t([...out, ...arc(R - w, Math.PI / 2, 0)])); edge.push(...t(out)); }
+    else if (a && b && !has(4 + i)){ const n = o - w; poly(t([[n, .5], [n, n], [.5, n], [.5, o], [o, o], [o, .5]])); edge.push(...t([[.5, o], [o, o], [o, .5]])); }
+    else edge.push(...t([[a ? .5 : o, b ? .5 : o]]));
+  }
+  edge.forEach(([x, y], j) => fill[j ? 'lineTo' : 'moveTo'](x, y));
+  return aimGeo[k] = [flat(line), flat(fill)];
+}
+const aimC = [[.96, .2], [.45, .07]].map(l => l.map((o, i) => { const m = basic(i ? C.black : 0xffffff, o); m.side = T.DoubleSide; return m; })), aimPool = [];
+for (let i = 0; i < 28; i++){ const m = new T.Mesh(aimG, aimC[0][0]); m.fill = new T.Mesh(aimG, aimC[0][1]); m.fill.position.y = -.006; m.add(m.fill); m.visible = false; S.add(m); aimPool.push(m); }
+function drawAim(ts){
+  const key = (a, b) => a + ',' + b, h = new Set(ts.map(([a, b]) => key(a, b)));
+  for (const q of h){ const m = aimPool[aimN++], [a, b] = q.split(',').map(Number), c = aimC[mine() ? 0 : 1]; if (!m) return;
+    const [l, f] = aimParts(AIM8.reduce((k, [x, z], i) => k | h.has(key(a + x, b + z)) << i, 0));
+    m.geometry = l; m.fill.geometry = f; m.material = c[0]; m.fill.material = c[1]; m.visible = true; onTile(m, a, b, .011); }
+}
 let aimN = 0, previewId = null;
 const prevM = basic(C.red, 0.5), prevPool = [];
 for (let i = 0; i < 24; i++){ const m = new T.Mesh(aimG, prevM); m.visible = false; S.add(m); prevPool.push(m); }
@@ -3561,7 +3589,7 @@ const keepHard = n => { if (NOREC) return; hardBest = n; try { localStorage.setI
 let hardPref = false, hard = false;
 const wins = () => { try { return +localStorage.getItem('last-pawn-wins') || 0; } catch(e) { return 0; } };
 const hardOpen = () => wins() > 0 || best > 20, HARD = {hp: 1.15, dmg: 1}; // hard: sturdier, but every blow costs one heart more
-const RUSH = [[11, 1.1], [16, 1.2], [21, 1.35], [26, 1.5]], rushAt = w => RUSH.reduce((v, [a, k]) => w >= a ? k : v, 1), hasten = () => rushAt(game.wave); // from the second boss on everything strikes faster after each one; a badge beside the round strip says so
+const RUSH = [[11, 1.1], [16, 1.15], [21, 1.25], [26, 1.4]], rushAt = w => RUSH.reduce((v, [a, k]) => w >= a ? k : v, 1), hasten = () => rushAt(game.wave); // from the second boss on everything strikes faster after each one; a badge beside the round strip says so
 const speed = () => (game.gl && game.state === 'wave' ? .8 : 1) * .92 * Math.max(0.84, 1.12 - (game.wave - 1) * 0.015) * (game.wave === 1 ? 1.2 : game.wave === 2 ? 1.08 : 1) / hasten();
 /* round 5 and 10 bring chess pieces, 15 and 20 the great machines; later rounds mix them, mostly machines */
 const BK = {
@@ -5789,7 +5817,8 @@ const isMet = k => met.has(k) || (GTEST && k.startsWith('g_')), /* ?glitch: that
 // the newest on top: version, day, headline, a few words from us, then the changes by subject
 // a headline that has come apart: the same words three times over, in rows that slip, red and blue beside them
 const GLT = t => `<span class="gtx" data-t="${t}">${t}</span>`;
-const VER = '1.6.2', PATCH = [
+const VER = '1.6.3', PATCH = [
+  {v: '1.6.3', d: '2027.01.02', h: $t("마우스로 겨누고 벱니다"), p: [$t("마우스가 있는 쪽으로 벨 수 있고, 공격 범위도 알아보기 쉬워졌습니다. 후반의 적은 조금 느려졌습니다.")], l: [[$t("조작"), [$t("마우스가 있는 쪽으로 공격합니다. 폰도 그쪽을 부드럽게 바라봅니다."), $t("방향키로 움직이면 전처럼 움직이는 쪽으로 공격합니다.")]], [$t("화면"), [$t("공격 범위를 흰 선 하나로 이어 그려서, 빨간 칸 위에서도 잘 보입니다.")]], [$t("난이도"), [$t("적 공격 속도: 16라운드부터 +20% → +15%, 21라운드부터 +35% → +25%, 26라운드부터 +50% → +40%. 11라운드부터 +10%는 그대로입니다.")]], [$t("고친 문제"), [$t("어딘가 고장 난 것들도 조금 손봤습니다.")]]]},
   {v: '1.6.2', d: '2027.01.01', h: $t("너무 강한 카드를 낮췄습니다"), p: [$t("혼자서 판을 끝내던 카드 몇 장을 낮췄습니다. 보석 찾기는 더 어려워졌습니다.")], l: [[$t("카드"), [$t("결투가의 장갑: 공격을 피한 뒤 다음 베기 피해 ×2 / 2.5 / 3배 → ×1.5 / 1.75 / 2배"), $t("해적의 금니: 50 / 75 / 100% → 30 / 40 / 60%"), $t("도플갱어의 거울: 레벨이 오르는 카드 1 / 2 / 3장 → 1장. 거울 자체의 레벨은 사라졌습니다."), $t("화룡의 심장: 폭발로 처치한 적이 항상 폭발하는 대신, 3번째 처치마다 폭발할 때 함께 셉니다."), $t("판도라의 상자: 폭발 피해 6 + 공격력의 150% → 6 + 공격력의 100%")]], [$t("보석 찾기"), [$t("컵을 섞는 횟수: 첫 번째 판 7 → 12번, 두 번째 판 12 → 16번"), $t("컵을 한 번 섞는 시간: 첫 번째 판 0.3 → 0.19초, 두 번째 판 0.19 → 0.14초")]], [$t("난이도"), [$t("하드에서 보스가 아닌 적의 체력: +5% → +15%")]], [$t("멀티"), [$t("땅이 전보다 천천히 넓어지고, 최대 크기도 76 → 66칸으로 줄었습니다.")]], [$t("업적"), [$t("대검: 한 대에 피해 50 이상 → 100 이상")]], [$t("고친 문제"), [$t("Tab으로 팀원의 시너지를 볼 때 필요한 장수가 보이지 않던 문제를 고쳤습니다."), $t("적이 떨어질 자리의 표시가 발판에 묻히던 문제를 고쳤습니다."), $t("플레이 시간이 실제보다 짧게 나오던 문제를 고쳤습니다."), $t("어딘가 고장 난 것들도 조금 손봤습니다.")]]]},
   {v: '1.6.1', d: '2027.01.01', h: $t("멀티를 다듬었습니다"), p: [$t("멀티에서 적의 수와 보물 상자, Tab 화면을 손봤습니다. 갑자기 적이 떨어지던 문제도 고쳤습니다.")], l: [[$t("멀티"), [$t("적이 약 20% 적게 나오고, 한 명의 체력과 주는 금화가 1.2배가 됩니다. 보스는 그대로입니다."), $t("Tab을 누르고 있으면 팀원의 유물도 보입니다."), $t("보드가 파란색 대신 회색으로 나옵니다.")]], [$t("유물"), [$t("왕가의 문장: 이미 다 채운 시너지는 건너뛰고, 그다음으로 많은 무늬를 1장 더 셉니다.")]], [$t("화면"), [$t("하드에서는 라운드 표시 아래에 하드의 효과가 나옵니다."), $t("적 공격 속도 표시를 라운드 표시 아래로 옮기고 작게 줄였습니다."), $t("결과 화면의 카드가 많이 모은 시너지부터 색깔별로 놓입니다.")]], [$t("고친 문제"), [$t("적이 떨어질 자리의 표시가 먼저 사라지던 문제를 고쳤습니다."), $t("보물 상자에서 과부하 카드가 나오던 문제를 고쳤습니다."), $t("멀티에서 보물 상자의 설명이 실제보다 적은 카드 수를 보여 주던 문제를 고쳤습니다.")]]]},
   {v: '1.6.0', d: '2027.01.01', h: $t("카드와 난이도를 새로 맞췄습니다"), p: [$t("약하던 카드를 올리고, 겹치던 효과를 곱하기로 바꿨습니다. 라운드가 오를수록 적도 더 빠르고 많아집니다.")], l: [[$t("강해진 카드"), [$t("수집가의 앨범: 판매가 +2 / 3 / 4 → +4 / 6 / 8"), $t("산사태의 돌: 7 / 5 / 3칸 → 4 / 3 / 2칸마다 폭발"), $t("태풍의 눈: 25 / 35 / 50% → 35 / 50 / 65%"), $t("화룡의 심장: 폭발 피해 4 / 7 / 10 → 7 / 11 / 15"), $t("가시 왕관: 4 / 6 / 10 → 6 / 10 / 15"), $t("사신의 낫: 20 / 25 / 30% → 30 / 35 / 40%"), $t("크로노스의 모래시계: 0.5 / 0.75 / 1초 → 0.75 / 1 / 1.25초"), $t("메두사의 머리: 0.5 / 0.75 / 1초 → 1 / 1.5 / 2초"), $t("파라오의 스카라베: 체력 1 / 2 / 3 → 2 / 3 / 4 회복"), $t("허수아비: 10명마다 +1, 최대 3 / 4 / 5 → 6명마다 +1, 최대 4 / 5 / 6"), $t("불씨 주머니: 1초마다 피해 1 → 2"), $t("연금술사의 솥: 금화 1 / 2 / 3 → 2 / 3 / 5"), $t("용병의 방패: 금화 5 / 8 / 12 → 15 / 20 / 25"), $t("황금 거위의 알: 판매가 +6 / 8 / 10 → +10 / 14 / 18"), $t("상인의 저울: 20 / 25 / 30% → 25 / 30 / 35% 할인"), $t("소매치기의 장갑: 5 / 10 / 15% → 10 / 15 / 20%"), $t("해적의 금니: 30 / 45 / 60% → 50 / 75 / 100%"), $t("지니의 램프: 새 물건 보기 무료 1 / 2 / 3번 → 2 / 3 / 4번"), $t("폭발의 기본 피해: 3 → 5")]], [$t("바뀐 카드"), [$t("야만전사의 도끼: 체력이 절반 이하면 베기 피해 +2 / 3 / 4 → 공격력 ×1.5 / 1.75 / 2배"), $t("새벽의 등불: 처음 10초 동안 베기 피해 +2 / 3 / 5 → 공격력 ×1.5 / 1.75 / 2배"), $t("만화경: 시너지 1종류마다 베기 피해 +1 / 1.5 / 2 → 공격력 +0.1 / 0.2 / 0.3배"), $t("빈 액자: 빈 카드 칸 2개마다 베기 피해 +1 / 1.5 / 2 → 1개마다 공격력 +0.2 / 0.3 / 0.4배"), $t("미노타우로스의 뿔: 피해 3 / 5 / 7 → 2 / 4 / 6"), $t("시간의 태엽이 사라졌습니다.")]], [$t("과부하 카드"), [$t("판도라의 상자: 폭발 피해 4 → 6 + 공격력의 150%, 모든 폭발 범위 +1칸"), $t("유리 검: 라운드마다 첫 베기 6배 → 모든 피해 ×2.5배, 맞으면 그 라운드 동안 비활성화"), $t("난쟁이 왕의 반지: 금화 40마다 → 30마다 공격력 +1"), $t("도박꾼의 동전: 치명타 확률 +10% → +20%"), $t("악마의 계약서: 4번째 → 6번째 처치마다 회복, 벨 때 회복할 확률 10% → 5%"), $t("저주받은 왕관: 최대 체력 +4 → +2")]], [$t("유물"), [$t("새 유물 2종이 추가됐습니다."), $t("용살자의 창: 보스에게 주는 피해 ×1.25배 → ×1.5배"), $t("대마법사의 구슬: 마법 피해 +1 → +2"), $t("기사단 훈장: 금화 15 → 25"), $t("흑기사의 박차: 이동 속도 +20% → +25%"), $t("흑왕의 금고, 처형인의 장부, 상인의 빚문서가 사라졌습니다.")]], [$t("전투"), [$t("공격력은 모든 피해가 아니라 베기에만 더해집니다. 해 시너지도 더는 마법 피해를 올리지 않습니다."), $t("적 공격 속도: 11라운드부터 +10%, 16라운드부터 +20%, 21라운드부터 +35%, 26라운드부터 +50%. 라운드 표시 옆 아이콘에서 볼 수 있습니다."), $t("한 번에 나와 있는 적: 최대 6명 → 최대 14명. 후반으로 갈수록 늘어납니다."), $t("적 체력: 5라운드는 약 1.25배, 10라운드부터는 약 1.4배"), $t("체력을 2씩 깎기 시작하는 라운드: 퀸 18 → 21, 룩 22 → 23, 비숍 26 → 25, 나이트 30 → 27, 폰 34 → 29"), $t("쌍둥이 기병은 처음부터 둘이 함께 나옵니다."), $t("새로운 변이가 추가됐습니다.")]], [$t("멀티"), [$t("Tab으로 보는 팀원 카드와 시너지가 푸른빛으로 나와서 내 것과 바로 구분됩니다.")]], [$t("설명"), [$t("공격력은 항상 더해지는 피해, 베기 피해는 조건에 맞는 베기에만 더해지는 피해로 나눠 적었습니다.")]], [GLT($t("무언가 추가되었습니다")), []]]},
@@ -6844,11 +6873,11 @@ let last = performance.now(), clock = 0;
 setTheme(0);
 function stepHero(dt, real){
   const to1 = swing && swing.d || (mine() && !swing && aimDir()) || null; // where the blow goes, if not straight ahead. Only the picture follows the mouse: the partner's game hears of it with the blow
-  if (!P.down && tutCan('s') && (game.state === 'wave' || game.state === 'clear' || game.state === 'rest')) aimTiles(to1).forEach(([a, b]) => { const m = aimPool[aimN++]; if (m){ const c = aimC[mine() ? 0 : 1]; m.visible = true; m.material = c[0]; m.fill.material = c[1]; onTile(m, a, b, 0.011); } });
+  if (!P.down && tutCan('s') && (game.state === 'wave' || game.state === 'clear' || game.state === 'rest')) drawAim(aimTiles(to1));
   let hop = 0;
   if (P.anim){ P.g = pg; hop = stepAnim(P, dt); } else pg.position.copy(tpos(P.x, P.z));
   { const o = coop && mate(curH), to = o && o.st.x === P.x && o.st.z === P.z ? .2 : 0; P.off = (P.off || 0) + (to - (P.off || 0)) * Math.min(1, real * 12); if (P.off > .001){ const k = curH === H1 ? -P.off : P.off; pg.position.x += k; pg.position.z -= k; } } // side by side on the stairs
-  { const up = turnTo(P, to1 ? Math.atan2(...to1) : Math.atan2(P.fx, P.fz), real, 0.12, 0.05); if (!P.anim) pg.position.y += up * 0.07; }
+  P.face += angD((to1 ? Math.atan2(...to1) : Math.atan2(P.fx, P.fz)) - P.face) * (1 - Math.exp(-real * 20)); // it turns on the spot, with no hop: the mouse turns it all the time
   pg.rotation.y = P.face;
   P.squash = Math.max(0, (P.squash || 0) - dt * 5); P.bump = Math.max(0, (P.bump || 0) - dt * 6);
   const sqv = still ? 1 : P.anim ? 1 + Math.sin(Math.min(1, P.anim.t) * Math.PI) * 0.06 : 1 - Math.sin(P.squash * Math.PI) * 0.07;
@@ -7322,7 +7351,7 @@ function stepDim(real){ // in a glitch round and beside the machine the table is
   dimK = still || Math.abs(to - dimK) < .01 ? to : dimK + (to - dimK) * Math.min(1, real * 5); tableM3.material.color.copy(dayT).lerp(dimT, dimK); R.setClearColor(new T.Color(C.bg).lerp(new T.Color(0x2b2b35), dimK)); const f = dimK > .5; if (f !== dimF){ dimF = f; goldV = handV = -1; } return true;
 }
 function paintBoard(){
-  const th = THEMES[Math.max(0, themeI)]; [tileM[0], tileM[1], baseM].forEach((m, i) => m.color.copy(lit([th.light, th.dark, th.edge][i])).lerp(RED[i], redK).lerp(BLUE[i], blueK).lerp(DIM[i], dimK)); baseM.emissive.copy(redE[0]).lerp(redE[1], redK).lerp(blueE, blueK).lerp(dimE, dimK); aimC.flat().forEach(m => m.color.setHex(C.black).lerp(aimW, dimK)); // the slash marks turn white on the dark board
+  const th = THEMES[Math.max(0, themeI)]; [tileM[0], tileM[1], baseM].forEach((m, i) => m.color.copy(lit([th.light, th.dark, th.edge][i])).lerp(RED[i], redK).lerp(BLUE[i], blueK).lerp(DIM[i], dimK)); baseM.emissive.copy(redE[0]).lerp(redE[1], redK).lerp(blueE, blueK).lerp(dimE, dimK);
 }
 let redK = 0, redF = false; const RED = [0xf1ddd8, 0xc9a5a0, 0x8f6560].map(lit), redE = [new T.Color(0x4c4b48), new T.Color(0x4a3a37)];
 function stepRed(real){
