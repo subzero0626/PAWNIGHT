@@ -830,6 +830,11 @@ const $en = {
   "일부 카드의 설명을 알아보기 쉽게 고쳤습니다.": "The text of some cards is easier to understand.",
   "새 카드 점술사의 수정구: 상점에서 새 물건을 10 / 9 / 7번 볼 때마다 공격력 +0.2배": "New card, Seer's Crystal Ball: attack +0.2× for every 10 / 9 / 7 rerolls in shops",
   "카드 칸이 꽉 차도 상점에서 과부하 카드가 똑같이 자주 나옵니다.": "Shops offer overload cards just as often when your card slots are full.",
+  "Tab으로 레벨별 수치를 봅니다": "See every level with Tab",
+  "카드를 강화하면 얼마나 세지는지 바로 확인할 수 있습니다.": "You can now check how much stronger a card gets as it levels up.",
+  "카드 설명을 보면서 Tab을 누르고 있으면 레벨별 수치가 나옵니다.": "Hold Tab while reading a card to see its numbers at every level.",
+  "카드 설명이 떠 있지 않을 때 Tab을 누르면 전처럼 팀원 카드가 보입니다.": "With no card description open, Tab still shows your partner's cards.",
+  "팀원이 카드가 없으면 팀원 카드 보기가 열리지 않습니다.": "The view of your partner's cards no longer opens when they have none.",
   "팀원이 가진 카드도 내 상점에 나옵니다.": "Cards your partner holds can show up in your shop, too.",
   "동료를 살리는 시간이 늘었습니다": "Reviving a partner takes longer",
   "멀티에서 동료를 살리려면 옆에 조금 더 오래 있어야 합니다.": "In co-op, you have to stay beside your partner a little longer to revive them.",
@@ -4690,7 +4695,9 @@ function textOf1(it, l, up){
   const t = TXT[it.id]; if (!t) return it.d0;
   const [f0, w] = Array.isArray(t) ? t : [v => v, t], odd = owned(it.id) && U.gluck && LUCKY.includes(it.id), high = owned(it.id) && plain(it) && l > lev(it.id), f = v => torn(f0(odd ? luck(v) : v), odd || high), v = VAL[it.id]; if (it.id === 'hat' && (up ? l + 1 : l) > 3) return $t`라운드마다 빈 칸에 무작위 ${torn('2')}레벨 카드 1장을 만듭니다`; const at = q => up ? `${q[l - 1]} → ${q[l]}` : q[l - 1]; return w(at(v.map((x, i) => i === 3 && !high && !odd ? torn(f(x), true) : f(x))), at);
 }
-const allText = it => {  const t = TXT[it.id]; if (!t || maxLv(it.id) === 1) return textOf(it, 1); const [f, w] = Array.isArray(t) ? t : [v => v, t]; return w(VAL[it.id].slice(0, 3).map(f).join(' / '), q => q.slice(0, 3).join(' / ')); };
+const allText = it => {  const t = TXT[it.id]; if (!t || maxLv(it.id) === 1) return textOf(it, 1); const [f, w] = Array.isArray(t) ? t : [v => v, t], n = it.id === 'hat' ? 3 : maxLv(it.id); return w(VAL[it.id].slice(0, n).map(f).join(' / '), q => q.slice(0, n).join(' / ')); };
+// Tab held while a card is being read: what it does at every level, 2 / 3 / 4, in place of the one it has
+let levK = false; const levText = (it, t) => levK && maxLv(it.id) > 1 ? allText(it).replace(/ \/ /g, '\u00a0/\u00a0') : t, cardShown = () => !!document.querySelector('#sheet.on h4.nm, #shop.on h4.nm');
 const ITEMS = [
   {id: 'axe', name: $t('야만전사의 도끼'), k: 's'},
   {id: 'dagger', name: $t('암살자의 단검'), k: 's'},
@@ -6199,7 +6206,8 @@ const isMet = k => DTEST || met.has(k) || (GTEST && k.startsWith('g_')), /* ?gli
 // the newest on top: version, day, headline, a few words from us, then the changes by subject
 // a headline that has come apart: the same words three times over, in rows that slip, red and blue beside them
 const GLT = t => `<span class="gtx" data-t="${t}">${t}</span>`;
-const VER = '1.7.10', PATCH = [
+const VER = '1.7.11', PATCH = [
+  {v: '1.7.11', d: '2027.01.03', h: $t("Tab으로 레벨별 수치를 봅니다"), p: [$t("카드를 강화하면 얼마나 세지는지 바로 확인할 수 있습니다.")], l: [[$t("카드"), [$t("카드 설명을 보면서 Tab을 누르고 있으면 레벨별 수치가 나옵니다.")]], [$t("멀티"), [$t("카드 설명이 떠 있지 않을 때 Tab을 누르면 전처럼 팀원 카드가 보입니다."), $t("팀원이 카드가 없으면 팀원 카드 보기가 열리지 않습니다.")]]]},
   {v: '1.7.10', d: '2027.01.03', h: $t("동료를 살리는 시간이 늘었습니다"), p: [$t("멀티에서 동료를 살리려면 옆에 조금 더 오래 있어야 합니다.")], l: [[$t("카드"), [$t("카드 칸이 꽉 차도 상점에서 과부하 카드가 똑같이 자주 나옵니다.")]], [$t("멀티"), [$t("쓰러진 동료를 살리는 시간: 2초 → 2.5초"), $t("팀원이 가진 카드도 내 상점에 나옵니다.")]]]},
   {v: '1.7.9', d: '2027.01.03', h: $t("동료 옆에 서면 살립니다"), p: [$t("멀티에서 버튼을 누르지 않아도 동료를 살릴 수 있습니다. 쓰러진 동료 옆에서도 이제 공격할 수 있습니다.")], l: [[$t("멀티"), [$t("쓰러진 동료 옆에 2초 동안 있으면 살아납니다. Space를 꾹 누르지 않아도 됩니다."), $t("쓰러진 동료 옆에서 공격할 수 없던 문제를 고쳤습니다."), $t("공격하거나 맞으면 살리는 게이지가 처음으로 돌아갑니다.")]]]},
   {v: '1.7.8', d: '2027.01.02', h: $t("과부하 카드를 만날 기회가 늘었습니다"), p: [$t("과부하 카드가 없으면 상점에서 계속 만날 수 있습니다. 멀티의 초반 보스는 조금 약해졌습니다.")], l: [[$t("카드"), [$t("과부하 카드가 없으면 두 번째 상점부터 항상 한 장이 나옵니다."), $t("포식자: 3의 배수 라운드마다 → 얻은 때부터 3라운드마다 카드를 먹습니다."), $t("요술 모자: 3 / 2 / 1의 배수 라운드마다 → 얻은 때부터 3 / 2 / 1라운드마다 카드를 만듭니다."), $t("두 카드의 설명 옆에 남은 라운드가 나옵니다.")]], [$t("멀티"), [$t("보스 체력: 10라운드 약 -13%, 15라운드 약 -10%")]]]},
@@ -6470,8 +6478,8 @@ function stepWalk(){
   const w = walk[walk.length - 1], d = w.c === 'mouse' ? mouseDir() : w.d; if (!d) return;
   walkA = a; walkT = now + 33 + (net ? lead * 1000 : 0); cmd('m', ...d);
 }
-addEventListener('keyup', e => { if (e.key === 'Tab') peekK = false; }); addEventListener('blur', () => { peekK = false; });
-function holdPeek(e){ if (e.pointerType === 'touch'){ peekK = !peekK; return; } peekK = true; for (const q of ['pointerup', 'pointercancel']) addEventListener(q, function f(u){ if (u.pointerId !== e.pointerId) return; peekK = false; removeEventListener(q, f); }); } // a mouse holds the partner's pawn or the label by the cards like Tab; a finger taps it once and it stays until the next move, or a tap on anything but a card
+addEventListener('keyup', e => { if (e.key === 'Tab') peekK = levK = false; }); addEventListener('blur', () => { peekK = levK = false; });
+function holdPeek(e){ if (!mateCards()) return; if (e.pointerType === 'touch'){ peekK = !peekK; return; } peekK = true; for (const q of ['pointerup', 'pointercancel']) addEventListener(q, function f(u){ if (u.pointerId !== e.pointerId) return; peekK = false; removeEventListener(q, f); }); } // a mouse holds the partner's pawn or the label by the cards like Tab; a finger taps it once and it stays until the next move, or a tap on anything but a card
 addEventListener('pointerdown', e => { if (peekK && e.pointerType === 'touch' && e.target !== R.domElement && !(e.target.closest && e.target.closest('#mate,#aug'))) peekK = false; }, true);
 $('mate').addEventListener('pointerdown', e => { e.preventDefault(); holdPeek(e); }); $('mate').addEventListener('contextmenu', e => e.preventDefault());
 var heldK = null;
@@ -6487,13 +6495,13 @@ addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') return;
   if (tut && tut.tell && k === ' '){ e.preventDefault(); if (!e.repeat) tutNext(); return; }
   if (tut && game.state === 'title' && tut.tell) return;
+  if (k === 'tab' && (fd || ['wave', 'clear', 'rest'].includes(game.state))){ e.preventDefault(); if (e.altKey || e.repeat) return; if (mateCards() && !cardShown()) peekK = true; else levK = true; return; } // a card that is being read comes first, the partner's hand when there is none
   if (fd){ e.preventDefault(); if (!e.repeat) foundTap(); return; }
   if (game.state === 'title'){ if (e.repeat) return;
     if (k === 'escape' || (k === ' ' && menu)){ const b = k === ' ' && menu === 'net' ? $('go') || $('cp') || $('mk') : $('back'); if (b){ e.preventDefault(); b.click(); } else if (menu === 'net') netShut(); else if (menu === 'ach') achShut(); else if (menu === 'codex') dexShut(); }
     else if (menu === 'codex'){ if (k.startsWith('arrow')) e.preventDefault(); dexKey(k); }
     else if (menu === 'ach'){ const d = {a: -1, arrowleft: -1, d: 1, arrowright: 1}[k]; if (d){ e.preventDefault(); achTurn(d); } }
     else if (!menu){ const d = {a: -1, arrowleft: -1, d: 1, arrowright: 1}[k]; if (d){ e.preventDefault(); pickMode(mode + d); } else if (k === ' ' && !e.target.closest('.tools,#ach,#bk')){ e.preventDefault(); if (!e.repeat) playMode(); } } return; }
-  if (k === 'tab' && coop && game.state !== 'over'){ e.preventDefault(); if (!e.altKey) peekK = true; return; }
   if (room && room.open && k >= '1' && k <= '9' && k.length === 1){ const i = +k - 1; if (i < room.goods.length){ if (room.sel === i) cmd('u', i); else { room.sel = i; sfx('tick'); } } return; }
   if (DIRS[k]){ e.preventDefault(); if (walkBy === 'mouse') return; mouse.on = false; if (k.startsWith('arrow')) mouse.aim = false; if (!walk.some(q => q.c === e.code)){ walk.push({c: e.code, d: DIRS[k]}); walkT = performance.now() + HOLD; walkA = null; } if (!e.repeat) cmd('m', ...DIRS[k]); }
   else if (k === ' '){ e.preventDefault(); if (!e.repeat){ atkKey = e.code; atkT = performance.now() + 60; swingCmd(); } }
@@ -6846,7 +6854,7 @@ const handC = mkCanvas(256, 128), handTx = canvasTex(handC[0]), handP = flatPlan
 let pileOrder = [], cardFrom = null; const sold3 = [];
 // Tab held in co-op: the cards and synergies on this screen are the partner's, drawn as a hologram. Only the picture changes, never the shared game
 let peek = false, peekK = false, stashPile = [], glT = 0; const stash = new Map();
-const seenH = () => peek && mate(me()) || me();
+const seenH = () => peek && mate(me()) || me(), mateCards = () => { const o = coop && mate(me()); return !!o && o.kit.v.hand.length > 0; }; // nothing to look at in an empty hand
 function setPeek(on){
   if (on === peek) return; peek = on; if (touch && (touch.card || touch.look)){ clearTimeout(touch.timer); touch.moved = true; } hideTip(); cardFrom = null;
   const a = [...cards3], b = [...stash]; cards3.clear(); stash.clear();
@@ -6868,7 +6876,7 @@ function peekTag(real){
   glide(peekP, x, z, Math.min(1, real * 12));
 }
 function stepPeek(real){
-  setPeek(peekK && coop && !fd && ['wave', 'clear', 'rest'].includes(game.state)); glT += real;
+  setPeek(peekK && mateCards() && !fd && ['wave', 'clear', 'rest'].includes(game.state)); glT += real;
   uHo.value = peek ? 1 : 0; uHt.value = still ? 0 : glT; // at once, in its own colours and size: a rim of blue light, a tinge of blue and faint lines say that it is the partner's
   $('aug').classList.toggle('holo', peek);
 }
@@ -7076,8 +7084,8 @@ const NOW = {predator: () => `×${ateHit()}, ${$t`${3 - (game.gnaw || 0)}라운�
   nowIn = (id, t, on = owned(id)) => { if (!NOW[id] || !on) return t; const q = `<data class="rn">(${NOW[id]()})</data>`, i = id === 'predator' ? -1 : t.indexOf('<br>'); return i < 0 ? t + q : t.slice(0, i) + q + t.slice(i); };
 const eff = (id, up) => owned(id) ? !up && U[id] || lev(id) : 0; // the level it works at; about to go up, the level it really has
 // the phantom's mask in hand reads as the very card it is this round; only the small line at the end gives it away
-const guiseBody = g => { const l = val('phantom'), t = textOf1(g, l); return `<h4 class="nm"><span class="l${l}">${g.name}</span>${suitLines('phantom')}</h4><p>${nowIn(g.id, num(t), true)}</p>${magicNote(t)}<p class="now" style="font-size:11.5px;color:#918d85">${$t('이 카드는 괴도의 가면입니다')}</p>`; };
-const cardBody = (it, up, lv = 1) => it.id === 'phantom' && !fd && owned('phantom') && game.guise ? guiseBody(byId[game.guise]) : `<h4 class="nm"><span class="l${it === MEND ? 1 : (eff(it.id, up) || (lv > 1 ? lv : 0)) + (up ? 1 : 0)}"${it.k === 'r' ? ` style="color:${HOT}"` : it.k === 'g' ? ` style="color:${GLI}"` : ''}>${it.name}</span>${it === MEND || fd ? '' : suitLines(it.id)}</h4><p>${nowIn(it.id, num(it === MEND ? it.d : textOf(it, eff(it.id, up) || lv, up)))}</p>${it === MEND ? '' : magicNote(textOf(it, 1))}${it.k === 'r' ? overNote(it) : ''}${it.k === 'g' ? `<p class="now" style="color:${GLI};font-weight:700">${$t('카드 칸을 차지하지 않습니다')}</p><p class="now" style="font-size:11.5px;color:#918d85">${stuck(it.id) ? $t('과부하 카드가 2장이면 팔 수 없습니다') : ''}</p>` : ''}`, offer = (it, lv) => cardBody(it, it !== MEND && canUp(it.id), lv);
+const guiseBody = g => { const l = val('phantom'), t = textOf1(g, l); return `<h4 class="nm"><span class="l${l}">${g.name}</span>${suitLines('phantom')}</h4><p>${nowIn(g.id, num(levText(g, t)), true)}</p>${magicNote(t)}<p class="now" style="font-size:11.5px;color:#918d85">${$t('이 카드는 괴도의 가면입니다')}</p>`; };
+const cardBody = (it, up, lv = 1) => it.id === 'phantom' && !fd && owned('phantom') && game.guise ? guiseBody(byId[game.guise]) : `<h4 class="nm"><span class="l${it === MEND ? 1 : (eff(it.id, up) || (lv > 1 ? lv : 0)) + (up ? 1 : 0)}"${it.k === 'r' ? ` style="color:${HOT}"` : it.k === 'g' ? ` style="color:${GLI}"` : ''}>${it.name}</span>${it === MEND || fd ? '' : suitLines(it.id)}</h4><p>${nowIn(it.id, num(it === MEND ? it.d : levText(it, textOf(it, eff(it.id, up) || lv, up))))}</p>${it === MEND ? '' : magicNote(textOf(it, 1))}${it.k === 'r' ? overNote(it) : ''}${it.k === 'g' ? `<p class="now" style="color:${GLI};font-weight:700">${$t('카드 칸을 차지하지 않습니다')}</p><p class="now" style="font-size:11.5px;color:#918d85">${stuck(it.id) ? $t('과부하 카드가 2장이면 팔 수 없습니다') : ''}</p>` : ''}`, offer = (it, lv) => cardBody(it, it !== MEND && canUp(it.id), lv);
 const KEY = touchOnly ? $t('탭') : 'Space', price = n => `<span class="pr">${iconSVG('coin')}${n}</span>`;
 const act = (label, n) => `<aside>${n != null ? price(n) : ''}<kbd>${KEY}</kbd><small>${label}</small></aside>`;
 // portraits for the book: every boss and every trophy as it stands on the board
