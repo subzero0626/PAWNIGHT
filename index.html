@@ -724,7 +724,7 @@ const $en = {
   "맞으면 $0초 동안 공격력 ×1.5배": "When hit, attack ×1.5 for $0s",
   "카드를 팔 때마다 공격력 +1 (최대 +$0)": "Attack +1 for each card you sell (max +$0)",
   "3레벨 카드 1장마다 공격력 +$0": "Attack +$0 for each level 3 card",
-  "남은 적이 3명 이하면 베기 피해 +$0 (보스 제외)": "Slash damage +$0 while 3 or fewer enemies are left (except bosses)",
+  "라운드마다 첫 번째 베기 피해 +$0": "Your first slash each round deals +$0 damage",
   "보드에 있는 적 2명마다 공격력 +1 (최대 +$0)": "Attack +1 for every 2 enemies on the board (max +$0)",
   "불타는 적에게 베기 피해 +$0": "Slash damage +$0 to burning enemies",
   "3번째 베기마다 벤 적이 $0초 멈춥니다 (보스 제외)": "Every 3rd slash freezes the enemies it cuts for $0s (except bosses)",
@@ -829,6 +829,10 @@ const $en = {
   "Space를 누른 채 마우스를 클릭하면 살리기가 처음부터 다시 시작되던 문제를 고쳤습니다.": "Fixed a mouse click restarting the help while Space was held down.",
   "일부 카드의 설명을 알아보기 쉽게 고쳤습니다.": "The text of some cards is easier to understand.",
   "새 카드 점술사의 수정구: 상점에서 새 물건을 10 / 9 / 7번 볼 때마다 공격력 +0.2배": "New card, Seer's Crystal Ball: attack +0.2× for every 10 / 9 / 7 rerolls in shops",
+  "쌓이는 카드의 규칙이 바뀌었습니다": "New rules for cards that build up",
+  "카드를 강화해도 이미 쌓인 것은 그대로이고, 그다음부터 더 많이 쌓입니다. 사냥개의 호루라기는 능력이 바뀌었습니다.": "Leveling up a card no longer changes what it has already built up: it builds up faster from then on. The Hound Whistle has a new ability.",
+  "사냥개의 호루라기: 남은 적이 3명 이하면 베기 피해 +3 / 5 / 7 (보스 제외) → 라운드마다 첫 번째 베기 피해 +4 / 8 / 12. 보스에게도 통합니다.": "Hound Whistle: slash damage +3 / 5 / 7 while 3 or fewer enemies are left (except bosses) → your first slash each round deals +4 / 8 / 12 damage. It works on bosses too.",
+  "플레이하면서 찾는 카드 중 공격력이 쌓이는 카드 2장: 강화하면 이미 쌓인 것까지 다시 계산 → 쌓일 때의 레벨만큼만 쌓입니다.": "Two cards found by playing that build up attack: leveling up recounted everything it had → each step counts at the level it was gained at.",
   "토르의 망치가 새로워졌습니다": "Thor's Hammer, reforged",
   "토르의 망치가 과부하 카드로 바뀌었습니다. 크게 휘둘러 벤 적에게 굵은 번개를 떨어뜨립니다.": "Thor's Hammer is now an overload card. A wide swing calls a thick bolt down on the enemy you hit.",
   "토르의 망치: 4번째 베기마다 가까운 적 3명에게 피해 2 / 3 / 4 → 벨 때마다 벤 적에게 공격력의 150%, 주변 적 2명에게 50%의 마법 피해. 대신 느리게 벱니다.": "Thor's Hammer: 2 / 3 / 4 damage to the 3 nearest enemies every 4th slash → every slash deals 150% of your attack to the enemy you hit and 50% to 2 nearby enemies as magic damage. In return you slash slower.",
@@ -3252,9 +3256,10 @@ function slash(){
   swing = {t: 0, hit: false, d: [P.fx, P.fz]}; sfx('slash'); if (P.crown > 0) P.spin = 1;
 }
 const one1 = n => Math.round(n * 10) / 10, frameHit = () => one1(1 + val('frame') * Math.max(0, slots() - used())), strawHit = () => Math.min(val('straw'), Math.floor((game.straw || 0) / STRAW));
-const lensHit = () => Math.min(LENS, Math.floor(game.hand.reduce((n, id) => n + sellOf(id), 0) / val('lens'))), kaleHit = () => one1(1 + val('kaleido') * aug.t.filter(t => t > 0).length), moonHit = () => Math.floor(P.hp / val('fullm')), sipHit = () => Math.round(val('flask') * (game.sip || 0));
-const liveN = () => foes.filter(f => f.type !== 'block' && !f.npc && f.state !== 'dead' && f.state !== 'spawn').length, huntOn = () => game.state === 'wave' && game.queue.length + foes.filter(f => f.type !== 'block' && !f.npc && f.state !== 'dead').length <= 3;
-const ateHit = () => one1(1 + val('predator') * (game.ate || 0)), loneHit = () => { const n = {}; game.hand.forEach(id => { if (symsOf(id).length) for (const q of U.gtwin ? symsOf(id) : [symOf(id)]) n[q] = (n[q] || 0) + 1; }); return one1(1 + val('loner') * Object.values(n).filter(k => k === 1).length); }; // suits that only one card in the hand wears
+const lensHit = () => Math.min(LENS, Math.floor(game.hand.reduce((n, id) => n + sellOf(id), 0) / val('lens'))), kaleHit = () => one1(1 + val('kaleido') * aug.t.filter(t => t > 0).length), moonHit = () => Math.floor(P.hp / val('fullm')), sipHit = () => Math.round(game.sip || 0);
+const liveN = () => foes.filter(f => f.type !== 'block' && !f.npc && f.state !== 'dead' && f.state !== 'spawn').length;
+// what has piled up stays as it was: a higher level only makes the next helping bigger
+const ateHit = () => one1(1 + (game.ate || 0)), loneHit = () => { const n = {}; game.hand.forEach(id => { if (symsOf(id).length) for (const q of U.gtwin ? symsOf(id) : [symOf(id)]) n[q] = (n[q] || 0) + 1; }); return one1(1 + val('loner') * Object.values(n).filter(k => k === 1).length); }; // suits that only one card in the hand wears
 const junkHit = () => Math.min(val('junk'), game.junked || 0), smithHit = () => val('smith') * game.hand.filter(id => lev(id) >= 3).length, pileHit = () => Math.min(val('castle'), game.pile || 0), lostHit = () => Math.floor(Math.max(0, P.max - P.hp) / val('martyr'));
 const omenHit = () => one1(1 + .2 * (game.omen || 0)), mulP = () => (U.predator ? ateHit() : 1) * (U.omen ? omenHit() : 1) * (U.loner ? loneHit() : 1) * (U.wrath && clock < (P.wrath || 0) ? 1.5 : 1) * (U.axe && P.hp <= P.max / 2 ? val('axe') : 1) * (U.dawn && clock < (P.dawn || 0) ? val('dawn') : 1) * (U.frame ? frameHit() : 1) * (U.kaleido ? kaleHit() : 1); // what multiplies attack power
 // attack power: what a plain slash deals to nobody in particular. Every kill with Pandora's Box goes off with one and a half times as much on top (a blast adds the orb by itself)
@@ -3281,7 +3286,7 @@ function hitAmt(f, plain){
   if (U.banner && P.hp === 1) a = Math.ceil(a * val('banner'));
   if (plain) return a;
   if (U.anchor && (P.idle || 0) >= 1) a += val('anchor');
-  if (U.hound && !f.boss && huntOn()) a += val('hound'); if (U.lava && f.pois > 0) a += val('lava');
+  if (U.hound && !P.hunt) a += val('hound'); if (U.lava && f.pois > 0) a += val('lava');
   a += P.load || 0;
   a *= mulP(); // everything is added up first, then multiplied
   if (P.riposte) a = Math.ceil(a * val('glove'));
@@ -3309,6 +3314,7 @@ function doHits(){
       const n = hitAmt(f, false); cut.set(f, n); at = f; if (critHit) critAt = f; if (augV(5)){ f.pois = 3; f.poisT = 1; f.poisD = augV(5); f.poisH = curH; } damage(f, [P.x, P.z], n); any = hit = true;
     }
   });
+  if (real) P.hunt = 1; // the first blow of the round has been struck
   if (U.echo && real){ const i = curH === H1 ? 0 : 1; for (const o of cut.keys()){ o.ec = o.ec || [0, 0]; o.ecT = o.ecT || [0, 0]; o.ec[i]++; o.ecT[i] = clock + 2; } } // left alone for two seconds it runs out again, a step every quarter second (the card does not say so)
   sureHit = false; if (U.pick && real && at && roll(val('pick'))) dropCoins(at.x, at.z, PICK);
   if (U.chain && cut.size) foes.filter(o => !cut.has(o) && !o.npc && o.type !== 'block' && o.state !== 'dead' && o.state !== 'spawn').forEach(o => { const n = Math.max(0, ...[...cut].filter(([f]) => f.type === o.type).map(q => q[1])); if (n){ link([...cut.keys()].find(f => f.type === o.type), o); damage(o, null, Math.max(1, Math.ceil(n * val('chain'))) + pw() /* the slash it copies has the sun in it already */, 'chain'); } });
@@ -4021,7 +4027,7 @@ function startWave(){
   const nx = game.next || planWave(game.wave); game.next = null; game.gl = game.glNext || 0; game.glNext = 0; if (game.gl) glBurst(); game.chaosOn = 0; game.holes = [];
   hideTip();
   setTheme(themeFor(game.wave)); if (game.wave > 1) setTerrain(); placeBlocks(); game.aid = 0; if (friended() && game.wave % 5 === 0){ heroes().forEach(h => { h.kit.v.perk.friend = 0; }); game.aid = game.wave; } game.queue = nx.queue; game.form = nx.form; game.bossOut = false; heroes().forEach(h => h.st.crowned = false);
-  formation(nx.form); heroes().forEach(h => withH(h, () => { liftNew(); disguise(); /* recalc() is in it */ game.haste = U.gspeed ? (40 + Math.floor(gr() * 41)) / 100 : 0; Object.assign(P, {ward: U.aegis && game.wave % 2 === 0 ? val('aegis') : 0, stay: 0, shellUp: false, purse: 0, load: 0, whole: true, slid: 0, beats: 0, trod: 0, dawn: clock + 10, wrath: 0, riposte: false}); }));
+  formation(nx.form); heroes().forEach(h => withH(h, () => { liftNew(); disguise(); /* recalc() is in it */ game.haste = U.gspeed ? (40 + Math.floor(gr() * 41)) / 100 : 0; Object.assign(P, {ward: U.aegis && game.wave % 2 === 0 ? val('aegis') : 0, stay: 0, shellUp: false, purse: 0, load: 0, whole: true, hunt: 0, slid: 0, beats: 0, trod: 0, dawn: clock + 10, wrath: 0, riposte: false}); }));
   game.total = game.queue.length + foes.filter(f => f.state === 'spawn').length; game.qt = 0.4;
   const bossQ = nx.queue.concat(foes.filter(f => f.boss).map(f => f.type + '*boss:' + f.bk)).filter(t => t.includes('*boss')), bossW = bossQ.length > 0;
   game.chaos = bossW && bossAt(game.wave) !== 'eclipse' && !tut && !game.chaosMet && (game.wave >= 10 || GTEST) && gr() < chaosP() ? CHAOS_T : 0; if (game.chaos) game.queue = game.queue.filter(t => t.includes('*boss')).concat(game.queue.filter(t => !t.includes('*boss'))); // the boss comes first and its men wait until it has been taken over
@@ -4605,10 +4611,10 @@ const SLOTS = 8, HORN = 3, BOOM = 5, OBOL = 15, STRAW = 6, LENS = 5, SPROUT = 3,
 const VAL = {omen: [10, 9, 7], axe: [1.5, 1.75, 2], dagger: [2, 4, 6], scythe: [.3, .35, .4], eye: [.35, .5, .65], giant: [2, 3, 4], watch: [.15, .25, .35], shell: [2.5, 2, 1.5], grail: [1, 2, 3], cup: [.08, .12, .16], tooth: [.3, .4, .6], scale: [.3], feather: [3], dragon: [2, 2.5, 3],
   horn: [2, 4, 6], trident: [1, 2, 3], gaunt: [2, 3, 4], keg: [2, 3, 5], dheart: [7, 11, 15], bhorn: [6, 8, 10], glove: [1.5, 1.75, 2], tail: [3, 5, 7], horse: [4, 3, 2], crown: [6, 10, 15], aegis: [1, 2, 3], obol: [15, 15, 10], toll: [10, 5, 5], apple: [3, 5, 7], march: [2, 3, 5], lamp: [3], hat: [3, 2, 1], mirror: [1], seed: [3],
   sisy: [6, 8, 10], cerb: [2, 3, 4], leaf: [1, 2, 3], midas: [.15, .2, .25], scarab: [2, 3, 4], banner: [2, 2.5, 3], egg: [14], cornu: [5, 7, 10], chain: [.3, .4, .5], gale: [.1, .15, .2], plume: [.5, .75, 1], echo: [2], whet: [5, 4, 3], pick: [.1, .15, .2], sand: [.75, 1, 1.25], medusa: [1, 1.5, 2], boots: [1, 2, 3], anchor: [5, 7, 10],
-  predator: [.2, .3, .4], candle: [5], phantom: [3], castle: [3, 5, 7], loner: [.1, .2, .3], wrath: [2, 3, 4], junk: [3, 4, 5], smith: [.5, .75, 1], hound: [3, 5, 7], arena: [2, 3, 4], lava: [2, 3, 5], frost: [1, 1.5, 2], tree: [3, 5, 8], fuse: [.2, .3, .4], martyr: [3, 2, 1],
+  predator: [.2, .3, .4], candle: [5], phantom: [3], castle: [3, 5, 7], loner: [.1, .2, .3], wrath: [2, 3, 4], junk: [3, 4, 5], smith: [.5, .75, 1], hound: [4, 8, 12], arena: [2, 3, 4], lava: [2, 3, 5], frost: [1, 1.5, 2], tree: [3, 5, 8], fuse: [.2, .3, .4], martyr: [3, 2, 1],
   windup: [.25], gluck: [2], gcount: [2], glevel: [3], gtwin: [1], gdouble: [2], gdel: [.1], gload: [1.5], gover: [1], gspeed: [1], glimit: [4], ring: [40], glass: [2.5], thor: [1.5], contract: [.1], curse: [2], mask: [1, 2, 3], pandora: [6], flip: [.2], janus: [2], atlas: [4, 5, 6], laden: [.5, .45, .4], frame: [.2, .3, .4], straw: [4, 5, 6], purse: [3, 5, 7], lens: [70, 55, 45], kaleido: [.1, .2, .3], flask: [1, 1.5, 2], drum: [3, 5, 8], squire: [15, 20, 25], slide: [4, 3, 2], album: [4, 6, 8], fullm: [4, 3, 2], dawn: [1.5, 1.75, 2], metro: [2, 3, 5], ember: [2, 4, 6], cauldron: [2, 3, 5], meteor: [5, 9, 14], shoe: [.1, .15, .25]};
 // the fourth level, which only the limit error opens
-const L4 = {omen: 5, predator: .5, castle: 9, loner: .4, wrath: 5, junk: 6, smith: 1.25, hound: 9, arena: 5, lava: 7, frost: 2.5, tree: 11, fuse: .5, martyr: 1, axe: 2.25, dagger: 8, scythe: .45, eye: .8, giant: 5, watch: .45, shell: 1, grail: 4, cup: .2, tooth: .8, dragon: 3.5, horn: 8, trident: 4, gaunt: 5, keg: 7, dheart: 20, bhorn: 12, glove: 2.25, tail: 9, horse: 1, crown: 20, aegis: 4, obol: 10, toll: 0, apple: 9, march: 7, hat: 1,
+const L4 = {omen: 5, predator: .5, castle: 9, loner: .4, wrath: 5, junk: 6, smith: 1.25, hound: 16, arena: 5, lava: 7, frost: 2.5, tree: 11, fuse: .5, martyr: 1, axe: 2.25, dagger: 8, scythe: .45, eye: .8, giant: 5, watch: .45, shell: 1, grail: 4, cup: .2, tooth: .8, dragon: 3.5, horn: 8, trident: 4, gaunt: 5, keg: 7, dheart: 20, bhorn: 12, glove: 2.25, tail: 9, horse: 1, crown: 20, aegis: 4, obol: 10, toll: 0, apple: 9, march: 7, hat: 1,
   sisy: 12, cerb: 5, leaf: 4, midas: .3, scarab: 5, banner: 3.5, cornu: 13, chain: .6, gale: .25, plume: 1.25, whet: 2, pick: .25, sand: 1.5, medusa: 2.5, boots: 4, anchor: 13, atlas: 7, laden: .35, frame: .5, straw: 7, purse: 9, lens: 35, kaleido: .4, flask: 2.5, drum: 11, squire: 30, slide: 1, album: 10, fullm: 1, dawn: 2.25, metro: 7, ember: 8, cauldron: 7, meteor: 20, shoe: .35, mask: 4};
 for (const k in L4) VAL[k].push(L4[k]);
 const ONE = ['bell', 'ariad', 'valh', 'janus', 'mirror', 'feather', 'seed', 'egg', 'lamp', 'scale', 'candle', 'phantom']; // cards without levels: used up, sold on, or nothing in them to grow
@@ -4644,7 +4650,7 @@ const TXT = {
   omen: x => $t`상점에서 새 물건을 ${x}번 볼 때마다 공격력 +0.2배`,
   predator: x => $t`3라운드마다 무작위 카드 1장을 먹습니다<br>먹을 때마다 공격력 +${x}배`, candle: x => $t`공격력 +${x}<br>{라운드를 넘길 때마다 1씩 줄고 0이 되면 사라집니다}`, phantom: x => $t`라운드마다 내게 없는 카드 1장으로 변합니다 (${x}레벨)`,
   castle: x => $t`처치할 때마다 공격력 +0.5 (최대 +${x})<br>맞으면 초기화됩니다`, loner: x => $t`1장뿐인 무늬마다 공격력 +${x}배`, wrath: x => $t`맞으면 ${x}초 동안 공격력 ×1.5배`, junk: x => $t`카드를 팔 때마다 공격력 +1 (최대 +${x})`,
-  smith: x => $t`3레벨 카드 1장마다 공격력 +${x}`, hound: x => $t`남은 적이 3명 이하면 베기 피해 +${x} (보스 제외)`, arena: x => $t`보드에 있는 적 2명마다 공격력 +1 (최대 +${x})`, lava: x => $t`불타는 적에게 베기 피해 +${x}`, frost: x => $t`3번째 베기마다 벤 적이 ${x}초 멈춥니다 (보스 제외)`,
+  smith: x => $t`3레벨 카드 1장마다 공격력 +${x}`, hound: x => $t`라운드마다 첫 번째 베기 피해 +${x}`, arena: x => $t`보드에 있는 적 2명마다 공격력 +1 (최대 +${x})`, lava: x => $t`불타는 적에게 베기 피해 +${x}`, frost: x => $t`3번째 베기마다 벤 적이 ${x}초 멈춥니다 (보스 제외)`,
   tree: x => $t`마법으로 처치하면 가까운 적 1명에게 번개 피해 ${x}`, fuse: [pc, x => $t`폭발이 ${x} 확률로 한 번 더 일어납니다 (같은 피해)`], martyr: x => $t`잃은 체력 ${x}마다 공격력 +1`,
   janus: x => $t`이 카드는 무늬 ${x}장으로 셉니다`, atlas: (x, f) => $t`최대 체력 +${x}<br>{이동 속도 -${f(VAL.laden.map(pc))}}`
 };
@@ -4799,7 +4805,7 @@ const GUISE = ['axe', 'dagger', 'scythe', 'eye', 'watch', 'cup', 'dragon', 'horn
 const disguise = () => { const l = owned('phantom') ? GUISE.filter(id => hasCard(id) && !owned(id) && id !== game.guise) : []; game.guise = l.length ? gpick(l) : ''; recalc(); };
 function devour(){ // the predator: whatever else is in the hand, overload and glitch cards too
   const l = owned('predator') ? game.hand.filter(id => id !== 'predator') : []; if (!l.length) return;
-  const id = gpick(l), c = mine() && !peek && cards3.get(id), m = c && cards3.get('predator'); if (m) c.to = m.o.position.clone(); dropCard(id); game.ate = (game.ate || 0) + 1; ping('predator', .25); sfx('kill');
+  const id = gpick(l), c = mine() && !peek && cards3.get(id), m = c && cards3.get('predator'); if (m) c.to = m.o.position.clone(); dropCard(id); game.ate = (game.ate || 0) + val('predator'); ping('predator', .25); sfx('kill');
 }
 // everything that depends on the hand is worked out here and nowhere else
 function recalc(){
@@ -4814,7 +4820,7 @@ function heal(n){
   if (P.down) return false;
   if (U.cornu && P.hp >= P.max && !U.mask){ dropCoins(P.x, P.z, val('cornu')); return true; }
   if (U.mask || P.hp >= P.max) return false;
-  P.hp = Math.min(P.max, P.hp + n); if (U.flask) game.sip = (game.sip || 0) + 1; fxHeart(pg.position.clone()); ui(); return true;
+  P.hp = Math.min(P.max, P.hp + n); if (U.flask) game.sip = (game.sip || 0) + val('flask'); fxHeart(pg.position.clone()); ui(); return true;
 }
 const spite = () => P.max * 2 + pw();
 function lashOut(){ // the cursed crown: every blow taken or turned aside goes back to the four nearest enemies, twice the full health strong
@@ -6174,7 +6180,8 @@ const isMet = k => DTEST || met.has(k) || (GTEST && k.startsWith('g_')), /* ?gli
 // the newest on top: version, day, headline, a few words from us, then the changes by subject
 // a headline that has come apart: the same words three times over, in rows that slip, red and blue beside them
 const GLT = t => `<span class="gtx" data-t="${t}">${t}</span>`;
-const VER = '1.7.5', PATCH = [
+const VER = '1.7.6', PATCH = [
+  {v: '1.7.6', d: '2027.01.02', h: $t("쌓이는 카드의 규칙이 바뀌었습니다"), p: [$t("카드를 강화해도 이미 쌓인 것은 그대로이고, 그다음부터 더 많이 쌓입니다. 사냥개의 호루라기는 능력이 바뀌었습니다.")], l: [[$t("카드"), [$t("사냥개의 호루라기: 남은 적이 3명 이하면 베기 피해 +3 / 5 / 7 (보스 제외) → 라운드마다 첫 번째 베기 피해 +4 / 8 / 12. 보스에게도 통합니다."), $t("플레이하면서 찾는 카드 중 공격력이 쌓이는 카드 2장: 강화하면 이미 쌓인 것까지 다시 계산 → 쌓일 때의 레벨만큼만 쌓입니다.")]]]},
   {v: '1.7.5', d: '2027.01.02', h: $t("토르의 망치가 새로워졌습니다"), p: [$t("토르의 망치가 과부하 카드로 바뀌었습니다. 크게 휘둘러 벤 적에게 굵은 번개를 떨어뜨립니다.")], l: [[$t("카드"), [$t("새 카드 점술사의 수정구: 상점에서 새 물건을 10 / 9 / 7번 볼 때마다 공격력 +0.2배"), $t("토르의 망치: 4번째 베기마다 가까운 적 3명에게 피해 2 / 3 / 4 → 벨 때마다 벤 적에게 공격력의 150%, 주변 적 2명에게 50%의 마법 피해. 대신 느리게 벱니다."), $t("토르의 망치는 이제 과부하 카드라서 카드 칸 2개를 차지하고 레벨이 없습니다."), $t("공격력의 150%처럼 비율로 적힌 피해 옆에 지금의 실제 피해가 괄호로 나옵니다.")]], [$t("조작"), [$t("공격을 시작하면 베는 방향이 바뀌지 않고, 벤 뒤에는 바로 방향을 바꿀 수 있습니다."), $t("쉬는 방에서도 Space를 꾹 누르면 계속 벱니다."), $t("어딘가 고장 난 것들도 조금 손봤습니다.")]]]},
   {v: '1.7.4', d: '2027.01.02', h: $t("살리는 동안에는 공격할 수 없습니다"), p: [$t("멀티에서 동료를 살리려면 안전한 때를 골라야 합니다. 카드 두 장의 수치도 낮췄습니다.")], l: [[$t("멀티"), [$t("동료를 살리는 동안에는 공격하지 않습니다. 맞으면 게이지가 처음으로 돌아갑니다.")]], [$t("카드"), [$t("악마의 계약서: 벨 때 15% 확률로 체력 1 회복 → 10%"), $t("난쟁이 왕의 반지: 금화 30마다 공격력 +1 → 금화 40마다")]], [$t("보스 유물"), [$t("망령의 베일로 지나갈 때 몸이 투명해지지 않습니다."), $t("어딘가 고장 난 것들도 조금 손봤습니다.")]]]},
   {v: '1.7.3', d: '2027.01.02', h: $t("보스 체력을 게이지 하나로 봅니다"), p: [$t("여러 마리로 나오는 보스의 체력을 게이지 하나에 모았습니다. 멀티에서 동료를 살릴 때의 문제도 고쳤습니다.")], l: [[$t("보스"), [$t("여러 마리로 나오거나 갈라지는 보스의 체력이 게이지 하나로 나옵니다."), $t("쌍둥이 기병: 각자 체력이 절반일 때 따로 분노 → 둘을 합친 체력이 절반일 때 함께 분노")]], [$t("보스 유물"), [$t("헤르메스의 샌들이 망령의 베일로 바뀌었습니다. 적과 돌기둥을 뛰어넘는 대신 통과합니다."), $t("한 번에 지나가는 적: 1명 → 줄지어 선 적 모두")]], [$t("멀티"), [$t("쓰러진 동료를 살리는 게이지가 폰에 가려 절반만 보이던 문제를 고쳤습니다."), $t("Space를 누른 채 마우스를 클릭하면 살리기가 처음부터 다시 시작되던 문제를 고쳤습니다.")]], [$t("카드"), [$t("일부 카드의 설명을 알아보기 쉽게 고쳤습니다."), $t("어딘가 고장 난 것들도 조금 손봤습니다.")]]]},
@@ -6382,7 +6389,7 @@ function reset(){
   Object.assign(game, {wave: 0, gl: 0, glNext: 0, glPart: 0, glN: 0, chaos: 0, chaosOn: 0, chaosMet: 0, err: 0, holes: [], kills: 0, load: 0, score: 0, shopIn: 2, shops: 0, combo: 0, comboT: 0, queue: [], won: false, mod: null, next: null, used: {}, maxCombo: 0, time: 0, lastRoom: '', mix: '', ff: 0, fast: false}); $('ff')?.remove();
   clearFx(); for (const k in cardT){ cardT[k].dispose(); delete cardT[k]; } peek = false; for (const m of [cards3, stash]){ m.forEach(c => fl3.remove(c.o)); m.clear(); }
   (net ? net.cards : [myCards(), {}]).forEach((c, i) => { const q = cardsIn(c), v = (i ? H2 : H1).kit.v; v.open = q.o; v.fresh = q.f; });
-  dealColors(); H2.kit.v.sym = JSON.parse(JSON.stringify(game.sym)); dealBosses(); heroes().forEach(h => withH(h, () => { Object.assign(P, {ward: 0, stay: 0, shellUp: false, purse: 0, load: 0, whole: true, slid: 0, beats: 0, trod: 0, dawn: clock + 10, riposte: false, hoT: 0}); recalc(); }));
+  dealColors(); H2.kit.v.sym = JSON.parse(JSON.stringify(game.sym)); dealBosses(); heroes().forEach(h => withH(h, () => { Object.assign(P, {ward: 0, stay: 0, shellUp: false, purse: 0, load: 0, whole: true, hunt: 0, slid: 0, beats: 0, trod: 0, dawn: clock + 10, riposte: false, hoT: 0}); recalc(); }));
   $('ov').innerHTML = ''; $('ov').className = ''; seen.clear();
   if (CTEST && !coop && !tut){ for (let i = 0; i < 8; i++) growLand(); calcHeights(); ['trident', 'dagger', 'scythe', 'gdel', 'gcount', 'gload'].forEach(id => { game.hand.push(id); game.lvs[id] = plain(byId[id]) ? 2 : 1; }); recalc(); game.wave = 9; startWave(); return; }
   if (FTEST && !coop && !tut){ for (let i = 0; i < 12; i++) growLand(); calcHeights(); ['trident', 'dagger', 'scythe', 'axe', 'cerb', 'drum', 'grail'].forEach(id => { game.hand.push(id); game.lvs[id] = 2; }); recalc(); game.wave = 29; openRest(); return; }
@@ -6629,7 +6636,7 @@ function unsnap(t){
   let s; try { s = JSON.parse(t); } catch(e) { return; } if (!plainOk(s) || !s.g || !Array.isArray(s.h) || !Array.isArray(s.k) || !Array.isArray(s.land) || s.land.length !== LAND.length) return;
   setPause(false); closeRest(); clearFx(); clearCoins(); while (dying.length) S.remove(dying.pop().g); clearAllies(); foes.forEach(f => { S.remove(f.g); if (f.ring) S.remove(f.ring, f.dot); }); foes = []; timers = []; clock = stopT = slowT = 0; holding = false; /* a key still down is reported again */ useH(H1); swing = null; H1.swing = H2.swing = null;
   for (const k of Object.keys(game)) delete game[k]; Object.assign(game, s.g); LAND.set(s.land); calcRG(); smoothLV(); calcHeights();
-  [H1, H2].forEach((h, i) => { const [x, z, fx, fz, hp, max, down] = s.h[i]; h.kit.v = {...OWN(), ...s.k[i]}; h.kit.room = null; for (const k of Object.keys(h.st)) if (!Object.getOwnPropertyDescriptor(h.st, k).get && k[0] !== '_' && k !== 'hp' && k !== 'max') delete h.st[k]; Object.assign(h.st, {x, z, fx, fz, hp, max, down, face: 0, inv: 0, anim: null, cd: 0, dcd: 0, q: null, ward: 0, guard: 0, guards: 0, spin: 0, blink: 0, crown: 0, stay: 0, shellUp: false, purse: 0, load: 0, whole: true, slid: 0, beats: 0, trod: 0, dawn: clock + 10, riposte: false, hoT: 0}); h.pg.position.copy(tpos(x, z)); h.xr.visible = true; });
+  [H1, H2].forEach((h, i) => { const [x, z, fx, fz, hp, max, down] = s.h[i]; h.kit.v = {...OWN(), ...s.k[i]}; h.kit.room = null; for (const k of Object.keys(h.st)) if (!Object.getOwnPropertyDescriptor(h.st, k).get && k[0] !== '_' && k !== 'hp' && k !== 'max') delete h.st[k]; Object.assign(h.st, {x, z, fx, fz, hp, max, down, face: 0, inv: 0, anim: null, cd: 0, dcd: 0, q: null, ward: 0, guard: 0, guards: 0, spin: 0, blink: 0, crown: 0, stay: 0, shellUp: false, purse: 0, load: 0, whole: true, hunt: 0, slid: 0, beats: 0, trod: 0, dawn: clock + 10, riposte: false, hoT: 0}); h.pg.position.copy(tpos(x, z)); h.xr.visible = true; });
   whiteM.color.setHex(0xffffff); grayM.color.setHex(0xb3b0a9); simH = H1; heroes().forEach(h => withH(h, recalc)); simS = s.rs | 0; $('ov').innerHTML = ''; $('ov').className = ''; openRest();
 }
 // the other player is gone: the run goes on alone
