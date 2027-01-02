@@ -303,7 +303,7 @@ body.floor #aug{top:32px}body.t #aug{display:none}
 @media(max-width:440px){body.rest:not(.floor) #bl{display:flex;left:12px;right:12px;bottom:auto;top:84px;max-width:none;z-index:5}#bl .rl{width:36px;height:36px}}
 #sheet{position:fixed;left:50%;bottom:22px;transform:translate(-50%,14px);display:flex;align-items:center;gap:16px;background:#faf8f3;color:var(--ink);border-radius:16px;padding:12px 18px 12px 12px;min-width:300px;max-width:min(640px,calc(var(--vw) * 94));opacity:0;pointer-events:none;transition:opacity .14s,transform .2s cubic-bezier(.2,.9,.3,1.3);z-index:6;font-size:14px;line-height:1.4}
 #sheet.on{opacity:1;transform:translate(-50%,0)}#sheet.no,#aug small.no{animation:no .3s}@keyframes no{25%{margin-left:-12px}50%{margin-left:12px}75%{margin-left:-6px}}
-#sheet img{width:66px;height:91px;flex:none}#sheet .tile{width:66px;height:66px;border-radius:14px;color:#fdfcf9;display:grid;place-items:center;font-size:38px;flex:none}#sheet .body{flex:1;min-width:0}
+#sheet img{width:66px;height:91px;flex:none}#sheet .tile{width:66px;height:66px;border-radius:14px;color:#fdfcf9;display:grid;place-items:center;font-size:38px;flex:none}#sheet .body{flex:1;min-width:0}#sheet.by:has(.film video){padding:14px;max-width:none}#sheet .film h4{margin:0 2px 10px}#sheet .film video{display:block;width:min(400px,calc(var(--vw) * 100 - 60px));height:auto;aspect-ratio:3/2;border-radius:10px;background:#e2e1dc}#sheet .film ol{list-style:none;margin:12px 2px 0;padding:0;display:grid;gap:8px;width:min(396px,calc(var(--vw) * 100 - 64px))}#sheet .film li{font-size:14px;line-height:1.4;word-break:keep-all;opacity:.4;transition:opacity .15s}#sheet .film li.on{opacity:1}#sheet .film li b{display:block;font-size:15px;font-weight:800;color:var(--ink)}#sheet .film li.r b{color:var(--red)}
 #sheet .body:first-child{padding-left:8px}#sheet h4,#cmenu h4{margin:0 0 2px;font-size:17px;font-weight:800;letter-spacing:-.01em}#sheet p{margin:0;color:#4a4844}#sheet p i,#cmenu p i{font-style:normal;font-weight:800;color:var(--ink)}#sheet p.bad,#sheet p.bad i,#cmenu p.bad,#cmenu p.bad i{color:var(--red);font-weight:700}#sheet p.now{color:#85827a;font-size:13px}
 .suits{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:13px;color:#85827a}.suits span{white-space:nowrap}.suits b{margin:0 5px 0 4px;color:var(--ink)}.suits .dim{opacity:.45}.suits .up,.suits .up b{color:var(--red);font-weight:800}
 #sheet aside{display:grid;justify-items:center;gap:4px;padding-left:16px;border-left:1.5px solid #e4e0d7;min-width:62px}#sheet aside small{white-space:nowrap;font-size:12px;font-weight:700;color:#85827a}#sheet kbd{font:800 13px Pretendard,sans-serif;background:var(--ink);color:var(--paper);border-radius:7px;padding:5px 11px}.pr{font-size:18px;font-weight:800;display:flex;align-items:center;gap:4px}.pr .ico{color:#c9962e}
@@ -314,7 +314,7 @@ body.floor #aug{top:32px}body.t #aug{display:none}
 #track i{position:relative;width:var(--c);height:var(--c);display:grid;place-items:center;font:800 15px Pretendard,sans-serif;color:#6b6860;background:#ebe8e1}#track i:nth-child(even){background:#c4bfb6}#track i.done{color:transparent}#track i.done::after{content:'';position:absolute;width:7px;height:7px;border-radius:50%;background:#8f8b82}
 #track i:first-child{border-radius:7px 0 0 7px}#track i.b{background:var(--red);color:#fff;border-radius:0 7px 7px 0}#track .pc{position:absolute;width:calc(var(--c) * .96);height:calc(var(--c) * 1.28);bottom:calc(var(--c) * .16);left:calc(var(--c) * .02)}#track i.b .pc{width:calc(var(--c) * 1.05);height:calc(var(--c) * 1.4);left:calc(var(--c) * -.025)}#track i.b .pc:nth-child(1):not(:last-child){left:calc(var(--c) * -.24)}#track i.b .pc:nth-child(2){left:calc(var(--c) * .2)}#track.boss i.b .pc{opacity:0}
 #track s{position:absolute;left:0;top:0;width:var(--c);height:var(--c);transform:translateX(calc(var(--c) * (var(--at) - 1)));transition:transform .28s ease-in-out}#track s.hop .pc{animation:thop .28s}@keyframes thop{50%{transform:translateY(-12px)}}
-#track.on i.b{pointer-events:auto}body.paused #track i.b,body.bossing #track i.b{pointer-events:none}#track i.b .pc{transition:transform .14s}#track i.b:hover .pc{transform:translateY(-4px)}#track i.b .pc.mk{transform:scale(1.25);transform-origin:50% 75.7%}#track i.b:hover .pc.mk{transform:translateY(-3px) scale(1.25)}
+#track.on i.b{pointer-events:auto}body.paused #track i.b,body.bossing #track i.b{pointer-events:none}#track i.b .pc{transition:transform .14s}#track i.b:hover .pc{transform:translateY(-4px)}#track i.b .pc.mk{transform:scale(1.25);transform-origin:50% 75.7%}#track i.b:hover .pc.mk{transform:translateY(-3px) scale(1.25)}#track i.b .pc.mx{transform:scale(1.65)}#track i.b:hover .pc.mx{transform:translateY(-3px) scale(1.65)}
 #track .tip{position:absolute;left:calc(var(--c) * 4.5);top:calc(var(--c) + 20px);width:max-content;max-width:270px;box-sizing:border-box;padding:12px 16px;border-radius:16px;background:#faf8f3;color:#4a4844;font-size:14px;line-height:1.4;word-break:keep-all;opacity:0;transform:translate(-50%,-8px) scale(.96);transform-origin:50% 0;transition:opacity .14s,transform .2s cubic-bezier(.2,.9,.3,1.3)}#track .tip::before{content:'';position:absolute;left:50%;top:-8px;width:18px;height:18px;margin-left:-9px;background:inherit;border-radius:4px;transform:rotate(45deg)}#track i.b:hover~.tip:not(:empty){opacity:1;transform:translate(-50%,0)}
 #track .mods{position:absolute;left:50%;top:calc(var(--c) + 16px);transform:translateX(-50%);display:flex;gap:9px}#track u{position:relative;width:calc(var(--c) * .64);height:calc(var(--c) * .64);display:grid;place-items:center;border-radius:6px;background:var(--red);box-shadow:0 0 0 2px #faf8f3,0 4px 0 1px #a5a199;text-decoration:none}#track u.rs,#track u.pw{display:none}#track.fast u.rs,#track.strong u.pw{display:grid}#track.on u{pointer-events:auto}body.paused #track u,body.bossing #track u{pointer-events:none}#track u svg{width:74%;height:74%;fill:#fff}#track u .l{fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round}#track u .tip{left:50%;top:calc(100% + 16px);pointer-events:none;color:var(--red);font-weight:700}#track u:hover .tip{opacity:1;transform:translate(-50%,0)}
 #track .tip h4{margin:0 0 2px;font-size:17px;font-weight:800;color:var(--ink)}#track .tip p{margin:0}#track .tip b{color:var(--ink)}#track .tip .bad{color:var(--red);font-weight:700;margin-top:4px}
@@ -433,7 +433,7 @@ body.paused #aug,body.paused #track{opacity:0!important;pointer-events:none}
 #ov.lite h2{font-weight:900}#ov.lite .go{margin-top:26px}
 .sets{display:flex;justify-content:center;gap:10px;margin-top:26px}.sets button{width:72px;border:0;background:none;color:var(--ink);cursor:pointer;display:grid;justify-items:center;gap:5px;padding:8px 0;font:600 12px Pretendard,sans-serif}.sets span{color:var(--soft)}.sets svg{width:26px;height:26px;stroke-width:1.900;transition:transform .14s}.sets button:hover svg{transform:translateY(-2px)}.sets .off svg{opacity:.28}.sets .off span{text-decoration:line-through;opacity:.6}
 @media(max-width:560px){.duo img{height:92px}.code i{width:44px}}
-@media(max-width:600px){#aug,body.floor #aug{top:96px;right:18px;gap:17px;zoom:.9}}@media(max-width:600px){body.tall #aug{top:100px;gap:15px 14px;zoom:.86;grid-template-columns:auto auto;direction:rtl}body.tall #aug>*{direction:ltr}body.lifted #aug{opacity:0;pointer-events:none}body.tall #aug .tp{right:0;top:calc(100% + 10px);transform:translate(0,-6px)}body.tall #aug em:hover~.t0{transform:none}body.tall #aug .sy:has(.z:nth-child(1):hover)>.t1,body.tall #aug .sy:has(.z:nth-child(2):hover)>.t2,body.tall #aug .sy:has(.z:nth-child(3):hover)>.t3{transform:none}}
+@media(max-width:600px){#aug,body.floor #aug{top:96px;right:18px;gap:17px;zoom:.9}}@media(max-height:600px) and (min-width:601px){#aug{zoom:.84;right:28px}body.floor #aug{top:38px}}@media(max-width:600px){body.tall #aug{top:126px;right:21px;gap:15px 14px;zoom:.72;grid-template-columns:auto auto;direction:rtl}body.tall #aug>*{direction:ltr}body.lifted #aug{opacity:0;pointer-events:none}body.tall #aug .tp{right:0;top:calc(100% + 10px);transform:translate(0,-6px)}body.tall #aug em:hover~.t0{transform:none}body.tall #aug .sy:has(.z:nth-child(1):hover)>.t1,body.tall #aug .sy:has(.z:nth-child(2):hover)>.t2,body.tall #aug .sy:has(.z:nth-child(3):hover)>.t3{transform:none}}
 #ov .box{position:relative}#ov .hardp{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin:14px 0 0;display:flex;gap:18px;white-space:nowrap;font-size:14px;font-weight:600;color:var(--soft)}#ov .hardp b{color:var(--red);font-size:17px;font-weight:900}#ov.net .hardp{top:calc(100% - 22px)}
 .wares button .upw{position:absolute;top:-5px;right:-5px;width:26px;height:26px;fill:#1c1c1f;stroke:#faf8f3;stroke-width:5px;stroke-linejoin:round;paint-order:stroke;overflow:visible;pointer-events:none}.nm .l2,.nm .l3{--a:#7f858d;--b:#d3d8de;color:transparent;-webkit-background-clip:text;background-clip:text;background-image:linear-gradient(105deg,var(--a) 44%,var(--b) 50%,var(--a) 56%);background-size:300% 100%;background-position:100% 0;animation:glint 2.6s ease-in-out infinite}.nm .l3{--a:#c58a0a;--b:#ffe08a}.nm .l4{display:inline-block;color:var(--ink);text-shadow:2px 0 rgba(0,200,255,.9),-2px 0 rgba(255,36,92,.85);animation:gn 1.7s steps(1) infinite}@media(prefers-reduced-motion:reduce){.nm .l4{animation:none}}@keyframes glint{55%,100%{background-position:0% 0}}
 
@@ -1418,6 +1418,67 @@ const $en = {
   "일시정지": "Paused",
   "계속하기": "Resume",
   "상대를 기다리는 중": "Waiting for the other player",
+  "보스의 공격을 영상으로 봅니다": "See how bosses fight",
+  "도감에서 만나 본 보스를 고르면 공격하는 모습이 영상으로 나옵니다. 보스 몇 가지도 다듬었습니다.": "Pick a boss you have met in the codex to watch its attacks. A few bosses have been adjusted too.",
+  "만나 본 보스의 공격을 영상과 스킬 설명으로 볼 수 있습니다.": "Watch the attacks of bosses you have met, with a line on each skill.",
+  "영상에 나오는 스킬의 설명이 진하게 표시되고, 분노하면 달라지는 점도 볼 수 있습니다.": "The skill being shown stands out, and you can see what changes when the boss is enraged.",
+  "보드를 가로질러 돌진하는 특별한 보스: 돌진 시간 0.34초 → 0.26초, 돌진 뒤 쉬는 시간 약 1.95초 → 1.37초, 분노하면 약 1.37초 → 0.96초": "The special boss that dives across the board: dive 0.34s → 0.26s, rest after it about 1.95s → 1.37s, enraged about 1.37s → 0.96s",
+  "30라운드 보스의 공격을 구석에서도 피할 수 있게 다듬었습니다.": "The round 30 boss can now be dodged even from a corner.",
+  "30라운드 보스를 앞둔 쉬는 방에는 항복한 폰이 나오지 않습니다.": "The surrendered pawn no longer appears in the rest rooms before the round 30 boss.",
+  "계단을 내려가는 동안에는 공격이 나가지 않고, 공격 범위도 보이지 않습니다.": "You no longer attack, or see your attack area, while going down the stairs.",
+  "휴대폰에서 시너지 표시를 약 16% 줄였습니다.": "Synergies are about 16% smaller on phones.",
+  "$0의 공격": "How $0 attacks",
+  "사방 광선이 8줄로 늘어납니다.": "Starburst fires 8 beams.",
+  "관통 광선을 네 방향으로 쏘고, 더 넓게 휩쓴 뒤 되돌아옵니다.": "Piercing Beam goes in all four directions. Sweep turns further, then comes back.",
+  "폭격이 5곳으로 늘어나고, 모든 공격이 빨라집니다.": "Bombs 5 spots, and every attack is faster.",
+  "격자 사격은 6줄, 집중 사격은 포 5개로 늘어납니다.": "Grid Fire covers 6 lines and Crossfire uses 5 guns.",
+  "쉬지 않고 더 자주 뛰어오릅니다.": "Leaps again and again with hardly a rest.",
+  "폰을 3명씩 부르고, 보드 끝까지 밀어버립니다.": "Calls 3 pawns at a time and strikes to the edge of the board.",
+  "항상 여덟 방향으로 쏩니다.": "Always fires in eight directions.",
+  "폰을 2명씩 부르고, 십자 대신 자기 주변 2칸을 모두 내려칩니다.": "Calls 2 pawns at a time and slams everything within 2 tiles of himself instead of the cross.",
+  "압축 폭발": "Implosion",
+  "조각을 모았다가 주변을 크게 터뜨립니다.": "Gathers its splinters, then blows up everything around it.",
+  "사방 광선": "Starburst",
+  "사방으로 광선 5줄을 쏩니다.": "Fires 5 beams all round.",
+  "관통 광선": "Piercing Beam",
+  "나를 향해 굵은 광선을 쏩니다.": "Fires a thick beam at you.",
+  "휩쓸기": "Sweep",
+  "광선을 켠 채 크게 돕니다.": "Turns with the beam lit.",
+  "활강": "Dive",
+  "나를 지나 보드 끝까지 훑고 지나갑니다.": "Sweeps through you to the far edge of the board.",
+  "폭격": "Bombing",
+  "하늘에서 3곳을 폭격합니다.": "Bombs 3 spots from the sky.",
+  "격자 사격": "Grid Fire",
+  "작은 포들이 줄을 맞춰 4줄을 쏩니다.": "Its guns line up and fire down 4 lines.",
+  "집중 사격": "Crossfire",
+  "포 3개가 한꺼번에 나를 겨눕니다.": "3 guns aim at you at once.",
+  "짓밟기": "Stomp",
+  "번갈아 짓밟기": "Double Stomp",
+  "둘이 번갈아 뛰어올라 내 주변 9칸을 짓밟습니다.": "They take turns leaping onto the 9 tiles around you.",
+  "X 긋기": "X Mark",
+  "내가 선 칸에서 대각선으로 길게 긋습니다.": "Strikes long diagonals through your tile.",
+  "십자 긋기": "Cross Mark",
+  "내가 선 칸에서 가로와 세로로 길게 긋습니다.": "Strikes your whole row and column.",
+  "세 줄 쓸기": "Wall Sweep",
+  "가로 세 줄과 세로 세 줄을 번갈아 쓸어버립니다.": "Sweeps three rows, then three columns, in turn.",
+  "폰 부르기": "Call Pawns",
+  "폰 2명을 부릅니다.": "Calls 2 pawns.",
+  "밀어버리기": "Charge Line",
+  "앞의 세 줄을 밀어버립니다.": "Strikes the three lines ahead.",
+  "여러 줄 광선": "Many Beams",
+  "여러 방향으로 광선을 쏩니다.": "Fires beams in several directions.",
+  "순간이동 사격": "Blink Shot",
+  "나를 겨눌 수 있는 곳으로 순간이동해서 쏩니다.": "Blinks to where it can hit you, then fires.",
+  "폰 1명을 부릅니다.": "Calls 1 pawn.",
+  "십자 내려치기": "Cross Slam",
+  "내가 선 가로줄과 세로줄을 모두 내려칩니다.": "Slams your whole row and column.",
+  "번갈아 긋기": "Turning Lines",
+  "자기 자리에서 직선과 대각선을 번갈아 긋습니다.": "Strikes straight lines, then diagonals, from where it stands.",
+  "분열": "Split",
+  "체력이 줄면 둘로, 다시 넷으로 갈라집니다.": "Splits in two, then four, as it loses health.",
+  "높이 뛰어올라 내 주변 9칸을 짓밟습니다.": "Leaps up and crushes the 9 tiles around you.",
+  "순간이동 베기": "Blink Slash",
+  "내 앞으로 순간이동해서 앞쪽 9칸을 벱니다.": "Blinks in front of you and slashes the 9 tiles ahead.",
   "코드 5자리 입력 필요": "Enter all 5 characters of the code",
   "상대 나감": "The other player left",
   "방을 만드는 중": "Creating a room",
@@ -1524,7 +1585,7 @@ const $en = {
   "업적 $0 / $1": "Achievements $0 / $1",
   "이전": "Previous",
   "다음": "Next",
-  "분노": "Enraged", "이클립스": "Eclipse", "보스: 위성을 떨어뜨리고, 고리를 굴리고, 광선을 쏘고, 부하를 부릅니다. 체력이 절반이 되면 분노합니다.": "Boss: Drops its moons, rolls its rings, fires a beam and calls for men. Enraged at half health.",
+  "분노": "Enraged", "이클립스": "Eclipse", "보스: 마지막 빛까지 삼킵니다.": "Boss: It swallows even the last light.",
   "업적 달성": "Achievement",
   "라운드 처치": "Round kills",
   "설정에서 한국어와 영어를 고를 수 있습니다.": "You can choose Korean or English in the settings."
@@ -2507,7 +2568,7 @@ const ROLL_A = 1.1, ROLL = [.8, .25, .75];
 // its moons as hammers, two at a time: one where the hero stands and one on any of the eight squares round them, picked when they are marked and not before
 function stepSlam(f, dt){
   const q = f.slam; q.t += dt;
-  while (q.i < q.n && q.t >= q.i * q.gap){ const l = upH(), h = l[q.i % l.length].st, by = gpick([...ORTH, ...DIAG].map(([a, b]) => [h.x + a, h.z + b]).filter(k => inB(...k) && !covers(f, ...k))); [[h.x, h.z], by].forEach((o, j) => { if (o) q.l.push({o, at: q.i * q.gap + q.w, m: (q.i * 2 + j) % 5}); }); q.i++; }
+  while (q.i < q.n && q.t >= q.i * q.gap){ const l = upH(), h = l[q.i % l.length].st, by = gpick([...ORTH, ...DIAG].map(([a, b]) => [h.x + a, h.z + b]).filter(k => inB(...k) && !covers(f, ...k))); [[h.x, h.z], by].forEach((o, j) => { if (o) q.l.push({o, at: q.i * q.gap + q.w + j * .08, m: (q.i * 2 + j) % 5}); }); q.i++; }
   for (const b of q.l) if (!b.hit && q.t >= b.at){ b.hit = 1; const [x, z] = b.o; for (const h of heroes()) if (h.st.x === x && h.st.z === z) withH(h, () => hurt(f)); smash(f, (i, j) => i === x && j === z); tileFlash(x, z); burst(tpos(x, z, .25), C.red, 8); shake(.26); sfx('land'); sfx('heavy', .5); solo1(() => fxRing(tpos(x, z, .06), C.red, 1.3, .3, .9)); }
   if (q.i >= q.n && q.l.every(b => q.t > b.at + .25) && f.state !== 'dead'){ f.slam = null; f.shot = {t: clock - .5, p: {}}; q.done(); }
 }
@@ -2532,7 +2593,17 @@ function stepRoll(f, dt){
   if (q.t >= A + W + B && f.state !== 'dead'){ f.roll = null; f.shot = {t: clock - .5, p: {}}; shake(.25); sfx('land'); q.done(); }
 }
 // the last one's beam: it stays lit, and turns after the nearest hero, fifteen degrees in all, enraged thirty
-const BURN = 2, burnRays = (f, q) => { const m = (spanOf(f) - 1) / 2; return q.l.map(o => ({a: [f.x + m, f.z + m], d: [Math.sin(q.a + o), Math.cos(q.a + o)], len: N * 2, w: q.w, horn: 1})); };
+const BURN = 2, burnTurn = f => (f.ph ? 25 : 15) * Math.PI / 180, LEAN = Math.PI / 36;
+// the beam starts five degrees off the hero, away from the side with more room near by, so the way out is the wider one. Every step of that way is walked through beforehand, after a moment to react: if it is cut off the beam leans the other way, and if both are it charges for longer
+const WALK = .23, REACT = .35;
+function leanTo(f, x, z, a0, turn, w, time){
+  const open = new Set(landTiles().filter(([p, q]) => !covers(f, p, q) && !foes.some(o => o.type === 'block' && o.x === p && o.z === q)).map(([p, q]) => p * N + q)), ray = a => ({a: [x, z], d: [Math.sin(a), Math.cos(a)], len: N * 2, w, horn: 1});
+  const next = k => [[0, 0], ...ORTH].map(([p, q]) => [Math.floor(k / N) + p, k % N + q]).filter(([p, q]) => inB(p, q) && open.has(p * N + q)).map(([p, q]) => p * N + q), from = P.x * N + P.z;
+  const room = s => { const e = ray(a0 + s * turn), seen = new Set([from]); let l = [from], n = 0; for (let k = 7; k > 0; k--){ l = l.flatMap(next).filter(o => !seen.has(o) && seen.add(o)); for (const o of l){ const p = Math.floor(o / N), q = o % N; if (s * angD(Math.atan2(p - x, q - z) - a0) > 0 && !inRay(e, p, q)) n += k; } } return n; };
+  const flee = (a, time) => { let l = new Map([[from, a]]); for (let t = REACT; t < time + BURN; t += WALK){ const to = new Map(), m = turn / BURN * WALK; for (const [k, b] of l){ const hot = t + WALK > time, c = hot ? b + Math.max(-m, Math.min(m, angD(Math.atan2(Math.floor(k / N) - x, k % N - z) - b))) : b, e = hot && ray(c); for (const o of next(k)) if (!to.has(o) && !(hot && inRay(e, Math.floor(o / N), o % N))) to.set(o, c); } l = to; if (!l.size) return false; } return true; };
+  const s = room(1) >= room(-1) ? -1 : 1; for (let k = 0; k < 5; k++) for (const o of [s, -s]) if (flee(a0 + o * LEAN, time + k * .25)) return [a0 + o * LEAN, time + k * .25]; return [a0 + s * LEAN, time + 1];
+}
+const burnRays = (f, q) => { const m = (spanOf(f) - 1) / 2; return q.l.map(o => ({a: [f.x + m, f.z + m], d: [Math.sin(q.a + o), Math.cos(q.a + o)], len: N * 2, w: q.w, horn: 1})); };
 function stepBurn(f, dt){
   const q = f.burn, m = (spanOf(f) - 1) / 2, max = q.turn * dt; q.a += Math.max(-max, Math.min(max, angD(Math.atan2(P.x - f.x - m, P.z - f.z - m) - q.a))); q.t -= dt;
   const l = burnRays(f, q); for (const h of heroes()) if (l.some(r => inRay(r, h.st.x, h.st.z))) withH(h, () => hurt(f)); smash(f, (x, z) => l.some(r => inRay(r, x, z))); if (dt) shakeA = still || noShake ? shakeA : Math.max(shakeA, .07);
@@ -2578,8 +2649,8 @@ function machinePlan(f, cyc, around){
       const w = ph ? 1.7 : 2.1, a = Math.atan2(...off()) + (gr() - .5) * .3, o = .5 + gr() * .4, rolls = [ray(a, w), ...(ph ? [ray(a + o, w), ray(a - o, w)].sort((p, q) => q.len - p.len).slice(0, 1) : [])];
       return {kind: 'roll', soft: 1, fair: 1, rolls, tiles: not(rayTiles(rolls)), charge: 1 * q, hop: 0, warn: p => rolls.forEach((o, i) => fxWheel(f, p, o, i))};
     }
-    const a0 = Math.atan2(...off()), l = [{...ray(a0, 3.3), horn: 1}]; // the gem burns straight through the hero, and goes on burning, turning after the nearest one
-    return {kind: 'burn', soft: 1, fair: 1, aim: a0, rays: l, tiles: not(rayTiles(l)), charge: 1.4 * q, hop: 0, warn: p => l.forEach(o => fxAim(f, p, o))};
+    const [a0, charge] = leanTo(f, x, z, Math.atan2(...off()), burnTurn(f), 3.3, 1.4 * q), l = [{...ray(a0, 3.3), horn: 1}]; // the gem burns through the hero, a little to one side, and goes on burning, turning after the nearest one
+    return {kind: 'burn', soft: 1, fair: 1, aim: a0, rays: l, tiles: not(rayTiles(l)), charge, hop: 0, warn: p => l.forEach(o => fxAim(f, p, o))};
   }
   if (f.bk === 'ace'){ // the sun draws itself together and bursts over everything near it; every other time the burst leaves as beams, one of them through the hero
     if (c % 2 === 0){
@@ -2703,7 +2774,7 @@ function execute(f){
   }
   const p = f.plan; f.plan = null; f.state = 'act'; if (f.span || f.bk === 'chaos') f.shot = {t: clock, p}; if (f.bk === 'eclipse') f.mega = p.kind === 'burn' || p.kind === 'slam' ? 0 : 1; treason(f, p); dodged(p); if (f.state === 'dead') return;
   // a boss is winded after a big move: that is the opening to strike
-  const done0 = () => { f.state = 'idle'; if (f.bk === 'eclipse'){ f.t = p.press ? 1 : f.ph ? 1.4 : 1.8; f.sp = 1; return; } f.t = p.slow ? (f.bk === 'chaos' ? (f.rage ? .76 : .9) * CALM(f) : f.rage ? 1.05 : 1.5) * HEFT(f) : rnd(...TYPES[f.type].think) * speed() * AFX(f) + (p.kind === 'charge' && alone(f) ? 0.5 : 0); };
+  const done0 = () => { f.state = 'idle'; if (f.bk === 'eclipse'){ f.t = p.press ? 1 : f.ph ? 1.4 : 1.8; f.sp = 1; return; } f.t = p.slow ? (f.bk === 'chaos' ? (f.rage ? .76 : .9) * CALM(f) : f.rage ? 1.05 : 1.5) * HEFT(f) * (p.to && p.kind === 'rays' ? .7 : 1) /* up again sooner after a dive */ : rnd(...TYPES[f.type].think) * speed() * AFX(f) + (p.kind === 'charge' && alone(f) ? 0.5 : 0); };
   const done = p.next ? () => { // the second beat follows at once, but never sooner than one can step aside
     const q = typeof p.next === 'function' ? p.next() : p.next, out = stepsOut(q.tiles = q.tiles.filter(t => !holeAt(...t) && (t[0] !== f.x || t[1] !== f.z))); if (f.state === 'dead') return; if (out < 0) return done0();
     f.plan = q; f.state = 'tele'; f.t = f.tt = (U.watch ? 1 + val('watch') : 1) * CALM(f) * (q.beat ? q.beat * (f.rage ? .97 : 1) + Math.max(1, out) * .25 : Math.max(f.rage ? .685 : .72, (f.rage ? .43 : .45) + out * .25)); f.formT = clock; } : done0;
@@ -2739,13 +2810,13 @@ function execute(f){
     const from = fpos(f); heroes().forEach(h => { if (p.rays.some(r => inRay(r, h.st.x, h.st.z))) withH(h, () => hurt(f)); });
     smash(f, (x, z) => p.rays.some(q => inRay(q, x, z))); shake(.45); stopT = .11; sfx('heavy'); if (!p.to){ solo1(() => { p.rays.forEach(r => fxLane(tpos(...r.a).setY(from.y), [...r.d, r.len], r.w, p.y)); if (!p.guns) fxCore(tpos(...p.rays[0].a).setY(from.y), p.y); }); animate(f, from, from, .3, 0, done); return; }
     [f.x, f.z] = settle(f, ...p.to);  sfx('dash');
-    const edge = tpos(...p.out).setY(from.y); animate(f, from, edge, .34, .1, () => animate(f, edge, fpos(f), .55, .5, () => { shake(.25); sfx('heavy', .6); done(); }));
+    const edge = tpos(...p.out).setY(from.y); animate(f, from, edge, .26, .1, () => animate(f, edge, fpos(f), .42, .5, () => { shake(.25); sfx('heavy', .6); done(); }));
   } else if (p.kind === 'slam'){
     f.slam = {t: 0, i: 0, n: f.ph ? 7 : 5, l: [], gap: f.ph ? .25 : .28, w: f.ph ? .46 : .5, done};
   } else if (p.kind === 'roll'){
     f.roll = {p, t: 0, s: p.rolls.map(() => ROLL_A), k: f.ph ? .8 : 1, done}; vanish(f); shake(.35); sfx('heavy');
   } else if (p.kind === 'burn'){
-    f.burn = {a: p.aim, l: p.rays.map(o => angD(Math.atan2(...o.d) - p.aim)), w: p.rays[0].w, turn: Math.PI / (f.ph ? 6 : 12) / BURN, t: BURN, done}; shake(.5); stopT = .12; sfx('heavy'); solo1(() => fxBurn(f, f.burn));
+    f.burn = {a: p.aim, l: p.rays.map(o => angD(Math.atan2(...o.d) - p.aim)), w: p.rays[0].w, turn: burnTurn(f) / BURN, t: BURN, done}; shake(.5); stopT = .12; sfx('heavy'); solo1(() => fxBurn(f, f.burn));
   } else if (p.kind === 'sweep'){
     f.sweep = {from: p.from, to: p.to, a: p.from, t: 0, dur: (f.rage ? 1.35 : 1.6) * Math.abs(p.to - p.from) / (Math.PI * 2 / 3), back: f.rage ? 1 : 0, wait: 0}; shake(.5); stopT = .12; sfx('heavy'); solo1(() => fxSweep(f, f.sweep));
   } else if (p.kind === 'stomp'){
@@ -3104,7 +3175,7 @@ function slashTiles(){
 }
 const facing = (d, fn) => { const a = P.fx, b = P.fz; [P.fx, P.fz] = d; try { return fn(); } finally { P.fx = a; P.fz = b; } }, aimTiles = d => d ? facing(d, slashTiles) : slashTiles();
 function slash(){
-  if (game.paused) return;
+  if (game.paused || (room && room.warp)) return; // nothing to cut on the way down the stairs
   if (game.state === 'rest' && restAct()) return;
   if (game.state !== 'wave' && game.state !== 'clear' && game.state !== 'rest') return;
   if (P.cd > 0 || swing || (P.hold && helping(curH) && !slashTiles().some(([a, b]) => foeAt(a, b)))) return;
@@ -3746,7 +3817,8 @@ for (const k of Object.keys(OWN())) Object.defineProperty(game, k, {get: () => c
 const CTEST = /[?&]chaos\b/.test(location.search) && /^(localhost|127\.0\.0\.1)$/.test(location.hostname); // on this computer only: a new game starts at round 10 against NO.0, and nothing of it is recorded
 const GTEST = /[?&]glitch\b/.test(location.search) && /^(localhost|127\.0\.0\.1)$/.test(location.hostname); // on this computer only: a new game starts in the shop before round 8, always with the torn stairs beside it, and nothing of it is recorded
 const GDMG = +(location.search.match(/[?&]dmg=(\d+)/) || [])[1] || 40; // every blow in that test deals this much; ?glitch&dmg=10 for another number
-const FTEST = /[?&]final\b/.test(location.search) && /^(localhost|127\.0\.0\.1)$/.test(location.hostname); // on this computer only: the board of round 30 and the last boss, with a hand of seven cards
+const FTEST = /[?&]final\b/.test(location.search) && /^(localhost|127\.0\.0\.1)$/.test(location.hostname); // on this computer only: the room before round 30 and the last boss below it, with a hand of seven cards
+const DTEST = /[?&]dex\b/.test(location.search) && /^(localhost|127\.0\.0\.1)$/.test(location.hostname); // on this computer only: the whole codex is open; nothing of it is saved
 const NOREC = CTEST || GTEST || FTEST;
 let best = 0, metMech = false; try { best = +localStorage.getItem('last-pawn-best') || 0; metMech = !!localStorage.getItem('last-pawn-mech'); } catch(e) {} // metMech: the first round 20 has been played
 let hardBest = 0; try { hardBest = +localStorage.getItem('last-pawn-best-hard') || 0; } catch(e) {} // kept on this device only: firestore.rules has no field for it
@@ -5086,7 +5158,7 @@ function pickRoom(){
   game.shopIn = (game.shopIn ?? 2) - 1;
   if (game.shopIn <= 0){ game.shopIn = gr() < .8 ? 2 : 3; return 'shop'; }
   if (gr() < 0.06) return 'none';
-  const bag = (['chest', 'pots', 'pots', 'altar', 'aim', 'aim', ...((game.gold || 0) >= pay(5) ? ['wheel', 'wheel'] : []), ...(w >= 3 && !friended() ? ['mercy', 'mercy'] : []), ...(landTiles().length <= 48 ? ['quiz', 'quiz'] : []), ...((game.gold || 0) >= pay(10) ? ['cups', 'cups', 'hilo', 'hilo'] : []), ...(!game.blade && w >= 3 && P.hp > 1 ? ['sword', 'sword'] : []), ...(!coop && game.hand.filter(id => byId[id].k !== 'g').length > 1 ? ['trade', 'trade'] : []), ...((game.gold || 0) >= pay(6) ? ['dice', 'dice'] : []), ...(!coop && canForge().length ? ['anvil', 'anvil'] : []), ...(P.hp < P.max ? ['fountain', 'fountain'] : [])]).filter(k => k !== game.lastRoom); return game.lastRoom = gpick(bag);
+  const bag = (['chest', 'pots', 'pots', 'altar', 'aim', 'aim', ...((game.gold || 0) >= pay(5) ? ['wheel', 'wheel'] : []), ...(w >= 3 && !friended() && Math.ceil(w / 5) * 5 !== LASTW ? ['mercy', 'mercy'] : []), ...(landTiles().length <= 48 ? ['quiz', 'quiz'] : []), ...((game.gold || 0) >= pay(10) ? ['cups', 'cups', 'hilo', 'hilo'] : []), ...(!game.blade && w >= 3 && P.hp > 1 ? ['sword', 'sword'] : []), ...(!coop && game.hand.filter(id => byId[id].k !== 'g').length > 1 ? ['trade', 'trade'] : []), ...((game.gold || 0) >= pay(6) ? ['dice', 'dice'] : []), ...(!coop && canForge().length ? ['anvil', 'anvil'] : []), ...(P.hp < P.max ? ['fountain', 'fountain'] : [])]).filter(k => k !== game.lastRoom); return game.lastRoom = gpick(bag);
 }
 const occupy = (x, z, g, extra) => { const f = Object.assign({type: 'block', npc: true, x, z, g, state: 'block', hp: 1, maxhp: 1}, extra || {}); foes.push(f); return f; };
 function addPed(x, z, item, price){
@@ -5529,7 +5601,7 @@ function openWay(){
 }
 function enterPortal(){
   if (!room || room.warp) return;
-  room.warp = 0.0001; sfx('start');
+  room.warp = 0.0001; sfx('start'); heroes().forEach(h => withH(h, () => { swing = null; }));
 }
 const showShop = openRest, closeShop = closeRest, leaveShop = enterPortal;
 function shopFrame(dt){
@@ -5907,7 +5979,7 @@ async function palAdd(){
 }
 
 /* ---------- ui ---------- */
-const INTRO = {b_eclipse: [$t('이클립스'), $t('보스: 위성을 떨어뜨리고, 고리를 굴리고, 광선을 쏘고, 부하를 부릅니다. 체력이 절반이 되면 분노합니다.')], eclipse: [$t('이클립스'), ''], b_ace: [$t('NO.1 헬리오스'), $t('보스: 조각을 한 점에 압축했다가 터뜨립니다. 사방으로 광선을 쏘기도 합니다.')], b_lance: [$t('NO.2 아르테미스'), $t('보스: 굵은 광선을 쏘거나 광선을 켠 채 크게 휩씁니다')], b_wing: [$t('NO.3 이카루스'), $t('보스: 어느 방향으로든 훑고 지나가거나 하늘에서 폭격합니다')], b_bits: [$t('NO.4 오리온'), $t('보스: 작은 포를 날려 보내 줄을 맞춰 쏘거나 한꺼번에 나를 겨눕니다')], ace: [$t('NO.1 헬리오스'), ''], lance: [$t('NO.2 아르테미스'), ''], wing: [$t('NO.3 이카루스'), ''], bits: [$t('NO.4 오리온'), ''], b_knight: [$t('검은 기병대장'), $t('보스: 높이 뛰어올라 주변 아홉 칸을 짓밟습니다')], b_queen: [$t('검은 여왕'), $t('보스: 순간이동한 뒤 여러 줄로 광선을 쏩니다')], b_rook: [$t('검은 성벽'), $t('보스: 세 줄을 한꺼번에 쓸어버립니다')], b_king: [$t('검은 왕'), $t('보스: 십자로 내려치고 폰을 부릅니다')], b_bishop: [$t('검은 주교'), $t('보스: 내가 선 칸에 커다란 X와 십자를 번갈아 긋습니다')], b_legion: [$t('검은 군단장'), $t('보스: 폰을 부르고 앞의 세 줄을 밀어버립니다')], b_twins: [$t('쌍둥이 기병'), $t('보스: 둘이 번갈아 뛰어올라 짓밟습니다')], b_hydra: [$t('검은 히드라'), $t('보스: 체력이 줄면 둘로, 다시 넷으로 갈라집니다')], b_shade: [$t('검은 마지막 폰'), $t('보스: 내 앞에 나타나 칼을 휘두릅니다')], bomb: [$t('폭탄 폰'), $t('쓰러지면 1초 뒤 주변 9칸이 터집니다. 적도 휘말립니다.')], pawn: [$t('흑 폰'), $t('대각선 옆 칸을 찌릅니다')], knight: [$t('흑 나이트'), $t('L자로 뛰어 덮칩니다')], bishop: [$t('흑 비숍'), $t('대각선으로 광선을 쏩니다')], rook: [$t('흑 룩'), $t('일직선으로 돌진합니다. 단단합니다.')], queen: [$t('흑 퀸'), $t('직선과 대각선으로 모두 공격합니다')], king: [$t('흑 킹'), $t('보스: 십자로 내려치고 폰을 부릅니다. 체력이 반이 되면 분노합니다.')], camel: [$t('흑 낙타'), $t('앞으로 세 칸, 옆으로 한 칸 뛰어 덮칩니다')], arch: [$t('흑 대주교'), $t('나이트처럼 뛰고 비숍처럼 광선을 쏩니다')], chanc: [$t('흑 수상'), $t('나이트처럼 뛰고 룩처럼 돌진합니다')], rider: [$t('흑 나이트라이더'), $t('L자 도약을 두 번 이어서 멀리서도 덮칩니다')], bero: [$t('흑 베롤리나'), $t('대각선으로 걷고 앞, 뒤, 옆 칸을 찌릅니다')], amazon: [$t('흑 아마존'), $t('퀸과 나이트를 합친 보스, 체력 8')], crack: [$t('균열'), $t('체력이 40% 낮고 이동과 공격이 빠릅니다')], gild: [$t('황금'), $t('체력이 1.5배, 떨구는 금화는 2배')], split: [$t('분열형'), ''], elite: [$t('엘리트'), ''], shield: [$t('방패'), $t('첫 번째 공격을 막습니다')],
+const INTRO = {b_eclipse: [$t('이클립스'), $t('보스: 마지막 빛까지 삼킵니다.')], eclipse: [$t('이클립스'), ''], b_ace: [$t('NO.1 헬리오스'), $t('보스: 조각을 한 점에 압축했다가 터뜨립니다. 사방으로 광선을 쏘기도 합니다.')], b_lance: [$t('NO.2 아르테미스'), $t('보스: 굵은 광선을 쏘거나 광선을 켠 채 크게 휩씁니다')], b_wing: [$t('NO.3 이카루스'), $t('보스: 어느 방향으로든 훑고 지나가거나 하늘에서 폭격합니다')], b_bits: [$t('NO.4 오리온'), $t('보스: 작은 포를 날려 보내 줄을 맞춰 쏘거나 한꺼번에 나를 겨눕니다')], ace: [$t('NO.1 헬리오스'), ''], lance: [$t('NO.2 아르테미스'), ''], wing: [$t('NO.3 이카루스'), ''], bits: [$t('NO.4 오리온'), ''], b_knight: [$t('검은 기병대장'), $t('보스: 높이 뛰어올라 주변 아홉 칸을 짓밟습니다')], b_queen: [$t('검은 여왕'), $t('보스: 순간이동한 뒤 여러 줄로 광선을 쏩니다')], b_rook: [$t('검은 성벽'), $t('보스: 세 줄을 한꺼번에 쓸어버립니다')], b_king: [$t('검은 왕'), $t('보스: 십자로 내려치고 폰을 부릅니다')], b_bishop: [$t('검은 주교'), $t('보스: 내가 선 칸에 커다란 X와 십자를 번갈아 긋습니다')], b_legion: [$t('검은 군단장'), $t('보스: 폰을 부르고 앞의 세 줄을 밀어버립니다')], b_twins: [$t('쌍둥이 기병'), $t('보스: 둘이 번갈아 뛰어올라 짓밟습니다')], b_hydra: [$t('검은 히드라'), $t('보스: 체력이 줄면 둘로, 다시 넷으로 갈라집니다')], b_shade: [$t('검은 마지막 폰'), $t('보스: 내 앞에 나타나 칼을 휘두릅니다')], bomb: [$t('폭탄 폰'), $t('쓰러지면 1초 뒤 주변 9칸이 터집니다. 적도 휘말립니다.')], pawn: [$t('흑 폰'), $t('대각선 옆 칸을 찌릅니다')], knight: [$t('흑 나이트'), $t('L자로 뛰어 덮칩니다')], bishop: [$t('흑 비숍'), $t('대각선으로 광선을 쏩니다')], rook: [$t('흑 룩'), $t('일직선으로 돌진합니다. 단단합니다.')], queen: [$t('흑 퀸'), $t('직선과 대각선으로 모두 공격합니다')], king: [$t('흑 킹'), $t('보스: 십자로 내려치고 폰을 부릅니다. 체력이 반이 되면 분노합니다.')], camel: [$t('흑 낙타'), $t('앞으로 세 칸, 옆으로 한 칸 뛰어 덮칩니다')], arch: [$t('흑 대주교'), $t('나이트처럼 뛰고 비숍처럼 광선을 쏩니다')], chanc: [$t('흑 수상'), $t('나이트처럼 뛰고 룩처럼 돌진합니다')], rider: [$t('흑 나이트라이더'), $t('L자 도약을 두 번 이어서 멀리서도 덮칩니다')], bero: [$t('흑 베롤리나'), $t('대각선으로 걷고 앞, 뒤, 옆 칸을 찌릅니다')], amazon: [$t('흑 아마존'), $t('퀸과 나이트를 합친 보스, 체력 8')], crack: [$t('균열'), $t('체력이 40% 낮고 이동과 공격이 빠릅니다')], gild: [$t('황금'), $t('체력이 1.5배, 떨구는 금화는 2배')], split: [$t('분열형'), ''], elite: [$t('엘리트'), ''], shield: [$t('방패'), $t('첫 번째 공격을 막습니다')],
   bomb: [$t('자폭'), $t('처치하면 주변 한 칸이 폭발합니다. 폭발 전에 빠져나올 수 있습니다.')],
   heavy: [$t('족쇄'), $t('밀리지 않아서 공격을 끊을 수 없습니다')],
   flag: [$t('수호'), $t('주변 한 칸의 검은 기물이 주는 피해 +1')], mute: [$t('글리치'), $t('체력이 ×1~×1.5배이고 무작위한 시간에 공격합니다')], b_chaos: [$t('망각'), $t('보스: 보드를 고장 냅니다. 여러 가지 공격을 무작위로 씁니다. 다치면 멀리 가서 회복하고, 그때 베면 끊깁니다.')]};
@@ -5963,20 +6035,21 @@ const art = ({art: a}) => `<div class="grid">${a.join('').split('').map(c => `<i
 const FOES = ['pawn', 'knight', 'bishop', 'rook', 'queen'], TRAITS = ['shield', 'crack', 'gild', 'bomb', 'flag', 'heavy', 'mute'], lines = t => t.replace(/\.$/, '').split('. ').join('<br>');
 // red deals damage, blue keeps you standing, yellow is money, cards and the rest
 const GUARD = ['atlas', 'watch', 'grail', 'cup', 'feather', 'dragon', 'aegis', 'scarab', 'sand', 'medusa'], ODD = ['janus', 'tooth', 'scale', 'lamp', 'egg', 'pick', 'cauldron', 'hat', 'mirror', 'seed', 'squire', 'album'], KINDS = [[$t('공격'), '#e0393e'], [$t('수비'), '#2f6bd0'], [$t('특별'), '#dc9a12'], [$t('과부하'), HOT], [$t('글리치'), GLI]], kindOf = id => byId[id].k === 'r' ? 3 : byId[id].k === 'g' ? 4 : GUARD.includes(id) ? 1 : ODD.includes(id) ? 2 : 0;
-const isMet = k => met.has(k) || (GTEST && k.startsWith('g_')), /* ?glitch: that page is open and full */ DEX = [ // name, and one entry for each thing: is it known, how it is built, what is said about it
+const isMet = k => DTEST || met.has(k) || (GTEST && k.startsWith('g_')), /* ?glitch: that page is open and full */ DEX = [ // name, and one entry for each thing: is it known, how it is built, what is said about it
   [$t('적'), () => FOES.map(k => ({ok: isMet(k), mk: () => dexMan([k]), n: INTRO[k][0], d: lines(INTRO[k][1]), x: art({art: CODEX[k]})}))],
   [$t('변이'), () => TRAITS.map(k => ({ok: isMet(k), mk: () => dexMan(['pawn'], (g, m) => dressTrait(g, m, k), k === 'bomb' ? 2.4 : 0), n: INTRO[k][0], d: lines(INTRO[k][1])}))],
-  [$t('보스'), () => CHESS.map(k => ({ok: isMet('b_' + k), mk: () => dexMan(BK[k].u, (g, m) => dressBoss(g, k, m), 0, std(C.white, .35)), n: BOSS[k], d: lines(INTRO['b_' + k][1].replace($t('보스: '), ''))}))],
-  [$t('보스'), () => Object.keys(SPAN).map(k => ({ok: isMet('b_' + k), big: 2.3, mk: () => dexMan([k]), n: BOSS[k], d: lines(INTRO['b_' + k][1].replace($t('보스: '), ''))}))],
+  [$t('보스'), () => CHESS.map(k => ({ok: isMet('b_' + k), mk: () => dexMan(BK[k].u, (g, m) => dressBoss(g, k, m), 0, std(C.white, .35)), n: BOSS[k], v: k, d: lines(INTRO['b_' + k][1].replace($t('보스: '), ''))}))], // v: a short film of how it fights, boss/{k}.mp4
+  [$t('보스'), () => Object.keys(SPAN).map(k => ({ok: isMet('b_' + k), big: 2.3, mk: () => dexMan([k]), n: BOSS[k], v: k, d: lines(INTRO['b_' + k][1].replace($t('보스: '), ''))}))],
   [$t('유물'), () => Object.keys(TROPHY).map(k => ({ok: isMet('t_' + k), mk: () => { const g = new T.Group(), q = makeTrophy(k); q.scale.setScalar(PS * .74); g.add(q); return g; }, n: TROPHY[k][0], d: TROPHY[k][1]}))],
-  [$t('카드'), () => ITEMS.filter(t => t.k !== 'g').sort((a, b) => kindOf(a.id) - kindOf(b.id)).map(t => ({ok: !LOCK.includes(t.id) || opened.includes(t.id), card: t, n: t.name, d: allText(t).replace(/ \/ /g, '\u00a0/\u00a0')}))],
+  [$t('카드'), () => ITEMS.filter(t => t.k !== 'g').sort((a, b) => kindOf(a.id) - kindOf(b.id)).map(t => ({ok: DTEST || !LOCK.includes(t.id) || opened.includes(t.id), card: t, n: t.name, d: allText(t).replace(/ \/ /g, '\u00a0/\u00a0')}))],
   // behind the first page, and only once a glitch card has been held
   [$t('글리치 카드'), () => ITEMS.filter(t => t.k === 'g').map(t => ({ok: isMet('g_' + t.id), card: t, n: t.name, d: textOf(t, 1)}))]
 ];
 // the newest on top: version, day, headline, a few words from us, then the changes by subject
 // a headline that has come apart: the same words three times over, in rows that slip, red and blue beside them
 const GLT = t => `<span class="gtx" data-t="${t}">${t}</span>`;
-const VER = '1.7.0', PATCH = [
+const VER = '1.7.1', PATCH = [
+  {v: '1.7.1', d: '2027.01.02', h: $t("보스의 공격을 영상으로 봅니다"), p: [$t("도감에서 만나 본 보스를 고르면 공격하는 모습이 영상으로 나옵니다. 보스 몇 가지도 다듬었습니다.")], l: [[$t("도감"), [$t("만나 본 보스의 공격을 영상과 스킬 설명으로 볼 수 있습니다."), $t("영상에 나오는 스킬의 설명이 진하게 표시되고, 분노하면 달라지는 점도 볼 수 있습니다.")]], [$t("보스"), [$t("보드를 가로질러 돌진하는 특별한 보스: 돌진 시간 0.34초 → 0.26초, 돌진 뒤 쉬는 시간 약 1.95초 → 1.37초, 분노하면 약 1.37초 → 0.96초"), $t("30라운드 보스의 공격을 구석에서도 피할 수 있게 다듬었습니다."), $t("30라운드 보스를 앞둔 쉬는 방에는 항복한 폰이 나오지 않습니다.")]], [$t("화면"), [$t("계단을 내려가는 동안에는 공격이 나가지 않고, 공격 범위도 보이지 않습니다."), $t("휴대폰에서 시너지 표시를 약 16% 줄였습니다.")]]]},
   {v: '1.7.0', d: '2027.01.02', h: $t("30라운드에서 무언가 기다립니다"), p: [$t("30라운드에 특별한 보스가 추가되었습니다. 그 뒤의 라운드는 더 험해지고, 보스 체력 표시도 새로워졌습니다.")], l: [[$t("보스"), [$t("30라운드에 특별한 보스가 추가되었습니다."), $t("보스 체력 표시를 새로 그렸습니다. 아래의 작은 세모가 분노하는 지점입니다."), $t("레이저를 돌리며 쏘는 보스가 도는 각도: 120도 → 100도, 분노하면 150도 → 120도"), $t("보스가 공격을 시작하면 바닥의 빨간 표시가 바로 사라집니다.")]], [$t("난이도"), [$t("적 공격 속도: 31라운드부터 +40% → +45%, 36라운드부터 +40% → +50%"), $t("적의 공격력이 두 번째로 오르는 때가 10라운드 빨라졌습니다. 퀸은 31라운드, 룩은 33라운드, 비숍은 35라운드, 나이트는 37라운드, 폰은 39라운드부터 +2입니다."), $t("공격력이 오른 적은 라운드 표시 옆 아이콘에서 볼 수 있습니다.")]], [$t("카드"), [$t("악마의 계약서: 6번째 처치마다 회복, 벨 때 5% 확률로 회복 → 벨 때 15% 확률로 체력 1 회복"), $t("기사의 창과 초승달 검을 없앴습니다.")]], [$t("업적"), [$t("라운드 업적의 조건을 클리어로 맞췄습니다. 이미 받은 업적은 그대로입니다."), $t("어비스: 45라운드 가기 → 40라운드 클리어")]], [$t("화면"), [$t("멀티에서 방에 들어가지 못하거나 상대가 나가면 화면 위쪽에 알려 줍니다."), $t("체스 문제의 설명을 알아보기 쉽게 고쳤습니다.")]], [$t("고친 문제"), [$t("마우스 조작 안내가 계속 다시 뜨던 문제를 고쳤습니다.")]]]},
   {v: '1.6.4', d: '2027.01.02', h: $t("초반의 적이 약해졌습니다"), p: [$t("초반 적의 체력을 낮추고, 멀티의 적 수를 줄였습니다. Space를 꾹 누르면 계속 벱니다.")], l: [[$t("난이도"), [$t("초반 적의 체력을 낮췄습니다. 차이가 점점 줄어 15라운드부터는 전과 같습니다."), $t("1라운드: 폰 4 → 3, 나이트 5 → 4"), $t("5라운드: 폰 6 → 5, 나이트와 비숍 8 → 7, 룩 13 → 11"), $t("보스 체력: 5라운드 약 -16%, 10라운드 약 -6%")]], [$t("멀티"), [$t("라운드마다 더 나오는 적: +45% → +30%"), $t("한꺼번에 나와 있는 적이 라운드가 갈수록 더 늘던 것을, 혼자 할 때보다 1명만 많게 줄였습니다."), $t("적이 줄어든 만큼, 적이 떨구는 금화는 약 11% 늘었습니다.")]], [$t("조작"), [$t("Space를 꾹 누르면 걷는 중에도 계속 벱니다."), $t("튜토리얼에서도 마우스가 있는 쪽으로 벱니다."), $t("J, P, M, R, T, Enter 단축키를 없앴습니다. 일시정지는 Esc입니다.")]], [$t("화면"), [$t("걸을 때 공격 범위가 폰과 같은 속도로 움직입니다.")]]]},
   {v: '1.6.3', d: '2027.01.02', h: $t("마우스로 겨누고 벱니다"), p: [$t("마우스가 있는 쪽으로 벨 수 있고, 공격 범위도 알아보기 쉬워졌습니다. 후반의 적은 조금 느려졌습니다.")], l: [[$t("조작"), [$t("마우스가 있는 쪽으로 공격합니다. 폰도 그쪽을 부드럽게 바라봅니다."), $t("방향키로 움직이면 전처럼 움직이는 쪽으로 공격합니다.")]], [$t("화면"), [$t("공격 범위를 흰 선 하나로 이어 그려서, 빨간 칸 위에서도 잘 보입니다.")]], [$t("난이도"), [$t("적 공격 속도: 16라운드부터 +20% → +15%, 21라운드부터 +35% → +25%, 26라운드부터 +50% → +40%. 11라운드부터 +10%는 그대로입니다.")]], [$t("고친 문제"), [$t("어딘가 고장 난 것들도 조금 손봤습니다.")]]]},
@@ -6182,7 +6255,7 @@ function reset(){
   dealColors(); H2.kit.v.sym = JSON.parse(JSON.stringify(game.sym)); dealBosses(); heroes().forEach(h => withH(h, () => { Object.assign(P, {ward: 0, stay: 0, shellUp: false, purse: 0, load: 0, whole: true, slid: 0, beats: 0, trod: 0, dawn: clock + 10, riposte: false, hoT: 0}); recalc(); }));
   $('ov').innerHTML = ''; $('ov').className = ''; seen.clear();
   if (CTEST && !coop && !tut){ for (let i = 0; i < 8; i++) growLand(); calcHeights(); ['trident', 'dagger', 'scythe', 'gdel', 'gcount', 'gload'].forEach(id => { game.hand.push(id); game.lvs[id] = plain(byId[id]) ? 2 : 1; }); recalc(); game.wave = 9; startWave(); return; }
-  if (FTEST && !coop && !tut){ for (let i = 0; i < 12; i++) growLand(); calcHeights(); ['trident', 'dagger', 'scythe', 'axe', 'cerb', 'bolt', 'grail'].forEach(id => { game.hand.push(id); game.lvs[id] = 2; }); recalc(); game.wave = 29; startWave(); return; }
+  if (FTEST && !coop && !tut){ for (let i = 0; i < 12; i++) growLand(); calcHeights(); ['trident', 'dagger', 'scythe', 'axe', 'cerb', 'bolt', 'grail'].forEach(id => { game.hand.push(id); game.lvs[id] = 2; }); recalc(); game.wave = 29; openRest(); return; }
   if (GTEST && !coop && !tut){ for (let i = 0; i < 3; i++) growLand(); calcHeights(); (() => { const q = decodeURIComponent(location.search.split('glitch=')[1] || '').split('&')[0].split(',').filter(Boolean), l = ITEMS.filter(t => q.some(n => t.name.startsWith(n) || t.id === n)).map(t => t.id); return l.length ? l.slice(0, 8) : ['gover', 'glimit', 'dagger', 'axe', 'trident', 'eye']; })().forEach(id => { game.hand.push(id); game.lvs[id] = id === 'dagger' ? 4 : id === 'axe' ? 3 : 1; }); recalc(); game.wave = 7; }
   openRest();
 }
@@ -6891,7 +6964,7 @@ function piecePic(k){
     }
     r.dispose(); r.forceContextLoss();
   }
-  return `<img class="pc${SPAN[k] ? ' mk' : ''}" src="${pics[k]}" alt="">`;
+  return `<img class="pc${SPAN[k] ? ' mk' : ''}${k === 'eclipse' ? ' mx' : ''}" src="${pics[k]}" alt="">`;
 }
 // the way to the next boss: a strip of board with the hero on it
 function stepTrack(){
@@ -7043,7 +7116,7 @@ function stepHero(dt, real){
   const to1 = swing && swing.d || (mine() && !swing && aimDir()) || null; // where the blow goes, if not straight ahead. Only the picture follows the mouse: the partner's game hears of it with the blow
   let hop = 0;
   if (P.anim){ P.g = pg; hop = stepAnim(P, dt); } else pg.position.copy(tpos(P.x, P.z));
-  if (!P.down && tutCan('s') && (game.state === 'wave' || game.state === 'clear' || game.state === 'rest')) drawAim(aimTiles(to1));
+  if (!P.down && tutCan('s') && (game.state === 'wave' || game.state === 'clear' || (game.state === 'rest' && !(room && room.warp)))) drawAim(aimTiles(to1));
   { const o = coop && mate(curH), to = o && o.st.x === P.x && o.st.z === P.z ? .2 : 0; P.off = (P.off || 0) + (to - (P.off || 0)) * Math.min(1, real * 12); if (P.off > .001){ const k = curH === H1 ? -P.off : P.off; pg.position.x += k; pg.position.z -= k; } } // side by side on the stairs
   P.face += angD((to1 ? Math.atan2(...to1) : Math.atan2(P.fx, P.fz)) - P.face) * (1 - Math.exp(-real * 20)); // it turns on the spot, with no hop: the mouse turns it all the time
   pg.rotation.y = P.face;
@@ -7342,7 +7415,25 @@ function dexShut(){ if (menu !== 'codex' || !dxGo) return; dxGo = 0; dxT = null;
 function dexEnd(){ dxGo = dxK = 0; dxT = null; dxSel = -1; dxL = []; dexG.clear(); if (menu !== 'codex') return; menu = ''; $('an')?.remove(); const box = $('ov').querySelector('.box'); if (box) box.inert = false; for (const k of ['ach', 'bk']) if ($(k)) $(k).hidden = false; paintMode(); }
 addEventListener('pointermove', e => { if (menu === 'codex' && dxK === 1 && !dxT && e.pointerType !== 'touch') dexPick(e.target.closest && e.target.closest('button') ? -1 : dexAt(e.clientX, e.clientY)); });
 function dexKey(k){ const d = {a: -1, arrowleft: -1, d: 1, arrowright: 1}[k], u = {w: -1, arrowup: -1, s: 1, arrowdown: 1}[k]; if (d) dexTurn(d); else if (u && !dxT && dxK === 1) dexPick((dxSel + u + (dxSel < 0 && u < 0 ? 1 : 0) + dxL.length) % dxL.length); }
-const dexWords = q => `<div class="body">${q.ok && q.card ? `<p class="now"><b style="color:${KINDS[kindOf(q.card.id)][1]}">${KINDS[kindOf(q.card.id)][0]}</b></p>` : ''}<h4>${q.ok ? q.n : '???'}</h4><p>${q.ok ? num(q.d) : '???'}</p>${q.ok && q.d ? magicNote(q.d) : ''}${q.ok && q.card && q.card.k === 'r' ? overNote() : ''}${q.ok && q.card && q.card.k === 'g' ? `<p class="now" style="color:${GLI};font-weight:700">${$t('카드 칸을 차지하지 않습니다')}</p>` : ''}</div>${q.ok && q.x ? q.x : ''}`;
+// what each boss does, and when in its film (boss/{k}.mp4, attacks only) which of them is seen
+const FILM = {
+  ace: {at: [[0,0,0],[2.37,1,0],[4.43,0,1],[7.33,1,1]], r: $t('사방 광선이 8줄로 늘어납니다.'), l: [[$t('압축 폭발'), $t('조각을 모았다가 주변을 크게 터뜨립니다.')], [$t('사방 광선'), $t('사방으로 광선 5줄을 쏩니다.')]]},
+  lance: {at: [[0,0,0],[2.13,1,0],[6.4,0,1],[8.5,1,1]], r: $t('관통 광선을 네 방향으로 쏘고, 더 넓게 휩쓴 뒤 되돌아옵니다.'), l: [[$t('관통 광선'), $t('나를 향해 굵은 광선을 쏩니다.')], [$t('휩쓸기'), $t('광선을 켠 채 크게 돕니다.')]]},
+  wing: {at: [[0,0,0],[2.73,1,0],[4.83,0,1],[7.3,1,1]], r: $t('폭격이 5곳으로 늘어나고, 모든 공격이 빨라집니다.'), l: [[$t('활강'), $t('나를 지나 보드 끝까지 훑고 지나갑니다.')], [$t('폭격'), $t('하늘에서 3곳을 폭격합니다.')]]},
+  bits: {at: [[0,0,0],[2.37,1,0],[4.7,0,1],[7.03,1,1]], r: $t('격자 사격은 6줄, 집중 사격은 포 5개로 늘어납니다.'), l: [[$t('격자 사격'), $t('작은 포들이 줄을 맞춰 4줄을 쏩니다.')], [$t('집중 사격'), $t('포 3개가 한꺼번에 나를 겨눕니다.')]]},
+  knight: {at: [[0,0,0],[2.7,0,1]], r: $t('쉬지 않고 더 자주 뛰어오릅니다.'), l: [[$t('짓밟기'), $t('높이 뛰어올라 내 주변 9칸을 짓밟습니다.')]]},
+  twins: {at: [[0,0,0],[2.57,0,1]], r: $t('쉬지 않고 더 자주 뛰어오릅니다.'), l: [[$t('번갈아 짓밟기'), $t('둘이 번갈아 뛰어올라 내 주변 9칸을 짓밟습니다.')]]},
+  bishop: {at: [[0,1],[1.77,0]], l: [[$t('X 긋기'), $t('내가 선 칸에서 대각선으로 길게 긋습니다.')], [$t('십자 긋기'), $t('내가 선 칸에서 가로와 세로로 길게 긋습니다.')]]},
+  rook: {at: [[0,0],[2.03,0]], l: [[$t('세 줄 쓸기'), $t('가로 세 줄과 세로 세 줄을 번갈아 쓸어버립니다.')]]},
+  legion: {at: [[0,0,0],[2.37,1,0],[4.2,0,1],[8.73,1,1]], r: $t('폰을 3명씩 부르고, 보드 끝까지 밀어버립니다.'), l: [[$t('폰 부르기'), $t('폰 2명을 부릅니다.')], [$t('밀어버리기'), $t('앞의 세 줄을 밀어버립니다.')]]},
+  queen: {at: [[0,1,0],[1.6,0,0],[3.3,0,1],[5.1,1,1]], r: $t('항상 여덟 방향으로 쏩니다.'), l: [[$t('여러 줄 광선'), $t('여러 방향으로 광선을 쏩니다.')], [$t('순간이동 사격'), $t('나를 겨눌 수 있는 곳으로 순간이동해서 쏩니다.')]]},
+  king: {at: [[0,0,0],[5.03,1,0],[6.63,0,1],[10.7,2,1]], r: $t('폰을 2명씩 부르고, 십자 대신 자기 주변 2칸을 모두 내려칩니다.'), l: [[$t('폰 부르기'), $t('폰 1명을 부릅니다.')], [$t('십자 내려치기'), $t('내가 선 가로줄과 세로줄을 모두 내려칩니다.')]]},
+  hydra: {at: [[0,0],[1.63,1],[6.97,0]], l: [[$t('번갈아 긋기'), $t('자기 자리에서 직선과 대각선을 번갈아 긋습니다.')], [$t('분열'), $t('체력이 줄면 둘로, 다시 넷으로 갈라집니다.')]]},
+  shade: {at: [[0,1],[2.03,0]], l: [[$t('짓밟기'), $t('높이 뛰어올라 내 주변 9칸을 짓밟습니다.')], [$t('순간이동 베기'), $t('내 앞으로 순간이동해서 앞쪽 9칸을 벱니다.')]]}
+};
+const dexFilm = q => `<div class="body film"><h4>${q.n}</h4><video src="boss/${q.v}.mp4?${VER}" width="540" height="360" autoplay muted loop playsinline disablepictureinpicture aria-label="${$t`${q.n}의 공격`}"></video><ol>${FILM[q.v].l.map(([n, t], i) => `<li class="${i === FILM[q.v].at[0][1] ? 'on' : ''}"><b>${n}</b>${t}</li>`).join('')}${FILM[q.v].r ? `<li class="r"><b>${$t('분노')}</b>${FILM[q.v].r}</li>` : ''}</ol></div>`;
+$('sheet').addEventListener('timeupdate', e => { const q = dxL[dxSel], v = e.target; if (!q || !FILM[q.v]) return; const [, k, ph] = FILM[q.v].at.reduce((o, n) => v.currentTime >= n[0] - .05 ? n : o); v.parentNode.querySelectorAll('li').forEach((l, i) => l.classList.toggle('on', l.className.startsWith('r') ? !!ph : i === k)); }, true); // the line for what is being shown stands out
+const dexWords = q => q.ok && q.v ? dexFilm(q) : `<div class="body">${q.ok && q.card ? `<p class="now"><b style="color:${KINDS[kindOf(q.card.id)][1]}">${KINDS[kindOf(q.card.id)][0]}</b></p>` : ''}<h4>${q.ok ? q.n : '???'}</h4><p>${q.ok ? num(q.d) : '???'}</p>${q.ok && q.d ? magicNote(q.d) : ''}${q.ok && q.card && q.card.k === 'r' ? overNote() : ''}${q.ok && q.card && q.card.k === 'g' ? `<p class="now" style="color:${GLI};font-weight:700">${$t('카드 칸을 차지하지 않습니다')}</p>` : ''}</div>${q.ok && q.x ? q.x : ''}`;
 function dexSheet(){ const q = dxL[dxSel]; if (!q) return ''; sheetAt = q.o; return dexWords(q); }
 function achUI(){
   if (tut) return;
