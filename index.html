@@ -400,7 +400,7 @@ body{transition:opacity .22s}body.boot{opacity:0}
 #guide .bub{position:relative;box-sizing:border-box;width:max-content;min-width:200px;white-space:nowrap;background:#faf8f3;color:#4a4844;border-radius:18px;padding:15px 18px 13px;font-size:17px;transition:opacity .12s;font-weight:600;line-height:1.5;word-break:keep-all;box-shadow:0 6px 22px rgba(0,0,0,.16);transform-origin:50px 100%}#guide.hop .bub{opacity:0}#guide.R .bub{transform-origin:calc(100% - 50px) 100%}#guide.R .bub::after{left:auto;right:36px}#guide .bub::after{content:'';position:absolute;left:36px;bottom:-9px;width:22px;height:22px;background:inherit;border-radius:4px;transform:rotate(45deg)}
 #guide .bub.pop{animation:gpop .26s cubic-bezier(.2,.9,.3,1.25)}@keyframes gpop{from{transform:scale(.86) translateY(10px);opacity:.3}}
 #guide b{color:var(--ink);font-weight:800}#guide b.r{color:var(--red)}#guide b.u{color:#2f6bd0}#guide b.g{color:#b87a06}#guide s{text-decoration:none}#guide s,#gsay kbd{opacity:0}#guide s.on,#gsay kbd.on{opacity:1}
-#help{position:fixed;transform:translate(-50%,-100%);display:none;align-items:center;gap:6px;white-space:nowrap;background:var(--ink);color:var(--paper);font-size:15px;font-weight:700;padding:7px 13px 7px 8px;border-radius:11px;pointer-events:none;z-index:3}#help.on{display:flex}#help.far{opacity:.6}#help kbd{font:800 13px Pretendard,sans-serif;background:var(--paper);color:var(--ink);border-radius:6px;padding:4px 9px}@media(pointer:coarse){#help{gap:4px;font-size:11px;padding:4px 8px 4px 5px;border-radius:8px}#help kbd{font-size:10px;border-radius:4px;padding:2px 6px}}body.t #help,body.paused #help{display:none}
+#help{position:fixed;transform:translate(-50%,-100%);display:none;align-items:center;gap:6px;white-space:nowrap;background:var(--ink);color:var(--paper);font-size:15px;font-weight:700;padding:7px 13px;border-radius:11px;pointer-events:none;z-index:3}#help.on{display:flex}#help.far{opacity:.6}#help kbd{font:800 13px Pretendard,sans-serif;background:var(--paper);color:var(--ink);border-radius:6px;padding:4px 9px}@media(pointer:coarse){#help{gap:4px;font-size:11px;padding:4px 8px 4px 5px;border-radius:8px}#help kbd{font-size:10px;border-radius:4px;padding:2px 6px}}body.t #help,body.paused #help{display:none}
 #guide kbd{display:inline-grid;place-items:center;min-width:26px;height:26px;box-sizing:border-box;padding:0 8px;border-radius:7px;background:var(--ink);color:var(--paper);font:800 14px Pretendard,sans-serif;vertical-align:2px}
 #guide .wasd{display:inline-grid;grid-template-columns:repeat(3,46px);gap:6px;margin-top:12px}#guide .wasd kbd{height:46px;padding:0;border-radius:10px;font-size:16px;grid-template-rows:auto auto;align-content:center;gap:1px}#guide .wasd kbd:first-child{grid-column:2}#guide .wasd kbd:nth-child(2){grid-column:1}#guide .wasd svg{width:16px;height:16px;opacity:.75}
 #guide .nx{position:relative;z-index:1;display:block;height:18px;margin-top:6px;text-align:right;font-style:normal;font-size:13px;font-weight:700;color:#918d85;opacity:0;transition:opacity .15s}#guide .nx.on{opacity:1;animation:nx .7s ease-in-out infinite alternate}@keyframes nx{to{transform:translateX(4px)}}#guide.do .nx{display:none}
@@ -829,6 +829,11 @@ const $en = {
   "Space를 누른 채 마우스를 클릭하면 살리기가 처음부터 다시 시작되던 문제를 고쳤습니다.": "Fixed a mouse click restarting the help while Space was held down.",
   "일부 카드의 설명을 알아보기 쉽게 고쳤습니다.": "The text of some cards is easier to understand.",
   "새 카드 점술사의 수정구: 상점에서 새 물건을 10 / 9 / 7번 볼 때마다 공격력 +0.2배": "New card, Seer's Crystal Ball: attack +0.2× for every 10 / 9 / 7 rerolls in shops",
+  "동료 옆에 서면 살립니다": "Stand beside your partner to revive them",
+  "멀티에서 버튼을 누르지 않아도 동료를 살릴 수 있습니다. 쓰러진 동료 옆에서도 이제 공격할 수 있습니다.": "In co-op, reviving your partner no longer needs a button, and you can now attack beside a fallen partner.",
+  "쓰러진 동료 옆에 2초 동안 있으면 살아납니다. Space를 꾹 누르지 않아도 됩니다.": "Stay beside a fallen partner for 2 seconds and they get back up. There is no need to hold Space.",
+  "쓰러진 동료 옆에서 공격할 수 없던 문제를 고쳤습니다.": "Fixed not being able to attack beside a fallen partner.",
+  "공격하거나 맞으면 살리는 게이지가 처음으로 돌아갑니다.": "Attacking or being hit sends the revive gauge back to the start.",
   "과부하 카드를 만날 기회가 늘었습니다": "More chances to find an overload card",
   "과부하 카드가 없으면 상점에서 계속 만날 수 있습니다. 멀티의 초반 보스는 조금 약해졌습니다.": "Shops keep offering overload cards until you have one. Early bosses in co-op are a little weaker.",
   "과부하 카드가 없으면 두 번째 상점부터 항상 한 장이 나옵니다.": "Without an overload card, every shop from the second one on offers one.",
@@ -1496,8 +1501,8 @@ const $en = {
   "결과 공유": "Share Result",
   "저장됨": "Saved",
   "가장 큰 한 방": "Biggest Hit",
-  "옆으로 가서 ": "Stand next to them, ",
-  "꾹 눌러 살리기": "hold to revive",
+  "옆에 서면 살립니다": "Stand next to them to revive",
+  "공격을 멈추면 살립니다": "Stop attacking to revive",
   " (하드 모드)": " (Hard)",
   "복사됨": "Copied",
   "복사 안 됨": "Couldn't copy",
@@ -1611,7 +1616,7 @@ const $en = {
   "내 카드의 모든 확률 ×$0배": "Every chance on your cards is ×$0", "적 1명을 처치하면 $0명으로 셉니다": "Each kill counts as $0", "라운드마다 무작위 카드 $0장이 1레벨 높게 작동합니다": "Each round, $0 random cards work 1 level higher", "라운드마다 빈 칸에 무작위 $0레벨 카드 1장을 만듭니다": "Every round, makes 1 random level $0 card in an empty slot", "2색 카드의 무늬가 둘 다 적용됩니다": "Both suits of your two-color cards count", "과부하 카드를 $0장까지 가질 수 있습니다": "You can hold up to $0 Overload cards",
   "벨 때 $0 확률로 적을 삭제 (보스 제외)": "Slashes have a $0 chance to delete the enemy (except bosses)", "적이 나온 뒤 $0초 동안 멈춥니다": "Each enemy can't move for its first $0s",
   "과부하 카드가 2장이면 팔 수 없습니다": "Can't be sold while you hold 2 Overload cards", "과부하 카드는 2장까지 보유할 수 있습니다": "You can hold up to 2 Overload cards",
-  "카드를 끌어다 넣으면 다시 뽑습니다<br>어떤 카드든 1번입니다": "Drag a card in to redraw<br>Any card gives 1 redraw",
+  "카드 1장을 고를 수 있습니다": "You can take 1 card",
   "꾹 눌러 판매": "Hold to sell",
   "우클릭 꾹 눌러 판매": "Hold right-click to sell",
   "버리고 간 주머니": "Abandoned Pouch",
@@ -3262,7 +3267,8 @@ function slash(){
   if (game.paused || (room && room.warp)) return; // nothing to cut on the way down the stairs
   if (game.state === 'rest' && restAct()) return;
   if (game.state !== 'wave' && game.state !== 'clear' && game.state !== 'rest') return;
-  if (P.cd > 0 || busy(swing) || (P.hold && helping(curH))) return; // both hands are on the partner
+  if (P.cd > 0 || busy(swing)) return;
+  heroes().forEach(h => { if (h !== curH) h.st.rev = 0; }); // a blow is always possible, but it breaks off helping the partner up
   P.cd = (U.thor ? WIND + FLOW - .1 : .42) / swiftA();
   trailPts.length = 0; if (U.thor){ trailM.opacity = 0; curH.bat0 = {q: sword.quaternion.clone(), p: arm.position.clone(), b: P.spin > 0 ? 0 : body.rotation.y}; swing = {t: 0, hit: false, wind: WIND, d: [P.fx, P.fz]}; return; } // a wide swing, the same in every room
   swing = {t: 0, hit: false, d: [P.fx, P.fz]}; sfx('slash'); if (P.crown > 0) P.spin = 1;
@@ -5146,11 +5152,11 @@ function makeGlitch(){ // an old arcade box that should have been switched off l
   rbox(lo, 0x3a3a46, .5, .05, .17, 0, .38, .25, .012, .25); bit(lo, 'ball', C.red, .035, .035, .035, -.14, .47, .27); bit(lo, 'cyl', GOLD1, .012, .08, .012, -.14, .43, .27); for (const [q, c] of [[.05, 0xfdfcf9], [.15, C.red]]) bit(lo, 'cyl', c, .03, .02, .03, q, .435, .28);
   bit(hi, 'box', 0x0b0b0e, .36, .012, .06, 0, 1.062, 0); for (const q of [-.2, .2]) bit(hi, 'box', led, .03, .016, .1, q, 1.062, 0); // the slot
   rbox(lo, 0x3a3a46, .16, .2, .02, .2, .22, .2, .006, 0, 0, .3); for (const [a, c] of [[-.2, C.red], [-.13, 0x2f6bd0], [-.06, GOLD1]]){ const w = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([[a, .3, .19], [a - .04, .2, .3], [a - .1, .08, .28], [a - .16, .07, .36]].map(q => new T.Vector3(...q))), 14, .012, 6), tone(c)); lo.add(w); } // a loose panel, its wires hanging out
-  let at = -1; const N1 = () => Math.random(), draw = (k, hot) => { x.fillStyle = k ? '#17171d' : '#101016'; x.fillRect(0, 0, 64, 48); if (!k){ tx.needsUpdate = true; return; }
-    for (let i = 0; i < (hot ? 22 : 9); i++){ x.fillStyle = ['#8d8b98', '#4a4a57', '#fdfcf9', '#34343f'][i % 4]; x.fillRect(N1() * 60 - 6, N1() * 48 | 0, 6 + N1() * 26, 1 + N1() * 4); }
+  let at = -1; const N1 = () => Math.random(), draw = k => { x.fillStyle = k ? '#17171d' : '#101016'; x.fillRect(0, 0, 64, 48); if (!k){ tx.needsUpdate = true; return; }
+    for (let i = 0; i < 9; i++){ x.fillStyle = ['#8d8b98', '#4a4a57', '#fdfcf9', '#34343f'][i % 4]; x.fillRect(N1() * 60 - 6, N1() * 48 | 0, 6 + N1() * 26, 1 + N1() * 4); }
     const left = '?'; x.fillStyle = '#17171d'; x.fillRect(14, 4, 36, 40); x.font = '900 44px sans-serif'; x.textAlign = 'center'; const j = N1() < .3 ? N1() * 12 - 6 : 0; for (const [d, c] of [[-2, '#00d6ff'], [2, '#ff245c'], [0, '#fdfcf9']]){ x.fillStyle = c; x.fillText(left, 32 + d + j, 40); } tx.needsUpdate = true; };
-  draw(1); g.userData.q = 0; out.userData = {sh: 1.7, tick: t => { const u = out.userData; if (room && room.used) return; const n = Math.floor(t * (u.hot || u.jolt > 0 ? 18 : 7)); if (n !== at){ at = n; draw(1, u.hot); } u.jolt = Math.max(0, (u.jolt || 0) - .03);
-    const bad = u.hot || u.jolt > .25 || t % 2.3 < .24 || t % 3.7 < .1, beat = Math.floor(t * 16); u.bad = bad && !still; if (bad ? beat !== u.beat : u.beat != null){ u.beat = bad ? beat : null; const w = u.hot || u.jolt > .25 ? 1.5 : 1; cut.forEach(q => { q.position.x = bad ? (N1() - .5) * .17 * w : 0; }); } led.color.setHex(u.hot ? 0xff245c : 0xfdfcf9); g.rotation.z = -.05 + (u.hot ? .02 : 0) * Math.sin(t * 60) + Math.sin(t * 45) * .09 * u.jolt; }, spend: k => { cut.forEach(q => { q.position.x = k < 1 ? (N1() - .5) * .3 * (1 - k) : 0; }); if (k >= 1){ draw(0); led.color.setHex(0x55555e); g.rotation.z = -.05; } }}; delete g.userData.q; return out;
+  draw(1); g.userData.q = 0; out.userData = {sh: 1.7, tick: t => { const u = out.userData; if (room && room.used) return; const n = Math.floor(t * (u.jolt > 0 ? 18 : 7)); if (n !== at){ at = n; draw(1); } u.jolt = Math.max(0, (u.jolt || 0) - .03);
+    const bad = u.jolt > .25 || t % 2.3 < .24 || t % 3.7 < .1, beat = Math.floor(t * 16); u.bad = bad && !still; if (bad ? beat !== u.beat : u.beat != null){ u.beat = bad ? beat : null; const w = u.jolt > .25 ? 1.5 : 1; cut.forEach(q => { q.position.x = bad ? (N1() - .5) * .17 * w : 0; }); } g.rotation.z = -.05 + (u.hot ? .02 : 0) * Math.sin(t * 60) + Math.sin(t * 45) * .09 * u.jolt; }, spend: k => { cut.forEach(q => { q.position.x = k < 1 ? (N1() - .5) * .3 * (1 - k) : 0; }); if (k >= 1){ draw(0); led.color.setHex(0x55555e); g.rotation.z = -.05; } }}; delete g.userData.q; return out;
 }
 function makeAnvil(){ // the painter's bench: four open paint pots, a brush, splashes on the wood
   const g = new T.Group(); stand(g, 0x9aa0a8, .9, .74); for (const [x, z] of [[-.3, -.18], [.3, -.18], [-.3, .18], [.3, .18]]) turned(g, WOOD2, [[0, 0], [.04, 0], [.03, .08], [.045, .16], [.035, .3], [0, .3]], x, .055, z);
@@ -5369,7 +5375,7 @@ function openRest(){
     const sp = relicSprite(room.gift); sp.position.set(0, 0.98, 0);  m.add(sp); room.giftSp = sp;
   } else if (kind === 'glitch'){
     const t = shopTile(ex, ez, taken), m = makeGlitch(); m.scale.setScalar(PS); m.position.copy(tpos(...t)); S.add(m); room.objs.push(m); room.npc = occupy(t[0], t[1], m, {glitch: true}); room.glitch = true;
-    room.spots = (coop ? [[0, 2], [2, 0], [-2, 0]] : [[0, 2], [2, 0]]).map(([a, b]) => shopTile(t[0] + a, t[1] + b, taken)).filter(Boolean); room.last = []; glOffer();
+    room.spots = (coop ? [[0, 2], [2, 0], [-2, 0]] : [[0, 2], [2, 0]]).map(([a, b]) => shopTile(t[0] + a, t[1] + b, taken)).filter(Boolean); glOffer();
   } else if (kind === 'dice' || kind === 'anvil'){
     const t = shopTile(ex, ez, taken), m = kind === 'dice' ? makeDice() : makeAnvil(); m.scale.setScalar(PS); m.position.copy(tpos(...t)); S.add(m); room.objs.push(m);
     room.npc = occupy(t[0], t[1], m, {[kind]: true}); room.rolls = 3;
@@ -5446,27 +5452,17 @@ function restAct(){
   }
   return false;
 }
-// the broken machine: two glitch cards, take one and it is over. Two players get three to share and take one each; whoever feeds it deals anew what is still lying there
+// the broken machine: two glitch cards, take one and it is over. Two players get three to share and take one each. What it deals stays as it is
 function glOffer(){
-  const old = room.peds.filter(p => !p.sold && !p.gone), at = old.length ? old.map(p => [p.x, p.z]) : room.spots, was = room.last, l = gshuffle(ITEMS.filter(t => t.k === 'g' && !(coop && t.id === 'windup') /* a round cannot be skipped for one of two */ && !heroes().some(h => withH(h, () => owned(t.id))))), out = l.filter(t => !was.includes(t.id)).concat(l.filter(t => was.includes(t.id))).slice(0, at.length); room.last = out.map(t => t.id);
-  old.forEach(p => { p.gone = p.tear = true; if (p.spit < 0){ p.out = 1; p.g.visible = false; } }); out.forEach((it, i) => { const p = addPed(at[i][0], at[i][1], it, 0); p.free = true; p.spit = (room.t > 0 ? -.4 : -1.1) - i * .2; }); // the old ones break up where they lie, the new ones are spat out
+  gshuffle(ITEMS.filter(t => t.k === 'g' && !(coop && t.id === 'windup') /* a round cannot be skipped for one of two */ && !heroes().some(h => withH(h, () => owned(t.id))))).slice(0, room.spots.length).forEach((it, i) => { const p = addPed(room.spots[i][0], room.spots[i][1], it, 0); p.free = true; p.spit = -1.1 - i * .2; });
 }
 const SPIT = .46, glMouth = v => v.copy(room.npc.g.position).setY(room.npc.g.position.y + 1.02 * PS);
 function stepSpit(p, dt){ // true while the card is not lying there to be taken
   const g = p.g, a = glMouth(new T.Vector3()), b = tpos(p.x, p.z);
-  if (p.gone){ if (!p.tear) return false; if (!g.visible && p.out >= 1) return true; // the picture of it tears, worse and worse, then it goes flat like a screen switched off
-    b.copy(p.at = p.at || g.position.clone()); if (!p.out){ glZone(b.clone().setY(b.y + .12), .75, .6, 1, .42); glZone(b.clone().setY(b.y + .2), .5, .35, 1, .34); sfx('tick'); } p.out = Math.min(1, (p.out || 0) + dt / .42); const k = p.out, c = Math.floor(k * 12), e = Math.max(0, (k - .7) / .3), q = still ? 0 : (c * 7 % 5 - 2) * .035 * (.4 + k);
-    g.position.set(b.x + q, b.y, b.z - q); g.visible = k < 1 && (still || e > 0 || c % 4 !== 2); g.scale.set(1 + e * .35, 1, Math.max(.001, 1 - e)); if (k >= 1) sfx('tok', .4); return true; }
-  if (p.spit == null) return false; const was = p.spit; p.spit += dt; if (p.spit < 0) return true;
+  if (p.gone || p.spit == null) return false; const was = p.spit; p.spit += dt; if (p.spit < 0) return true;
   if (was < 0){ g.visible = true; room.npc.g.userData.jolt = 1; sfx('dash'); glZone(a, .6, .5, 1, .4); }
   const k = Math.min(1, p.spit / SPIT); g.position.lerpVectors(a, b, k); g.position.y += Math.sin(k * Math.PI) * .95 * (1 - k * .3); g.rotation.set(0, (1 - k) * -7, still ? 0 : Math.sin(k * Math.PI) * .5); g.scale.setScalar(.25 + .75 * ease(Math.min(1, k * 1.4)));
   if (k >= 1){ p.spit = null; g.position.copy(b); g.rotation.set(0, 0, 0); g.scale.setScalar(1); sfx('tok', .7); shake(.04); } return true;
-}
-function glSpin(){ if (mine()){ room.npc.g.userData.jolt = 1; sfx('tick'); shake(.08); glZone(room.npc.g.position.clone().setY(room.npc.g.position.y + .6), .8, .8, 1, .5); } glOffer(); ui(); }
-function glFeed(id){
-  if (!room || !room.glitch || room.used || room.warp || !owned(id)) return; if (mineR().took || stuck(id)){ sfx('hurt'); nope('full'); return; }
-  const c = mine() && !peek && cards3.get(id); if (c){ fl3.updateMatrixWorld(true); c.to = fl3.worldToLocal(room.npc.g.position.clone().setY(room.npc.g.position.y + .7)); }
-  dropCard(id); sfx('land'); glSpin();
 }
 function takePed(p){
   if (p.free && mineR().took){ sfx('hurt'); nope(); return; } // one each
@@ -6198,7 +6194,8 @@ const isMet = k => DTEST || met.has(k) || (GTEST && k.startsWith('g_')), /* ?gli
 // the newest on top: version, day, headline, a few words from us, then the changes by subject
 // a headline that has come apart: the same words three times over, in rows that slip, red and blue beside them
 const GLT = t => `<span class="gtx" data-t="${t}">${t}</span>`;
-const VER = '1.7.8', PATCH = [
+const VER = '1.7.9', PATCH = [
+  {v: '1.7.9', d: '2027.01.03', h: $t("동료 옆에 서면 살립니다"), p: [$t("멀티에서 버튼을 누르지 않아도 동료를 살릴 수 있습니다. 쓰러진 동료 옆에서도 이제 공격할 수 있습니다.")], l: [[$t("멀티"), [$t("쓰러진 동료 옆에 2초 동안 있으면 살아납니다. Space를 꾹 누르지 않아도 됩니다."), $t("쓰러진 동료 옆에서 공격할 수 없던 문제를 고쳤습니다."), $t("공격하거나 맞으면 살리는 게이지가 처음으로 돌아갑니다.")]]]},
   {v: '1.7.8', d: '2027.01.02', h: $t("과부하 카드를 만날 기회가 늘었습니다"), p: [$t("과부하 카드가 없으면 상점에서 계속 만날 수 있습니다. 멀티의 초반 보스는 조금 약해졌습니다.")], l: [[$t("카드"), [$t("과부하 카드가 없으면 두 번째 상점부터 항상 한 장이 나옵니다."), $t("포식자: 3의 배수 라운드마다 → 얻은 때부터 3라운드마다 카드를 먹습니다."), $t("요술 모자: 3 / 2 / 1의 배수 라운드마다 → 얻은 때부터 3 / 2 / 1라운드마다 카드를 만듭니다."), $t("두 카드의 설명 옆에 남은 라운드가 나옵니다.")]], [$t("멀티"), [$t("보스 체력: 10라운드 약 -13%, 15라운드 약 -10%")]]]},
   {v: '1.7.7', d: '2027.01.02', h: $t("카드의 지금 효과를 바로 봅니다"), p: [$t("카드가 지금 얼마나 강한지 설명 바로 옆의 작은 괄호로 나옵니다. 보스의 체력바도 더 일찍 나옵니다.")], l: [[$t("카드"), [$t("판도라의 상자: 폭발 피해 6 + 공격력의 100% → 4 + 공격력의 100%"), $t("판도라의 상자의 괄호에 폭발 피해 전체가 나옵니다."), $t("쌓이는 카드의 지금 공격력이 아래 줄 대신 설명 옆의 괄호에 나옵니다.")]], [$t("보스"), [$t("대부분의 보스는 라운드가 시작할 때부터 체력바가 나옵니다.")]], [$t("고친 것"), [$t("보스와 싸우다 메인 화면으로 나가면 공격 표시가 남던 문제를 고쳤습니다.")]]]},
   {v: '1.7.6', d: '2027.01.02', h: $t("쌓이는 카드의 규칙이 바뀌었습니다"), p: [$t("카드를 강화해도 이미 쌓인 것은 그대로이고, 그다음부터 더 많이 쌓입니다. 사냥개의 호루라기는 능력이 바뀌었습니다.")], l: [[$t("카드"), [$t("사냥개의 호루라기: 남은 적이 3명 이하면 베기 피해 +3 / 5 / 7 (보스 제외) → 라운드마다 첫 번째 베기 피해 +5 / 7 / 9. 보스에게도 통합니다."), $t("플레이하면서 찾는 카드 중 공격력이 쌓이는 카드 2장: 강화하면 이미 쌓인 것까지 다시 계산 → 쌓일 때의 레벨만큼만 쌓입니다."), $t("어딘가 고장 난 것들도 조금 손봤습니다.")]]]},
@@ -6329,17 +6326,17 @@ function endCard(rec){
     ${coop ? shares() : ''}${fan()}
     <div class="bs"><button class="b0" id="again">${$t('다시 하기')}</button><button id="menu">${$t('처음으로')}</button><button id="share">${touchOnly ? $t('결과 공유') : $t('결과 복사')}</button></div></div>`;
 }
-// a fallen partner gets up with one heart after somebody next to them has held the key long enough
-const REV_T = 1.5, mate = h => heroes().find(o => o !== h), helping = h => { const o = mate(h); return !!o && !!o.st.down && !h.st.down && Math.max(Math.abs(h.st.x - o.st.x), Math.abs(h.st.z - o.st.z)) <= 1; };
+// a fallen partner gets up with one heart once somebody has been next to them long enough without a blow given or taken. No key for it: the one there is always attacks
+const REV_T = 2, mate = h => heroes().find(o => o !== h), helping = h => { const o = mate(h); return !!o && !!o.st.down && !h.st.down && Math.max(Math.abs(h.st.x - o.st.x), Math.abs(h.st.z - o.st.z)) <= 1; };
 function getUp(){ Object.assign(P, {down: 0, rev: 0, hp: 1, inv: 1.6, blink: 1.2}); sfx('clear'); fxHeart(pg.position.clone()); ripple(P.x, P.z); ui(); }
 function stepHelp(dt){
   if (!coop || game.state === 'over') return;
-  heroes().forEach(h => { const q = h.st, o = mate(h); if (!q.down) return; q.rev = o.st.hold && helping(o) && !(room && room.warp) ? (q.rev || 0) + dt : 0; if (q.rev >= REV_T) withH(h, getUp); });
+  heroes().forEach(h => { const q = h.st, o = mate(h); if (!q.down) return; q.rev = helping(o) && !(room && room.warp) ? (q.rev || 0) + dt : 0; if (q.rev >= REV_T) withH(h, getUp); });
 }
 const revM = [H1, H2].map(() => { const g = new T.Group(), a = new T.RingGeometry(.44, .56, 60); a.rotateX(-Math.PI / 2); const f = a.clone(); g.add(new T.Mesh(a, basic(0x1c1c1f, .16)), new T.Mesh(f, basic(0x2f6fdb))); g.children.forEach((m, i) => { m.renderOrder = 20 + i; m.material.depthTest = false; m.material.transparent = true; }); /* drawn after the fallen pawn, which would hide the far half of it */ const mk = new T.Mesh(markG, markM); mk.rotation.set(Math.PI, Math.PI / 4, 0); mk.scale.setScalar(1.7); g.add(mk); g.visible = false; S.add(g); return g; }); // the red mark over the stairs and the boss also hangs over whoever has fallen
 function drawHelp(){ [H1, H2].forEach((h, i) => { const g = revM[i], on = coop && !!h.st.down && game.state !== 'over'; g.visible = on; if (!on) return; g.position.copy(tpos(h.st.x, h.st.z, .012)); g.children[2].position.y = .85 + (calm ? 0 : Math.abs(Math.sin(clock * 2.6)) * .13); const n = Math.round(60 * Math.min(1, (h.st.rev || 0) / REV_T)); g.children[1].visible = n > 0; g.children[1].geometry.setDrawRange(0, n * 6); }); document.body.classList.toggle('down', coop && !!P.down && game.state !== 'over');
   const o = coop && mate(me()), el = $('help'), on = !!o && !!o.st.down && !me().st.down && game.state !== 'over' && !(room && room.warp); el.classList.toggle('on', on); if (!on) return; // over the fallen partner: how to get them up
-  const near = helping(me()), t = `${near ? '' : $t('옆으로 가서 ')}<kbd>${touchOnly ? $t('화면') : 'Space'}</kbd>${$t('꾹 눌러 살리기')}`, v = o.pg.position.clone(); if (el.h !== t) el.innerHTML = el.h = t; el.classList.toggle('far', !near); v.y += 1.75; v.project(cam); el.style.left = (v.x + 1) / 2 * VW + 'px'; el.style.top = (1 - v.y) / 2 * VH + 'px';
+  const near = helping(me()), t = near ? $t('공격을 멈추면 살립니다') : $t('옆에 서면 살립니다'), v = o.pg.position.clone(); if (el.h !== t) el.innerHTML = el.h = t; el.classList.toggle('far', !near); v.y += 1.75; v.project(cam); el.style.left = (v.x + 1) / 2 * VW + 'px'; el.style.top = (1 - v.y) / 2 * VH + 'px';
 }
 function over(){
   game.state = 'over'; document.body.classList.remove('low');
@@ -6527,9 +6524,9 @@ R.domElement.addEventListener('pointerdown', e => {
   e.preventDefault(); if (touch || game.paused || game.state === 'over') return;
   const hit = ray3.intersectObjects(tiles)[0], t = touch = {id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, tile: hit && hit.object.userData, card: !peek && game.state === 'rest' && tutCan('f') ? nearCard(e) : null, was: hoverId, pk: peek ? nearCard(e) || 1 : 0};
   if (t.pk && t.pk !== 1){ hideTip(); hoverId = t.pk; return; } // the partner's card: only read
-  const read = !tut && game.state !== 'rest' ? nearCard(e) : null, look = () => { if (read && touch === t && !t.moved) t.timer = setTimeout(() => { if (touch !== t || t.moved || game.paused) return; t.look = true; hoverId = read; }, net ? 90 : 250); }; // in a fight a finger held on a card reads it, a quick tap there is still a slash
+  const read = !tut && game.state !== 'rest' ? nearCard(e) : null, look = () => { if (read && touch === t && !t.moved) t.timer = setTimeout(() => { if (touch !== t || t.moved || game.paused) return; t.look = true; hoverId = read; }, 250); }; // in a fight a finger held on a card reads it, a quick tap there is still a slash
   hideTip(); if (t.card){ hoverId = t.card; t.timer = setTimeout(() => { if (touch !== t || t.moved || peek || game.state !== 'rest' || !tutCan('x')) return; t.hold = true; sellHold = {id: t.card, t: .22}; sfx('tick'); }, 220); }
-  else if (net) t.timer = setTimeout(() => { if (touch !== t || t.moved || game.paused || !helping(me())) return void look(); t.help = true; swingCmd(); }, 160); else look(); // a finger that stays put beside a fallen partner lifts them up; one that swipes still walks
+  else look();
 });
 let touch = null;
 function onTag(e){ // the label is small, so a finger beside it counts too, unless it is on a card
@@ -6564,10 +6561,10 @@ addEventListener('pointermove', e => {
   if (!touch || e.pointerId !== touch.id || touch.moved) return; const dx = e.clientX - touch.x, dy = e.clientY - touch.y, far = Math.hypot(dx, dy);
   if (touch.hold){ if (far > 70){ touch.moved = true; hideTip(); } return; }
   // a resting finger drifts a little, so letting go of a rescue takes a longer swipe
-  if (far < (touch.help ? 48 : 26)) return; clearTimeout(touch.timer); if (touch.help) endHold(); if (touch.card || touch.look) hideTip(); touch.moved = true; if (touch.card && machOn() && !peek && owned(touch.card)){ grabAt(touch.card, touch.x, touch.y, e.pointerId); grab.e = {clientX: e.clientX, clientY: e.clientY}; return grabUp(); } if (touch.pk) peekK = false; cmd('m', ...swipeDir(dx, dy));
+  if (far < 26) return; clearTimeout(touch.timer); if (touch.card || touch.look) hideTip(); touch.moved = true; if (touch.pk) peekK = false; cmd('m', ...swipeDir(dx, dy));
 });
 addEventListener('pointerup', e => {
-  if (!touch || e.pointerId !== touch.id) return; const t = touch; touch = null; clearTimeout(t.timer); if (t.pk){ if (t.pk !== 1 || t.moved) return; peekK = false; if (game.state === 'rest' && !t.help) return; } if (t.look) return void hideTip(); if (t.moved || t.help || game.paused) return;
+  if (!touch || e.pointerId !== touch.id) return; const t = touch; touch = null; clearTimeout(t.timer); if (t.pk){ if (t.pk !== 1 || t.moved) return; peekK = false; if (game.state === 'rest') return; } if (t.look) return void hideTip(); if (t.moved || game.paused) return;
   if (t.card){ hoverId = t.card; if (!t.hold && !peek && t.was === t.card) cmd('f', t.card); return; } // first tap reads the card, the next one changes its colour
   if (room && room.open && !tut) return void shutShop();
   if (t.was && game.state === 'rest') return; // that tap only put the card's text away
@@ -6584,7 +6581,6 @@ function runCmd(h, a){
   if (k === 'p'){ if (['wave', 'clear', 'rest'].includes(game.state)) setPause(!!x); return; }
   if (k === 'a'){ if (game.state === 'over'){ reset(); } return; }
   if (k === 'y'){ if (h === H1 && net) unsnap(x); return; }
-  if (k === 'h'){ h.st.hold = x ? 1 : 0; return; }
   if (game.paused || h.st.down) return;
   withH(h, () => {
     if (k === 'm' && dir) tryMove(x, z);
@@ -6592,21 +6588,18 @@ function runCmd(h, a){
     else if (k === 't' && dir){ if (a[3] && game.state === 'rest' && !restFree()) return; const was = swing; if (!P.anim && !busy(was) && game.state !== 'rest'){ P.fx = x; P.fz = z; } slash(); if (swing && swing !== was) swing.d = [x, z]; } // the blow keeps its own direction: a step taken meanwhile does not turn it
     else if (k === 'f' && owned(x)) flipCard(x);
     else if (k === 'x') sellCard(x);
-    else if (k === 'g' && owned(x)) glFeed(x);
     else if (k === 'u' && room && room.goods && !room.warp && Number.isInteger(x) && x >= 0 && x <= room.goods.length && near1(room.npc)) shopUse(x);
   });
 }
-// a swing beside the merchant buys what this player has picked. A key kept down goes on slashing in a fight, but in a rest room one press does one thing: getting a partner up must not also take a relic
+// a swing beside the merchant buys what this player has picked. A key kept down goes on slashing in a fight, but in a rest room one press does one thing
 let atkKey = '', atkT = 0; // the attack key that is held down. The keyboard's own repeat is not used: it starts late and stops as soon as another key is pressed
 addEventListener('keyup', e => { if (e.code === atkKey) atkKey = ''; }, true); addEventListener('blur', () => { atkKey = ''; });
 function stepAtk(){ // as long as it is held, the next blow follows as soon as the last one is over
   if (!atkKey || game.paused || fd || (tut && tut.tell) || !['wave', 'clear', 'rest'].includes(game.state)) return; const now = performance.now(), h = me();
   if (now < atkT || (h.swing && !(h.swing.wind <= 0)) || h.st.cd > (net ? Math.max(0, net.sent - net.tick) * TICK : 0)) return; atkT = now + (net ? 50 : 0); swingCmd(true);
 }
-let holding = false; const endHold = () => { if (holding){ holding = false; cmd('h', 0); } };
-addEventListener('keyup', e => { if (e.key === ' ') endHold(); }); for (const q of ['pointerup', 'pointercancel']) addEventListener(q, () => { if (!atkKey) endHold(); }); addEventListener('blur', endHold); // a click of the mouse meanwhile does not let go of the key
 const restFree = () => !!room && !(room.warp || room.off || room.open || room.troph || room.mercy || room.hl || room.quiz || room.cups || room.busy || (room.npc && near1(room.npc)) || room.peds.some(q => q.x === P.x && q.z === P.z)); // nothing here that a press would take, buy or start
-const swingCmd = rep => { const st = me().st, n = room && room.npc; if (rep && game.state === 'rest' && !(net && helping(me())) && !withH(me(), restFree)) return; if (room && room.off){ room.off = null; return; } if (net && helping(me())){ if (!holding){ holding = true; cmd('h', 1); } return; } if (net && game.state === 'rest' && n && n.merchant && !room.warp && Math.max(Math.abs(st.x - n.x), Math.abs(st.z - n.z)) === 1) cmd('u', room.sel); else { const d = aimDir(); if (d) cmd('t', ...d, rep ? 1 : 0); else cmd('s', rep ? 1 : 0); } };
+const swingCmd = rep => { const st = me().st, n = room && room.npc; if (rep && game.state === 'rest' && !withH(me(), restFree)) return; if (room && room.off){ room.off = null; return; } if (net && game.state === 'rest' && n && n.merchant && !room.warp && Math.max(Math.abs(st.x - n.x), Math.abs(st.z - n.z)) === 1) cmd('u', room.sel); else { const d = aimDir(); if (d) cmd('t', ...d, rep ? 1 : 0); else cmd('s', rep ? 1 : 0); } };
 
 /* ---------- online ---------- */
 // Both computers play the same game from the same numbers and only trade key presses, each one booked a few ticks ahead.
@@ -6654,7 +6647,7 @@ function takeSnap(){ const st = h => [h.st.x, h.st.z, h.st.fx, h.st.fz, h.st.hp,
 const plainOk = v => typeof v === 'string' ? /^[\w*:.\- ]*$/.test(v) : !v || typeof v !== 'object' || Object.entries(v).every(([k, q]) => plainOk(k) && plainOk(q));
 function unsnap(t){
   let s; try { s = JSON.parse(t); } catch(e) { return; } if (!plainOk(s) || !s.g || !Array.isArray(s.h) || !Array.isArray(s.k) || !Array.isArray(s.land) || s.land.length !== LAND.length) return;
-  setPause(false); closeRest(); clearFx(); clearCoins(); clearAllies(); clearFoes(); timers = []; clock = stopT = slowT = 0; holding = false; /* a key still down is reported again */ useH(H1); swing = null; H1.swing = H2.swing = null;
+  setPause(false); closeRest(); clearFx(); clearCoins(); clearAllies(); clearFoes(); timers = []; clock = stopT = slowT = 0; useH(H1); swing = null; H1.swing = H2.swing = null;
   for (const k of Object.keys(game)) delete game[k]; Object.assign(game, s.g); LAND.set(s.land); calcRG(); smoothLV(); calcHeights();
   [H1, H2].forEach((h, i) => { const [x, z, fx, fz, hp, max, down] = s.h[i]; h.kit.v = {...OWN(), ...s.k[i]}; h.kit.room = null; for (const k of Object.keys(h.st)) if (!Object.getOwnPropertyDescriptor(h.st, k).get && k[0] !== '_' && k !== 'hp' && k !== 'max') delete h.st[k]; Object.assign(h.st, {x, z, fx, fz, hp, max, down, face: 0, inv: 0, anim: null, cd: 0, dcd: 0, q: null, ward: 0, guard: 0, guards: 0, spin: 0, blink: 0, crown: 0, stay: 0, shellUp: false, purse: 0, load: 0, whole: true, hunt: 0, slid: 0, beats: 0, trod: 0, dawn: clock + 10, riposte: false, hoT: 0}); h.pg.position.copy(tpos(x, z)); h.xr.visible = true; });
   whiteM.color.setHex(0xffffff); grayM.color.setHex(0xb3b0a9); simH = H1; heroes().forEach(h => withH(h, recalc)); simS = s.rs | 0; $('ov').innerHTML = ''; $('ov').className = ''; openRest();
@@ -6737,7 +6730,7 @@ function pollPads(){
     cur.u = b(12) || ay < -0.6; cur.d = b(13) || ay > 0.6; cur.l = b(14) || ax < -0.6; cur.r = b(15) || ax > 0.6;
     cur.a = b(0); cur.c1 = b(2); cur.c2 = b(3); cur.c3 = b(1); cur.st = b(9);
     const hit = k => cur[k] && !prev[k];
-    padPrev[n] = cur; if (prev.a && !cur.a) endHold();
+    padPrev[n] = cur;
     if (!Object.keys(cur).some(hit)) return;
     au();
     if (fd) return void foundTap();
@@ -7178,7 +7171,7 @@ function sheetHTML(){
       if (n.sword) return box('swordstone', '#55565e', $t('바위에 꽂힌 검'), $t`뽑힐 확률 ${swordOdds()}%<br>뽑으면 이번 판 공격력 +1`, `<aside><span class="pr" style="color:var(--red);font-size:14px">${$t('체력 -1')}</span><kbd>${KEY}</kbd><small>${$t('당기기')}</small></aside>`);
       if (n.trade) return `<div class="body"><p class="bad">${$t`내놓을 카드: ${byId[room.give].name}${lev(room.give) > 1 && maxLv(room.gift.id) > 1 ? $t(' (레벨 유지)') : ''}`}</p>${cardBody(room.gift)}</div>${act($t('바꾸기'))}`;
       if (n.fountain) return box('fountain', '#e0393e', $t('회복의 샘'), $t`체력 ${SPRING} 회복`, act($t('마시기')));
-      if (n.glitch) return mineR().took ? '' : box('glitch', '#17171d', $t('고장 난 기계'), $t('카드를 끌어다 넣으면 다시 뽑습니다<br>어떤 카드든 1번입니다'), '');
+      if (n.glitch) return mineR().took ? '' : box('glitch', '#17171d', $t('고장 난 기계'), $t('카드 1장을 고를 수 있습니다'), '');
       if (n.dice) return box('dice', '#e0393e', $t('주사위 내기'), $t`4 이상이면 금화 ${pay(10)}<br>6이면 카드 1장도<br>남은 횟수 ${room.rolls}`, act($t('굴리기'), pay(6)));
       if (n.anvil) return `${pic(room.gift)}<div class="body"><h4>${room.gift.name}</h4><p>${$t`${symsOf(room.gift.id).map(q => symSVG(q)).join('')} → ${symSVG(topSym())} ${SYM[topSym()].n} ${aug.n[topSym()] + symW(room.gift.id)}장`}</p></div>${act($t('칠하기'), 10)}`;
       if (n.altar) return `${pic(room.gift)}<div class="body">${cardBody(room.gift)}<p class="bad">${$t`최대 체력 ${P.max} → ${P.max - 1}`}</p></div>${act($t('바치기'))}`;
@@ -7231,8 +7224,6 @@ function cardClick(e){ // true when the click was meant for a card
 }
 const letGo = () => { sellHold = null; };
 // the left button picks a card up: it follows the mouse and goes back to its place when let go. A short click still turns its colour
-const machOn = () => !!(room && room.glitch && !room.used && !room.warp && game.state === 'rest' && !mineR().took);
-function overMach(e){ if (!machOn() || peek) return false; const v = room.npc.g.position.clone().setY(room.npc.g.position.y + .5).project(cam); return Math.hypot((v.x + 1) / 2 * innerWidth - e.clientX, (1 - v.y) / 2 * innerHeight - e.clientY) < innerHeight * cam.zoom / (cam.top - cam.bottom) * .85; }
 let grab = null; const GRAB_T = 250, GRAB_Y = 5; // how long a press is still a click; how far a held card comes towards the eye, so nothing on the table or the board hides it
 function floorAt(e, y){ // where the mouse points on the table, in the floor's own measure
   mp.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); ray3.setFromCamera(mp, cam); const o = ray3.ray.origin, d = ray3.ray.direction, k = (y - o.y) / d.y;
@@ -7252,16 +7243,15 @@ function grabDrop(g){ // an upright window lays all cards in rows: there the pla
   if (!tall || peek || !owned(g.id)) return; const v = floorAt(g.e, FY), far = k => { const t = cards3.get(k)?.slot; return t ? Math.hypot(t[0] - v.x - g.dx, t[1] - v.z - g.dz) : 9; }, k = game.hand.slice().sort((a, b) => far(a) - far(b))[0];
   if (k && far(k) <= CW * cs) pileTo(pileOf(g.id), pileOrder.indexOf(pileOf(k)));
 }
-function grabAt(id, x, y, pid){ const c = cards3.get(id), at = {clientX: x, clientY: y}, v = floorAt(at, FY); grab = {id, x, y, pid, e: at, t: performance.now(), on: false, dx: c.o.position.x - v.x, dz: c.o.position.z - v.z}; }
+function grabAt(id, x, y){ const c = cards3.get(id), at = {clientX: x, clientY: y}, v = floorAt(at, FY); grab = {id, x, y, e: at, t: performance.now(), on: false, dx: c.o.position.x - v.x, dz: c.o.position.z - v.z}; }
 function grabUp(){ grab.on = true; hideTip(); sfx('tok', .4); R.domElement.style.cursor = 'grabbing'; }
-function grabEnd(turn){ const g = grab; if (!g) return; grab = null; R.domElement.style.cursor = ''; if (g.on){ if (turn && overMach(g.e) && owned(g.id)) cmd('g', g.id); else { if (turn) grabDrop(g); sfx('tok', .5); } } else if (turn && game.state === 'rest' && !peek && owned(g.id)) cmd('f', g.id); }
+function grabEnd(turn){ const g = grab; if (!g) return; grab = null; R.domElement.style.cursor = ''; if (g.on){ if (turn) grabDrop(g); sfx('tok', .5); } else if (turn && game.state === 'rest' && !peek && owned(g.id)) cmd('f', g.id); }
 function stepGrab(){
-  if (room && room.glitch) room.npc.g.userData.hot = !!(grab && grab.on && overMach(grab.e));
   if (!grab) return; const c = cards3.get(grab.id); if (!c || peek || game.paused || !owned(grab.id) || !['wave', 'clear', 'rest'].includes(game.state)) return grabEnd(false);
   if (!grab.on && performance.now() - grab.t > GRAB_T) grabUp();
 }
-addEventListener('pointermove', e => { if (!grab || (e.pointerType === 'touch' && grab.pid !== e.pointerId)) return; grab.e = {clientX: e.clientX, clientY: e.clientY}; if (!grab.on && Math.hypot(e.clientX - grab.x, e.clientY - grab.y) > 6) grabUp(); }, true);
-addEventListener('pointerup', e => { if ((e.pointerType !== 'touch' && !e.button) || (grab && grab.pid === e.pointerId)){ grabEnd(true); } }); for (const q of ['pointercancel', 'blur']) addEventListener(q, () => grabEnd(false));
+addEventListener('pointermove', e => { if (!grab || e.pointerType === 'touch') return; grab.e = {clientX: e.clientX, clientY: e.clientY}; if (!grab.on && Math.hypot(e.clientX - grab.x, e.clientY - grab.y) > 6) grabUp(); }, true);
+addEventListener('pointerup', e => { if (e.pointerType !== 'touch' && !e.button) grabEnd(true); }); for (const q of ['pointercancel', 'blur']) addEventListener(q, () => grabEnd(false));
 addEventListener('pointermove', cardTip);
 addEventListener('pointerup', letGo); addEventListener('pointercancel', letGo); addEventListener('blur', letGo);
 // without the floor (phones, portrait) the same actions live in a small menu
@@ -7778,7 +7768,7 @@ function glPost(real){
   const T0 = game.chaos > 0 ? CHAOS_T - game.chaos : 0, live = game.state === 'wave' || game.state === 'rest' || game.state === 'clear'; if (!live){ glP.full = 0; if (menu !== 'codex') glP.l.length = z.length = 0; }
   if (live && !still){
     for (const f of foes){ if (f.state === 'dead') continue; const u = f.g.userData; if (f.bk === 'chaos') z.push([gv.copy(f.g.position).setY(f.g.position.y + .86 * f.g.scale.y).clone(), .6, .65, u.bad ? .45 : u.mend ? .25 : 0]); else if (u.bad) z.push([f.g.position.clone().setY(f.g.position.y + .45), .4, .5, .35]); }
-    if (room && room.glitch && room.npc && !room.used){ const u = room.npc.g.userData; if (u.bad) z.push([room.npc.g.position.clone().setY(room.npc.g.position.y + .6), .6, .75, u.hot || u.jolt > .25 ? .7 : .3]); }
+    if (room && room.glitch && room.npc && !room.used){ const u = room.npc.g.userData; if (u.bad) z.push([room.npc.g.position.clone().setY(room.npc.g.position.y + .6), .6, .75, u.jolt > .25 ? .7 : .3]); }
     if (room && room.fork && room.fork.gl && room.fork.g.userData.born === 1) z.push([room.fork.g.position.clone(), .8, .5, room.fork.g.userData.tear || .5]);
     if (T0 && foes.some(f => f.boss)) for (const f of foes) if (f.boss && f.state !== 'dead'){ const k = Math.min(1, T0 / CHAOS_T); z.push([f.g.position.clone().setY(f.g.position.y + .6), .55 + .5 * k, .75 + .3 * k, .3 + .65 * k]); }
   }
