@@ -393,7 +393,7 @@ h4.nm{display:flex;align-items:center;gap:6px}h4.nm .sym{width:21px;height:21px;
 @media(max-width:440px){#aug,body.floor #aug{top:88px;right:12px;gap:15px;zoom:.9}}
 body{transition:opacity .22s}body.boot{opacity:0}
 #ov.title{z-index:2}#ov.title:has(.go){background:none}
-.dm{font-size:.88em;opacity:.68}.lo{font-size:.76em;font-weight:600;opacity:.62;letter-spacing:0}.hi{font-size:1.25em;font-weight:900}#ov p .hi,#ov p .who{color:var(--ink);font-weight:800}
+.dm{font-size:.88em;opacity:.68}.rn{font-size:.8em;opacity:.6;margin-left:1px}#sheet p .rn i,#shop p .rn i,#cmenu p .rn i{font-weight:500;color:inherit}.lo{font-size:.76em;font-weight:600;opacity:.62;letter-spacing:0}.hi{font-size:1.25em;font-weight:900}#ov p .hi,#ov p .who{color:var(--ink);font-weight:800}
 .chk{width:26px;height:26px;box-sizing:border-box;padding:0;border-radius:50%;font-size:18px;line-height:26px;text-align:center;letter-spacing:0;box-shadow:0 0 0 2.5px #fdfcf8}
 #guide{position:fixed;left:0;top:0;width:max-content;max-width:calc(var(--vw) * 94);z-index:12;display:none;pointer-events:none}#guide.on{display:block}body.paused #guide,body.paused #point,body.paused #spot{display:none}
 #spot{position:fixed;left:0;top:0;z-index:10;pointer-events:none;border-radius:26px;opacity:0;box-shadow:0 0 34px 300vmax rgba(24,21,18,.3);transition:opacity .35s}#spot.on{opacity:1}
@@ -684,7 +684,7 @@ const $en = {
   "모든 피해 ×$0배<br>{맞으면 라운드가 끝날 때까지 비활성화됩니다}": "All damage ×$0<br>{Getting hit disables it until the round ends}",
   "벨 때 $0 확률로 체력 1 회복": "$0 chance to heal 1 HP on a slash",
   "최대 체력 +$0<br>맞으면 가까운 적 4명에게 최대 체력 ×2배$1의 마법 피해": "Max HP +$0<br>When hit, deal your max HP ×2$1 as magic damage to the 4 nearest enemies",
-  "처치한 모든 적이 폭발해 $0 + 공격력의 100%$1의 마법 피해를 줍니다<br>모든 폭발 범위 +1칸": "Every enemy you defeat explodes for $0 + 100%$1 of your attack as magic damage<br>All explosions reach 1 tile further", "지금 폭발 피해 $0": "Explosion damage now $0",
+  "처치한 모든 적이 폭발해 $0 + 공격력의 100%$1의 마법 피해를 줍니다<br>모든 폭발 범위 +1칸": "Every enemy you defeat explodes for $0 + 100% of your attack$1 as magic damage<br>All explosions reach 1 tile further",
   "치명타 피해 2배 → $0배<br>치명타 확률 +$1": "Crit damage 2x → $0x<br>Crit chance +$1",
   "과부하": "Overload",
   "새 카드 15장이 나왔습니다": "15 new cards",
@@ -1579,10 +1579,7 @@ const $en = {
   "폰": "Pawn",
   "다음 베기에 발동": "Ready on your next slash",
   "$0칸 남음": "$0 tiles left",
-  "지금 공격력 +$0, 합계 $1": "Attack now +$0, total $1",
-  "지금 공격력 +$0": "Attack now +$0", "지금 공격력 ×$0배": "Attack now ×$0",
   "$0라운드 남음": "$0 rounds left",
-  "지금 공격력 +$0, $1명": "Attack now +$0, $1 kills",
   "탭": "Tap",
   "체력 <b>$0</b>": "HP <b>$0</b>",
   "항복한 폰의 도움, 보스 체력 80%로 시작": "Surrendered Pawn's help, boss starts at 80% HP",
@@ -3374,7 +3371,13 @@ function fxFlat(c, o = 1){ const m = fxPool.flat.pop() || new T.MeshBasicMateria
 function fxAdd(o, d, step, wait = 0){ o.visible = wait <= 0; S.add(o); fx.push({o, t: -wait, d, step}); step(0, o); return o; }
 function stepFx(dt){
   for (let i = fx.length - 1; i >= 0; i--){ const e = fx[i]; e.t += dt; if (e.t < 0) continue; e.o.visible = true; const k = Math.min(1, e.t / e.d); e.step(k, e.o); if (k < 1) continue;
-    fx.splice(i, 1); S.remove(e.o); const seen = new Set(); e.o.traverse(m => { const q = m.material; if (q && q.userData.fx && !seen.has(q)){ seen.add(q); fxPool[q.userData.fx].push(q); } }); }
+    fx.splice(i, 1); fxGone(e); }
+}
+function fxGone(e){ S.remove(e.o); const seen = new Set(); e.o.traverse(m => { const q = m.material; if (q && q.userData.fx && !seen.has(q)){ seen.add(q); fxPool[q.userData.fx].push(q); } }); }
+// a run that is left behind takes everything with it: the foes, the fallen, and what they were drawing. The mark of an attack waits for its foe to strike or die, so without this it stayed on the first screen
+function clearFoes(){
+  foes.forEach(f => { f.state = 'dead'; S.remove(f.g); if (f.ring) S.remove(f.ring, f.dot); }); foes = []; while (dying.length) S.remove(dying.pop().g);
+  while (fx.length) fxGone(fx.pop()); for (const l of [beams, flashes]) while (l.length) S.remove(l.pop().m);
 }
 const fxRingG = new T.RingGeometry(.84, 1, 56), discG = new T.CircleGeometry(1, 40), arcG = new T.RingGeometry(.42, .98, 40, 1, 0, 1.9); [fxRingG, discG, arcG].forEach(g => g.rotateX(-Math.PI / 2));
 function fxRing(p, color, r, d = .4, o = .8, wait = 0){ const m = new T.Mesh(fxRingG, fxFlat(color, o)); m.position.copy(p); m.renderOrder = 3; return fxAdd(m, d, k => { m.scale.setScalar(Math.max(.01, r * ease3(k))); m.material.opacity = o * (1 - k * k); }, wait); }
@@ -4612,7 +4615,7 @@ const VAL = {omen: [10, 9, 7], axe: [1.5, 1.75, 2], dagger: [2, 4, 6], scythe: [
   horn: [2, 4, 6], trident: [1, 2, 3], gaunt: [2, 3, 4], keg: [2, 3, 5], dheart: [7, 11, 15], bhorn: [6, 8, 10], glove: [1.5, 1.75, 2], tail: [3, 5, 7], horse: [4, 3, 2], crown: [6, 10, 15], aegis: [1, 2, 3], obol: [15, 15, 10], toll: [10, 5, 5], apple: [3, 5, 7], march: [2, 3, 5], lamp: [3], hat: [3, 2, 1], mirror: [1], seed: [3],
   sisy: [6, 8, 10], cerb: [2, 3, 4], leaf: [1, 2, 3], midas: [.15, .2, .25], scarab: [2, 3, 4], banner: [2, 2.5, 3], egg: [14], cornu: [5, 7, 10], chain: [.3, .4, .5], gale: [.1, .15, .2], plume: [.5, .75, 1], echo: [2], whet: [5, 4, 3], pick: [.1, .15, .2], sand: [.75, 1, 1.25], medusa: [1, 1.5, 2], boots: [1, 2, 3], anchor: [5, 7, 10],
   predator: [.2, .3, .4], candle: [5], phantom: [3], castle: [3, 5, 7], loner: [.1, .2, .3], wrath: [2, 3, 4], junk: [3, 4, 5], smith: [.5, .75, 1], hound: [5, 7, 9], arena: [2, 3, 4], lava: [2, 3, 5], frost: [1, 1.5, 2], tree: [3, 5, 8], fuse: [.2, .3, .4], martyr: [3, 2, 1],
-  windup: [.25], gluck: [1.5], gcount: [2], glevel: [3], gtwin: [1], gdouble: [2], gdel: [.1], gload: [1.5], gover: [1], gspeed: [1], glimit: [4], ring: [40], glass: [2.5], thor: [1.5], contract: [.1], curse: [2], mask: [1, 2, 3], pandora: [6], flip: [.2], janus: [2], atlas: [4, 5, 6], laden: [.5, .45, .4], frame: [.2, .3, .4], straw: [4, 5, 6], purse: [3, 5, 7], lens: [70, 55, 45], kaleido: [.1, .2, .3], flask: [1, 1.5, 2], drum: [3, 5, 8], squire: [15, 20, 25], slide: [4, 3, 2], album: [4, 6, 8], fullm: [4, 3, 2], dawn: [1.5, 1.75, 2], metro: [2, 3, 5], ember: [2, 4, 6], cauldron: [2, 3, 5], meteor: [5, 9, 14], shoe: [.1, .15, .25]};
+  windup: [.25], gluck: [1.5], gcount: [2], glevel: [3], gtwin: [1], gdouble: [2], gdel: [.1], gload: [1.5], gover: [1], gspeed: [1], glimit: [4], ring: [40], glass: [2.5], thor: [1.5], contract: [.1], curse: [2], mask: [1, 2, 3], pandora: [4], flip: [.2], janus: [2], atlas: [4, 5, 6], laden: [.5, .45, .4], frame: [.2, .3, .4], straw: [4, 5, 6], purse: [3, 5, 7], lens: [70, 55, 45], kaleido: [.1, .2, .3], flask: [1, 1.5, 2], drum: [3, 5, 8], squire: [15, 20, 25], slide: [4, 3, 2], album: [4, 6, 8], fullm: [4, 3, 2], dawn: [1.5, 1.75, 2], metro: [2, 3, 5], ember: [2, 4, 6], cauldron: [2, 3, 5], meteor: [5, 9, 14], shoe: [.1, .15, .25]};
 // the fourth level, which only the limit error opens
 const L4 = {omen: 5, predator: .5, castle: 9, loner: .4, wrath: 5, junk: 6, smith: 1.25, hound: 11, arena: 5, lava: 7, frost: 2.5, tree: 11, fuse: .5, martyr: 1, axe: 2.25, dagger: 8, scythe: .45, eye: .8, giant: 5, watch: .45, shell: 1, grail: 4, cup: .2, tooth: .8, dragon: 3.5, horn: 8, trident: 4, gaunt: 5, keg: 7, dheart: 20, bhorn: 12, glove: 2.25, tail: 9, horse: 1, crown: 20, aegis: 4, obol: 10, toll: 0, apple: 9, march: 7, hat: 1,
   sisy: 12, cerb: 5, leaf: 4, midas: .3, scarab: 5, banner: 3.5, cornu: 13, chain: .6, gale: .25, plume: 1.25, whet: 2, pick: .25, sand: 1.5, medusa: 2.5, boots: 4, anchor: 13, atlas: 7, laden: .35, frame: .5, straw: 7, purse: 9, lens: 35, kaleido: .4, flask: 2.5, drum: 11, squire: 30, slide: 1, album: 10, fullm: 1, dawn: 2.25, metro: 7, ember: 8, cauldron: 7, meteor: 20, shoe: .35, mask: 4};
@@ -4641,7 +4644,7 @@ const TXT = {
   gale: [pc, x => $t`처치하면 3초 동안 이동과 베기 속도 +${x}<br>최대 3번 중첩`], plume: [pc, x => $t`베기 속도 +${x}<br>{공격력 -1 (최소 1)}`], echo: x => $t`같은 적을 벨 때마다 그 적에게 베기 피해 +${x} (최대치 없음)`, whet: x => $t`${x}번째 베기마다 무조건 치명타`,
   pick: [pc, x => $t`벨 때 ${x} 확률로 금화 ${PICK}`], sand: x => $t`처치하면 모든 적이 ${x}초 멈춥니다 (7초에 1번)`, medusa: x => $t`맞으면 모든 적이 ${x}초 멈춥니다`, boots: x => $t`적에게 부딪히면 그 적을 1칸 밀어내고 피해 ${x} (보스 제외)`,
   windup: [v => +(v * 100).toFixed(1) + '%', x => $t`라운드를 ${x} 확률로 건너뜁니다 (보스 라운드 제외)`], anchor: x => $t`1초 멈춰 있다가 베면 베기 피해 +${x}`, ring: x => $t`지닌 금화 ${x}마다 공격력 +1 (최대치 없음)`, glass: x => $t`모든 피해 ×${x}배<br>{맞으면 라운드가 끝날 때까지 비활성화됩니다}`, contract: [pc, x => $t`벨 때 ${x} 확률로 체력 1 회복`],
-  curse: x => $t`최대 체력 +${x}<br>맞으면 가까운 적 4명에게 최대 체력 ×2배${live(spite() + (owned('curse') ? 0 : 2 * val('curse')))}의 마법 피해`, mask: x => $t`공격력 +${x}, 연속 처치마다 +1 더 (최대 +2)<br>{체력을 회복할 수 없습니다}`, pandora: x => $t`처치한 모든 적이 폭발해 ${x} + 공격력의 100%${live(Math.round(atkP()))}의 마법 피해를 줍니다<br>모든 폭발 범위 +1칸`, flip: [pc, x => $t`치명타 피해 2배 → ${JACK}배<br>치명타 확률 +${x}`],
+  curse: x => $t`최대 체력 +${x}<br>맞으면 가까운 적 4명에게 최대 체력 ×2배${live(spite() + (owned('curse') ? 0 : 2 * val('curse')))}의 마법 피해`, mask: x => $t`공격력 +${x}, 연속 처치마다 +1 더 (최대 +2)<br>{체력을 회복할 수 없습니다}`, pandora: x => $t`처치한 모든 적이 폭발해 ${x} + 공격력의 100%${live(VAL.pandora[0] + Math.round(atkP()) + pw())}의 마법 피해를 줍니다<br>모든 폭발 범위 +1칸`, flip: [pc, x => $t`치명타 피해 2배 → ${JACK}배<br>치명타 확률 +${x}`],
   gluck: x => $t`내 카드의 모든 확률 ×${x}배`, gcount: x => $t`적 1명을 처치하면 ${x}명으로 셉니다`, glevel: x => $t`라운드마다 무작위 카드 ${x}장이 1레벨 높게 작동합니다`, gtwin: () => $t('2색 카드의 무늬가 둘 다 적용됩니다'), gdouble: x => $t`과부하 카드를 ${x}장까지 가질 수 있습니다`,
   gover: () => $t('적을 처치하고 남은 피해가 가장 가까운 적에게 넘어갑니다'), glimit: x => $t`레벨이 있는 카드를 ${x}레벨까지 올릴 수 있습니다`,
   thor: () => $t`벤 적에게 공격력의 150%${live(thorHit(1.5))}의 마법 피해<br>주변 적 2명에게는 50%${live(thorHit(.5))}`,
@@ -6341,7 +6344,7 @@ function over(){
 function toTitle(){
   if (tut) tutEnd();
   netLeave(); clearAllies(); coop = hard = false; timers = []; game.paused = false; document.body.classList.remove('paused', 'low', 'down'); for (const h of [H1, H2]) Object.assign(h.st, {down: 0, rev: 0, hold: 0, lie: 0}); useH(H1);
-  clearGrave(); Object.assign(game, {prize: null, perk: {}, gold: 0}); clearTray(); closeShop(); clearCoins(); clearFx(); game.hand = []; game.maxBase = 5; recalc(); P.hp = P.max; setTerrain(true); foes.forEach(f => { S.remove(f.g); if (f.ring) S.remove(f.ring, f.dot); }); foes = [];
+  clearGrave(); Object.assign(game, {prize: null, perk: {}, gold: 0}); clearTray(); closeShop(); clearCoins(); clearFx(); game.hand = []; game.maxBase = 5; recalc(); P.hp = P.max; setTerrain(true); clearFoes();
   Object.assign(P, {x: 5, z: 6, fx: 0, fz: -1, face: Math.PI}); pg.position.copy(tpos(5, 6)); pg.visible = true; P.dead = false; H2.pg.visible = H2.blob.visible = false; H2.st.x = H2.st.z = -9;
   $('ff')?.remove(); game.ff = 0; game.state = 'title'; title();
 }
@@ -6371,12 +6374,12 @@ function reset(){
   runDone(); game.counted = false;
   // nothing of an earlier run may linger, online both sides must start from the very same board
   if (!net){ coop = false; hard = hardPref && hardOpen(); }
-  timers = []; clock = stopT = slowT = 0; while (dying.length) S.remove(dying.pop().g); clearAllies(); useH(H1); swing = null; H1.swing = H2.swing = null; $('nets').textContent = '';
+  timers = []; clock = stopT = slowT = 0; clearAllies(); useH(H1); swing = null; H1.swing = H2.swing = null; $('nets').textContent = '';
   for (const h of [H1, H2]) for (const k of Object.keys(h.st)) if (!Object.getOwnPropertyDescriptor(h.st, k).get && k[0] !== '_' && k !== 'hp' && k !== 'max') delete h.st[k];
   simH = H1; Object.assign(H1.st, {x: 5, z: 6, face: Math.PI}); Object.assign(H2.st, {x: -9, z: -9, fx: 0, fz: 1, face: 0});
   menu = ''; clearTray(); clearGrave(); game.prize = null; closeShop(); clearCoins(); setTerrain(true);
   setDecor(false); document.body.classList.remove('t'); setTheme(0);
-  foes.forEach(f => { S.remove(f.g); if (f.ring) S.remove(f.ring, f.dot); }); foes = [];
+  clearFoes();
   for (const h of [H1, H2]){ for (const k in h.kit.U) h.kit.U[k] = 0; h.kit.v = OWN(); h.kit.room = null; }
   cls = 0; sword.scale.set(1, 1, 1); H2.sword.scale.set(1, 1, 1);
   Object.assign(DK, {deck: [], hand: [], disc: [], t: 0, size: 3, rate: 1});
@@ -6634,7 +6637,7 @@ function takeSnap(){ const st = h => [h.st.x, h.st.z, h.st.fx, h.st.fz, h.st.hp,
 const plainOk = v => typeof v === 'string' ? /^[\w*:.\- ]*$/.test(v) : !v || typeof v !== 'object' || Object.entries(v).every(([k, q]) => plainOk(k) && plainOk(q));
 function unsnap(t){
   let s; try { s = JSON.parse(t); } catch(e) { return; } if (!plainOk(s) || !s.g || !Array.isArray(s.h) || !Array.isArray(s.k) || !Array.isArray(s.land) || s.land.length !== LAND.length) return;
-  setPause(false); closeRest(); clearFx(); clearCoins(); while (dying.length) S.remove(dying.pop().g); clearAllies(); foes.forEach(f => { S.remove(f.g); if (f.ring) S.remove(f.ring, f.dot); }); foes = []; timers = []; clock = stopT = slowT = 0; holding = false; /* a key still down is reported again */ useH(H1); swing = null; H1.swing = H2.swing = null;
+  setPause(false); closeRest(); clearFx(); clearCoins(); clearAllies(); clearFoes(); timers = []; clock = stopT = slowT = 0; holding = false; /* a key still down is reported again */ useH(H1); swing = null; H1.swing = H2.swing = null;
   for (const k of Object.keys(game)) delete game[k]; Object.assign(game, s.g); LAND.set(s.land); calcRG(); smoothLV(); calcHeights();
   [H1, H2].forEach((h, i) => { const [x, z, fx, fz, hp, max, down] = s.h[i]; h.kit.v = {...OWN(), ...s.k[i]}; h.kit.room = null; for (const k of Object.keys(h.st)) if (!Object.getOwnPropertyDescriptor(h.st, k).get && k[0] !== '_' && k !== 'hp' && k !== 'max') delete h.st[k]; Object.assign(h.st, {x, z, fx, fz, hp, max, down, face: 0, inv: 0, anim: null, cd: 0, dcd: 0, q: null, ward: 0, guard: 0, guards: 0, spin: 0, blink: 0, crown: 0, stay: 0, shellUp: false, purse: 0, load: 0, whole: true, hunt: 0, slid: 0, beats: 0, trod: 0, dawn: clock + 10, riposte: false, hoT: 0}); h.pg.position.copy(tpos(x, z)); h.xr.visible = true; });
   whiteM.color.setHex(0xffffff); grayM.color.setHex(0xb3b0a9); simH = H1; heroes().forEach(h => withH(h, recalc)); simS = s.rs | 0; $('ov').innerHTML = ''; $('ov').className = ''; openRest();
@@ -7047,17 +7050,18 @@ function cardUnder(e){
   const h = ray3.intersectObjects([...cards3.values()].map(c => c.f)).map(q => q.object.userData.it.id).sort((a, b) => cards3.get(b).ord - cards3.get(a).ord); return h[0] || null;
 }
 const tierOf = n => n >= 6 ? 3 : n >= 4 ? 2 : n >= 2 ? 1 : 0;
-const num = t => num1(t.replace(/([+×-]?)⟦([^⟧]*)⟧(배|장|초|명|번째|번|칸)?/g, '⟦$1$2$3⟧')).replace(/⟦/g, '<b class="gn">').replace(/⟧/g, '</b>'), num1 = t => t.replace(/\((?:피해 [^)]*|[^)]* damage)\)/g, '<data class="dm">$&</data>').replace(/[+×-]?\d+(\.\d+)?(%|배|칸|장|초|명|개|번째|번|연속|(?:st|nd|rd|th|s|x)(?![a-z]))?/g, '<i>$&</i>').replace(/\{([^}]*)\}/g, '<strong class="bad">$1</strong>').replace(/남은 (횟수|기회)|Tries left/g, m => lo(m));
+const num = t => num1(t.replace(/([+×-]?)⟦([^⟧]*)⟧(배|장|초|명|번째|번|칸)?/g, '⟦$1$2$3⟧')).replace(/⟦/g, '<b class="gn">').replace(/⟧/g, '</b>'), num1 = t => t.replace(/\((?:피해 [^)]*|[^)]* damage)\)/g, '<data class="dm">$&</data>').replace(/\(\d+\)/g, '<data class="rn">$&</data>').replace(/[+×-]?\d+(\.\d+)?(%|배|칸|장|초|명|개|번째|번|연속|(?:st|nd|rd|th|s|x)(?![a-z]))?/g, '<i>$&</i>').replace(/\{([^}]*)\}/g, '<strong class="bad">$1</strong>').replace(/남은 (횟수|기회)|Tries left/g, m => lo(m));
 // a card only says which colour it is; what the colours do is in the list on the right
 const suitLines = id => symsOf(id).map(s => symSVG(s, owned(id) && symOf(id) !== s ? 'dim' : '')).join('');
 // the level shows in the name alone: silver at 2, gold at 3
 const magicNote = d => /마법|magic/i.test(d) ? `<p class="now" style="font-size:11.5px;color:#918d85">${$t('마법 피해는 기본 공격을 제외한 모든 피해입니다')}</p>` : ''; // under whatever speaks of magic
 const overNote = it => `<p class="bad" style="color:var(--red);font-weight:700">${it && !owned(it.id) && !hotFull() && !fits(it) ? $t('빈 카드 칸 2개가 필요합니다') : $t('카드 칸 2개를 차지합니다')}</p><p class="now" style="font-size:11.5px;color:#918d85">${it && hotFull() && !owned(it.id) ? $t('지금 가진 과부하 카드를 팔아야 살 수 있습니다') : owned('gdouble') ? $t('과부하 카드는 2장까지 보유할 수 있습니다') : $t('과부하 카드는 하나만 보유할 수 있습니다')}</p>`;
-const NOW = {predator: () => $t`지금 공격력 ×${ateHit()}배`, omen: () => $t`지금 공격력 ×${omenHit()}배`, candle: () => $t`지금 공격력 +${game.wax || 0}`, castle: () => $t`지금 공격력 +${pileHit()}`, loner: () => $t`지금 공격력 ×${loneHit()}배`, junk: () => $t`지금 공격력 +${junkHit()}`, smith: () => $t`지금 공격력 +${smithHit()}`, martyr: () => $t`지금 공격력 +${lostHit()}`, pandora: () => $t`지금 폭발 피해 ${Math.round(pandoraHit() + pw())}`, ring: () => $t`지금 공격력 +${ringHit()}`, march: () => (P.trod || 0) >= MARCH ? $t('다음 베기에 발동') : $t`${MARCH - (P.trod || 0)}칸 남음`, lens: () => $t`지금 공격력 +${lensHit()}, 합계 ${game.hand.reduce((n, id) => n + sellOf(id), 0)}`, kaleido: () => $t`지금 공격력 ×${kaleHit()}배`, flask: () => $t`지금 공격력 +${sipHit()}`, fullm: () => $t`지금 공격력 +${moonHit()}`, seed: () => $t`${SPROUT - (game.sprout || 0)}라운드 남음`, frame: () => $t`지금 공격력 ×${frameHit()}배`, straw: () => $t`지금 공격력 +${strawHit()}, ${game.straw || 0}명`}; // where a growing card stands
+const NOW = {predator: () => `×${ateHit()}`, omen: () => `×${omenHit()}`, candle: () => `+${game.wax || 0}`, castle: () => `+${pileHit()}`, loner: () => `×${loneHit()}`, junk: () => `+${junkHit()}`, smith: () => `+${smithHit()}`, martyr: () => `+${lostHit()}`, ring: () => `+${ringHit()}`, march: () => (P.trod || 0) >= MARCH ? $t('다음 베기에 발동') : $t`${MARCH - (P.trod || 0)}칸 남음`, lens: () => `+${lensHit()}`, kaleido: () => `×${kaleHit()}`, flask: () => `+${sipHit()}`, fullm: () => `+${moonHit()}`, seed: () => $t`${SPROUT - (game.sprout || 0)}라운드 남음`, frame: () => `×${frameHit()}`, straw: () => `+${strawHit()}`}, // where a growing card stands, small and pale behind what it says: after the first line, the predator's after the second
+  nowIn = (id, t, on = owned(id)) => { if (!NOW[id] || !on) return t; const q = `<data class="rn">(${NOW[id]()})</data>`, i = id === 'predator' ? -1 : t.indexOf('<br>'); return i < 0 ? t + q : t.slice(0, i) + q + t.slice(i); };
 const eff = (id, up) => owned(id) ? !up && U[id] || lev(id) : 0; // the level it works at; about to go up, the level it really has
 // the phantom's mask in hand reads as the very card it is this round; only the small line at the end gives it away
-const guiseBody = g => { const l = val('phantom'), t = textOf1(g, l); return `<h4 class="nm"><span class="l${l}">${g.name}</span>${suitLines('phantom')}</h4><p>${num(t)}</p>${magicNote(t)}${NOW[g.id] ? `<p class="now">${num(NOW[g.id]())}</p>` : ''}<p class="now" style="font-size:11.5px;color:#918d85">${$t('이 카드는 괴도의 가면입니다')}</p>`; };
-const cardBody = (it, up, lv = 1) => it.id === 'phantom' && !fd && owned('phantom') && game.guise ? guiseBody(byId[game.guise]) : `<h4 class="nm"><span class="l${it === MEND ? 1 : (eff(it.id, up) || (lv > 1 ? lv : 0)) + (up ? 1 : 0)}"${it.k === 'r' ? ` style="color:${HOT}"` : it.k === 'g' ? ` style="color:${GLI}"` : ''}>${it.name}</span>${it === MEND || fd ? '' : suitLines(it.id)}</h4><p>${num(it === MEND ? it.d : textOf(it, eff(it.id, up) || lv, up))}</p>${it === MEND ? '' : magicNote(textOf(it, 1))}${it.k === 'r' ? overNote(it) : ''}${it.k === 'g' ? `<p class="now" style="color:${GLI};font-weight:700">${$t('카드 칸을 차지하지 않습니다')}</p><p class="now" style="font-size:11.5px;color:#918d85">${stuck(it.id) ? $t('과부하 카드가 2장이면 팔 수 없습니다') : ''}</p>` : ''}${NOW[it.id] && owned(it.id) ? `<p class="now">${num(NOW[it.id]())}</p>` : ''}`, offer = (it, lv) => cardBody(it, it !== MEND && canUp(it.id), lv);
+const guiseBody = g => { const l = val('phantom'), t = textOf1(g, l); return `<h4 class="nm"><span class="l${l}">${g.name}</span>${suitLines('phantom')}</h4><p>${nowIn(g.id, num(t), true)}</p>${magicNote(t)}<p class="now" style="font-size:11.5px;color:#918d85">${$t('이 카드는 괴도의 가면입니다')}</p>`; };
+const cardBody = (it, up, lv = 1) => it.id === 'phantom' && !fd && owned('phantom') && game.guise ? guiseBody(byId[game.guise]) : `<h4 class="nm"><span class="l${it === MEND ? 1 : (eff(it.id, up) || (lv > 1 ? lv : 0)) + (up ? 1 : 0)}"${it.k === 'r' ? ` style="color:${HOT}"` : it.k === 'g' ? ` style="color:${GLI}"` : ''}>${it.name}</span>${it === MEND || fd ? '' : suitLines(it.id)}</h4><p>${nowIn(it.id, num(it === MEND ? it.d : textOf(it, eff(it.id, up) || lv, up)))}</p>${it === MEND ? '' : magicNote(textOf(it, 1))}${it.k === 'r' ? overNote(it) : ''}${it.k === 'g' ? `<p class="now" style="color:${GLI};font-weight:700">${$t('카드 칸을 차지하지 않습니다')}</p><p class="now" style="font-size:11.5px;color:#918d85">${stuck(it.id) ? $t('과부하 카드가 2장이면 팔 수 없습니다') : ''}</p>` : ''}`, offer = (it, lv) => cardBody(it, it !== MEND && canUp(it.id), lv);
 const KEY = touchOnly ? $t('탭') : 'Space', price = n => `<span class="pr">${iconSVG('coin')}${n}</span>`;
 const act = (label, n) => `<aside>${n != null ? price(n) : ''}<kbd>${KEY}</kbd><small>${label}</small></aside>`;
 // portraits for the book: every boss and every trophy as it stands on the board
