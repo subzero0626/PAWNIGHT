@@ -849,7 +849,7 @@ const $en = {
   "토르의 망치": "Thor's Hammer",
   "벤 적에게 공격력의 150%$0의 마법 피해<br>주변 적 2명에게는 50%$1": "Slashes deal 150%$0 of your attack as magic damage<br>50%$1 to 2 nearby enemies",
   "속도 오류": "Speed Error",
-  "베기 속도 +40~80%<br>라운드마다 바뀝니다": "Slash speed +40~80%<br>Changes every round", "지금 베기 속도 +$0%": "Slash speed now +$0%",
+  "베기 속도 +$0%<br>라운드마다 바뀝니다": "Slash speed +$0%<br>Changes every round",
   "망령의 베일": "Wraith's Veil",
   "적과 돌기둥을 통과합니다<br>바라보고 한 번 더 걸으면 통과합니다": "Walk through enemies and pillars<br>Face one and step again to pass through",
   "용살자의 창": "Dragonslayer's Lance",
@@ -4645,7 +4645,7 @@ const TXT = {
   gluck: x => $t`내 카드의 모든 확률 ×${x}배`, gcount: x => $t`적 1명을 처치하면 ${x}명으로 셉니다`, glevel: x => $t`라운드마다 무작위 카드 ${x}장이 1레벨 높게 작동합니다`, gtwin: () => $t('2색 카드의 무늬가 둘 다 적용됩니다'), gdouble: x => $t`과부하 카드를 ${x}장까지 가질 수 있습니다`,
   gover: () => $t('적을 처치하고 남은 피해가 가장 가까운 적에게 넘어갑니다'), glimit: x => $t`레벨이 있는 카드를 ${x}레벨까지 올릴 수 있습니다`,
   thor: () => $t`벤 적에게 공격력의 150%${live(thorHit(1.5))}의 마법 피해<br>주변 적 2명에게는 50%${live(thorHit(.5))}`,
-  gspeed: () => $t('베기 속도 +40~80%<br>라운드마다 바뀝니다'),
+  gspeed: () => $t`베기 속도 +${owned('gspeed') && game.haste && game.state !== 'title' ? Math.round(game.haste * 100) : '40~80'}%<br>라운드마다 바뀝니다`, // once it runs, the number it has drawn
   gdel: [pc, x => $t`벨 때 ${x} 확률로 적을 삭제 (보스 제외)`], gload: x => $t`적이 나온 뒤 ${x}초 동안 멈춥니다`,
   omen: x => $t`상점에서 새 물건을 ${x}번 볼 때마다 공격력 +0.2배`,
   predator: x => $t`3라운드마다 무작위 카드 1장을 먹습니다<br>먹을 때마다 공격력 +${x}배`, candle: x => $t`공격력 +${x}<br>{라운드를 넘길 때마다 1씩 줄고 0이 되면 사라집니다}`, phantom: x => $t`라운드마다 내게 없는 카드 1장으로 변합니다 (${x}레벨)`,
@@ -4901,7 +4901,7 @@ function stepGauge(real){
 }
 const ofN = (n, m) => `<span class="ct">${n}<small>/${m}</small></span>`;
 function augNews(was){ if (mine()) aug.t.forEach((t, s) => { if (t > was[s]){ augUp[s] = performance.now(); sfx('tick'); } }); }
-function dropCard(id){ if (id === 'seed') game.sprout = 0; if (id === 'predator') game.ate = 0; if (id === 'omen') game.omen = game.gazed = 0; if (id === 'phantom') game.guise = ''; if (id === 'castle') game.pile = 0; delete game.lvs[id]; game.hand = game.hand.filter(k => k !== id); recalc(); ui(); }
+function dropCard(id){ if (id === 'seed') game.sprout = 0; if (id === 'predator') game.ate = 0; if (id === 'omen') game.omen = game.gazed = 0; if (id === 'phantom') game.guise = ''; if (id === 'castle') game.pile = 0; if (id === 'gspeed') game.haste = 0; delete game.lvs[id]; game.hand = game.hand.filter(k => k !== id); recalc(); ui(); }
 function flipCard(id){
   if (game.state !== 'rest' || symsOf(id).length < 2) return false;
   const was = aug.t.slice(); game.face[id] = (game.face[id] || 0) ? 0 : 1; game.hand = [id].concat(game.hand.filter(k => k !== id)); const c = mine() && !peek && cards3.get(id); if (c) c.spin = 1;
@@ -7053,7 +7053,7 @@ const suitLines = id => symsOf(id).map(s => symSVG(s, owned(id) && symOf(id) !==
 // the level shows in the name alone: silver at 2, gold at 3
 const magicNote = d => /마법|magic/i.test(d) ? `<p class="now" style="font-size:11.5px;color:#918d85">${$t('마법 피해는 기본 공격을 제외한 모든 피해입니다')}</p>` : ''; // under whatever speaks of magic
 const overNote = it => `<p class="bad" style="color:var(--red);font-weight:700">${it && !owned(it.id) && !hotFull() && !fits(it) ? $t('빈 카드 칸 2개가 필요합니다') : $t('카드 칸 2개를 차지합니다')}</p><p class="now" style="font-size:11.5px;color:#918d85">${it && hotFull() && !owned(it.id) ? $t('지금 가진 과부하 카드를 팔아야 살 수 있습니다') : owned('gdouble') ? $t('과부하 카드는 2장까지 보유할 수 있습니다') : $t('과부하 카드는 하나만 보유할 수 있습니다')}</p>`;
-const NOW = {gspeed: () => game.haste ? $t`지금 베기 속도 +${Math.round(game.haste * 100)}%` : '', predator: () => $t`지금 공격력 ×${ateHit()}배`, omen: () => $t`지금 공격력 ×${omenHit()}배`, candle: () => $t`지금 공격력 +${game.wax || 0}`, castle: () => $t`지금 공격력 +${pileHit()}`, loner: () => $t`지금 공격력 ×${loneHit()}배`, junk: () => $t`지금 공격력 +${junkHit()}`, smith: () => $t`지금 공격력 +${smithHit()}`, martyr: () => $t`지금 공격력 +${lostHit()}`, pandora: () => $t`지금 폭발 피해 ${Math.round(pandoraHit() + pw())}`, ring: () => $t`지금 공격력 +${ringHit()}`, march: () => (P.trod || 0) >= MARCH ? $t('다음 베기에 발동') : $t`${MARCH - (P.trod || 0)}칸 남음`, lens: () => $t`지금 공격력 +${lensHit()}, 합계 ${game.hand.reduce((n, id) => n + sellOf(id), 0)}`, kaleido: () => $t`지금 공격력 ×${kaleHit()}배`, flask: () => $t`지금 공격력 +${sipHit()}`, fullm: () => $t`지금 공격력 +${moonHit()}`, seed: () => $t`${SPROUT - (game.sprout || 0)}라운드 남음`, frame: () => $t`지금 공격력 ×${frameHit()}배`, straw: () => $t`지금 공격력 +${strawHit()}, ${game.straw || 0}명`}; // where a growing card stands
+const NOW = {predator: () => $t`지금 공격력 ×${ateHit()}배`, omen: () => $t`지금 공격력 ×${omenHit()}배`, candle: () => $t`지금 공격력 +${game.wax || 0}`, castle: () => $t`지금 공격력 +${pileHit()}`, loner: () => $t`지금 공격력 ×${loneHit()}배`, junk: () => $t`지금 공격력 +${junkHit()}`, smith: () => $t`지금 공격력 +${smithHit()}`, martyr: () => $t`지금 공격력 +${lostHit()}`, pandora: () => $t`지금 폭발 피해 ${Math.round(pandoraHit() + pw())}`, ring: () => $t`지금 공격력 +${ringHit()}`, march: () => (P.trod || 0) >= MARCH ? $t('다음 베기에 발동') : $t`${MARCH - (P.trod || 0)}칸 남음`, lens: () => $t`지금 공격력 +${lensHit()}, 합계 ${game.hand.reduce((n, id) => n + sellOf(id), 0)}`, kaleido: () => $t`지금 공격력 ×${kaleHit()}배`, flask: () => $t`지금 공격력 +${sipHit()}`, fullm: () => $t`지금 공격력 +${moonHit()}`, seed: () => $t`${SPROUT - (game.sprout || 0)}라운드 남음`, frame: () => $t`지금 공격력 ×${frameHit()}배`, straw: () => $t`지금 공격력 +${strawHit()}, ${game.straw || 0}명`}; // where a growing card stands
 const eff = (id, up) => owned(id) ? !up && U[id] || lev(id) : 0; // the level it works at; about to go up, the level it really has
 // the phantom's mask in hand reads as the very card it is this round; only the small line at the end gives it away
 const guiseBody = g => { const l = val('phantom'), t = textOf1(g, l); return `<h4 class="nm"><span class="l${l}">${g.name}</span>${suitLines('phantom')}</h4><p>${num(t)}</p>${magicNote(t)}${NOW[g.id] ? `<p class="now">${num(NOW[g.id]())}</p>` : ''}<p class="now" style="font-size:11.5px;color:#918d85">${$t('이 카드는 괴도의 가면입니다')}</p>`; };
