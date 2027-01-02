@@ -829,6 +829,12 @@ const $en = {
   "쓰러진 동료를 살리는 게이지가 폰에 가려 절반만 보이던 문제를 고쳤습니다.": "Fixed the gauge for helping a partner up being half hidden behind the pawn.",
   "Space를 누른 채 마우스를 클릭하면 살리기가 처음부터 다시 시작되던 문제를 고쳤습니다.": "Fixed a mouse click restarting the help while Space was held down.",
   "일부 카드의 설명을 알아보기 쉽게 고쳤습니다.": "The text of some cards is easier to understand.",
+  "맞으면서도 동료를 살립니다": "Help your partner up, even under fire",
+  "동료를 살리는 중에 맞아도 게이지가 끊기지 않습니다. 카드 두 장의 수치도 낮췄습니다.": "A hit no longer stops you from helping your partner up. Two cards are a little weaker.",
+  "동료를 살리는 중에 맞으면 게이지가 0으로 돌아감 → 끊기지 않고 계속 참": "Being hit while helping a partner up: gauge back to 0 → it keeps filling",
+  "악마의 계약서: 벨 때 15% 확률로 체력 1 회복 → 10%": "Devil's Contract: 15% chance to heal 1 on a slash → 10%",
+  "난쟁이 왕의 반지: 금화 30마다 공격력 +1 → 금화 40마다": "Dwarf King's Ring: attack +1 for every 30 gold → every 40 gold",
+  "망령의 베일로 지나갈 때 몸이 투명해지지 않습니다.": "Your pawn no longer turns see-through while passing with Wraith's Veil.",
   "망령의 베일": "Wraith's Veil",
   "적과 돌기둥을 통과합니다<br>바라보고 한 번 더 걸으면 통과합니다": "Walk through enemies and pillars<br>Face one and step again to pass through",
   "용살자의 창": "Dragonslayer's Lance",
@@ -3212,7 +3218,7 @@ function tryMove(dx, dz){
     if (far < 2 || !free(P.x + dx * far, P.z + dz * far)){ P.bump = 1; return; }
   }
   const tx = P.x + dx * far, tz = P.z + dz * far, from = tpos(P.x, P.z), ox = P.x, oz = P.z; P.x = tx; P.z = tz; leave(ox, oz, tx, tz); if (U.march && game.state === 'wave' && (P.trod = (P.trod || 0) + 1) === MARCH) ripple(tx, tz);
-  animate(P, from, tpos(tx, tz), (.14 + .08 * far) / ((swift() + (game.perk.spur ? .25 : 0)) * (U.atlas ? 1 - val('laden', U.atlas) : 1)), far > 1 ? 0.06 : 0.26, () => { land(P); if (P.q){ const q = P.q; P.q = null; tryMove(...q); } }); P.anim.ghost = far > 1; if (far > 1) sfx('dash');
+  animate(P, from, tpos(tx, tz), (.14 + .08 * far) / ((swift() + (game.perk.spur ? .25 : 0)) * (U.atlas ? 1 - val('laden', U.atlas) : 1)), far > 1 ? 0.06 : 0.26, () => { land(P); if (P.q){ const q = P.q; P.q = null; tryMove(...q); } }); if (far > 1) sfx('dash');
 }
 function slashTiles(){
   const {x, z, fx, fz} = P, px = -fz, pz = fx, t = [[x + fx, z + fz], [x + fx + px, z + fz + pz], [x + fx - px, z + fz - pz]];
@@ -3687,10 +3693,10 @@ function damage(f, from, amt = 1, why){
   if (f.boss && game.chaos > 0){ f.flash = 1; f.kick = 1; sfx('land'); return; } // while it is being taken over nothing hurts it
   if (del && f.shield){ f.g.remove(f.shield); f.shield = null; }
   if (f.shield){ f.g.remove(f.shield); f.shield = null; f.flash = 1; f.kick = 1; sfx('land'); burst(f.g.position.clone(), C.white, 8); return; }
-  if (U.glass && P.whole && !exec && !del) amt *= val('glass'); // the glass sword: everything hits harder until the first wound of the round
+  if (U.glass && P.whole && !exec && !del && why !== 'over') amt *= val('glass'); // the glass sword: everything hits harder until the first wound of the round
   if (amt >= 100 && !exec && !del && !why && from) achieve('great50'); // one stroke of the blade, not the reaper's
   if (game.perk.witch && !from && why !== 'over' && critRoll()){ crit = true; amt = Math.ceil(amt * (U.flip ? JACK : 2)); } // the witch's eye: magic crits as well, but what is left over from a kill does not
-  if (f.boss && game.perk.lance) amt *= 1.5; if (aug.t[ERR]) amt *= augV(ERR);
+  if (why !== 'over'){ if (f.boss && game.perk.lance) amt *= 1.5; if (aug.t[ERR]) amt *= augV(ERR); } // what is left over has been through all of this already: multiplied again at every stop it would grow without end
   if (!del) dmgText(Math.round(amt), f.g.position.clone().setY(f.g.position.y + 1.2 * f.g.scale.y), crit, why); if (del) fxDel(f); // just above the health bar; one that is wiped out shows no number, but what it had left is still counted below
   if (U.bell && !f.boss && f.hp > amt && alone(f)){ amt = f.hp; toll(f); }
   if (exec) reap(f); if (crit) fxStar(f.g.position.clone().setY(f.g.position.y + .6), 0xffc83a, .42, .34); if (why === 'bump') fxStar(f.g.position.clone().setY(f.g.position.y + .4), 0xffffff, .26); if (why === 'apple') fxApple(f.g.position);
@@ -3849,7 +3855,6 @@ const wages = () => { if (U.squire && game.state === 'wave') dropCoins(P.x, P.z,
 const HEAVY = {queen: 0, king: 0, rook: 2, bishop: 4, knight: 6, pawn: 8}, heavy = (f, w = game.wave) => { const d = f.boss ? 0 : HEAVY[f.type]; return d == null ? 0 : Math.min(2, Math.max(0, Math.floor((w - 21 - d) / 10) + 1)) + (f.mega || 0); };
 function hurt(src){
   if (P.inv > 0 || P.down || game.state === 'over') return;
-  heroes().forEach(h => { if (h !== curH) h.st.rev = 0; }); // a hit breaks off helping the partner up
   if (tut && P.hp < 2) P.hp = 2; // nobody falls while learning
   const thorns = () => { if (U.wrath) P.wrath = clock + val('wrath'); if (U.medusa) freeze(val('medusa')); if (U.crown) fxThorns(pg.position.clone()); if (U.dragon) fxDome(pg, 0xe0762e, P.inv); if (U.crown) foes.filter(f => f.type !== 'block' && f.state !== 'dead' && f.state !== 'spawn' && farOf(f, P.x, P.z) === 1).forEach(f => damage(f, null, val('crown') + pw())); lashOut(); };
   const safe = t => U.dragon ? val('dragon') : t;
@@ -3933,7 +3938,7 @@ function compose(w){
   }
   return out;
 }
-const loading = f => f.load > 0 && !!nearestH(f).kit.U.gload; // for two, only the men who are after the one who holds the loading error
+const loading = f => f.load > 0; // for two, every man on the board stands still, whichever of them holds the loading error
 const stony = f => freezeT > 0 || f.ice > 0 || loading(f);
 const AFS = ['crack', 'shield', 'gild', 'bomb', 'flag', 'heavy'];
 const PAWN_AF = ['bomb', 'flag']; // only a pawn carries a charge or a standard: the rest have their hands full
@@ -4576,7 +4581,7 @@ const VAL = {axe: [1.5, 1.75, 2], dagger: [2, 4, 6], scythe: [.3, .35, .4], eye:
   horn: [2, 4, 6], trident: [1, 2, 3], gaunt: [2, 3, 4], keg: [2, 3, 5], dheart: [7, 11, 15], bhorn: [6, 8, 10], glove: [1.5, 1.75, 2], tail: [3, 5, 7], horse: [4, 3, 2], crown: [6, 10, 15], aegis: [1, 2, 3], obol: [15, 15, 10], toll: [10, 5, 5], apple: [3, 5, 7], march: [2, 3, 5], lamp: [3], hat: [3, 2, 1], mirror: [1], seed: [3],
   sisy: [6, 8, 10], cerb: [2, 3, 4], leaf: [1, 2, 3], midas: [.15, .2, .25], scarab: [2, 3, 4], banner: [2, 2.5, 3], egg: [14], cornu: [5, 7, 10], chain: [.3, .4, .5], gale: [.1, .15, .2], plume: [.5, .75, 1], echo: [2], whet: [5, 4, 3], pick: [.1, .15, .2], bolt: [2, 3, 4], sand: [.75, 1, 1.25], medusa: [1, 1.5, 2], boots: [1, 2, 3], anchor: [5, 7, 10],
   predator: [.2, .3, .4], candle: [5], phantom: [3], castle: [3, 5, 7], loner: [.1, .2, .3], wrath: [2, 3, 4], junk: [3, 4, 5], smith: [.5, .75, 1], hound: [3, 5, 7], arena: [2, 3, 4], lava: [2, 3, 5], frost: [1, 1.5, 2], tree: [3, 5, 8], fuse: [.2, .3, .4], martyr: [3, 2, 1],
-  windup: [.25], gluck: [2], gcount: [2], glevel: [3], gtwin: [1], gdouble: [2], gdel: [.1], gload: [1.5], gover: [1], glimit: [4], ring: [30], glass: [2.5], contract: [.15], curse: [2], mask: [1, 2, 3], pandora: [6], flip: [.2], janus: [2], atlas: [4, 5, 6], laden: [.5, .45, .4], frame: [.2, .3, .4], straw: [4, 5, 6], purse: [3, 5, 7], lens: [70, 55, 45], kaleido: [.1, .2, .3], flask: [1, 1.5, 2], drum: [3, 5, 8], squire: [15, 20, 25], slide: [4, 3, 2], album: [4, 6, 8], fullm: [4, 3, 2], dawn: [1.5, 1.75, 2], metro: [2, 3, 5], ember: [2, 4, 6], cauldron: [2, 3, 5], meteor: [5, 9, 14], shoe: [.1, .15, .25]};
+  windup: [.25], gluck: [2], gcount: [2], glevel: [3], gtwin: [1], gdouble: [2], gdel: [.1], gload: [1.5], gover: [1], glimit: [4], ring: [40], glass: [2.5], contract: [.1], curse: [2], mask: [1, 2, 3], pandora: [6], flip: [.2], janus: [2], atlas: [4, 5, 6], laden: [.5, .45, .4], frame: [.2, .3, .4], straw: [4, 5, 6], purse: [3, 5, 7], lens: [70, 55, 45], kaleido: [.1, .2, .3], flask: [1, 1.5, 2], drum: [3, 5, 8], squire: [15, 20, 25], slide: [4, 3, 2], album: [4, 6, 8], fullm: [4, 3, 2], dawn: [1.5, 1.75, 2], metro: [2, 3, 5], ember: [2, 4, 6], cauldron: [2, 3, 5], meteor: [5, 9, 14], shoe: [.1, .15, .25]};
 // the fourth level, which only the limit error opens
 const L4 = {predator: .5, castle: 9, loner: .4, wrath: 5, junk: 6, smith: 1.25, hound: 9, arena: 5, lava: 7, frost: 2.5, tree: 11, fuse: .5, martyr: 1, axe: 2.25, dagger: 8, scythe: .45, eye: .8, giant: 5, watch: .45, shell: 1, grail: 4, cup: .2, tooth: .8, dragon: 3.5, horn: 8, trident: 4, gaunt: 5, keg: 7, dheart: 20, bhorn: 12, glove: 2.25, tail: 9, horse: 1, crown: 20, aegis: 4, obol: 10, toll: 0, apple: 9, march: 7, hat: 1,
   sisy: 12, cerb: 5, leaf: 4, midas: .3, scarab: 5, banner: 3.5, cornu: 13, chain: .6, gale: .25, plume: 1.25, whet: 2, pick: .25, bolt: 5, sand: 1.5, medusa: 2.5, boots: 4, anchor: 13, atlas: 7, laden: .35, frame: .5, straw: 7, purse: 9, lens: 35, kaleido: .4, flask: 2.5, drum: 11, squire: 30, slide: 1, album: 10, fullm: 1, dawn: 2.25, metro: 7, ember: 8, cauldron: 7, meteor: 20, shoe: .35, mask: 4};
@@ -6139,7 +6144,8 @@ const isMet = k => DTEST || met.has(k) || (GTEST && k.startsWith('g_')), /* ?gli
 // the newest on top: version, day, headline, a few words from us, then the changes by subject
 // a headline that has come apart: the same words three times over, in rows that slip, red and blue beside them
 const GLT = t => `<span class="gtx" data-t="${t}">${t}</span>`;
-const VER = '1.7.3', PATCH = [
+const VER = '1.7.4', PATCH = [
+  {v: '1.7.4', d: '2027.01.02', h: $t("맞으면서도 동료를 살립니다"), p: [$t("동료를 살리는 중에 맞아도 게이지가 끊기지 않습니다. 카드 두 장의 수치도 낮췄습니다.")], l: [[$t("멀티"), [$t("동료를 살리는 중에 맞으면 게이지가 0으로 돌아감 → 끊기지 않고 계속 참")]], [$t("카드"), [$t("악마의 계약서: 벨 때 15% 확률로 체력 1 회복 → 10%"), $t("난쟁이 왕의 반지: 금화 30마다 공격력 +1 → 금화 40마다")]], [$t("보스 유물"), [$t("망령의 베일로 지나갈 때 몸이 투명해지지 않습니다."), $t("어딘가 고장 난 것들도 조금 손봤습니다.")]]]},
   {v: '1.7.3', d: '2027.01.02', h: $t("보스 체력을 게이지 하나로 봅니다"), p: [$t("여러 마리로 나오는 보스의 체력을 게이지 하나에 모았습니다. 멀티에서 동료를 살릴 때의 문제도 고쳤습니다.")], l: [[$t("보스"), [$t("여러 마리로 나오거나 갈라지는 보스의 체력이 게이지 하나로 나옵니다."), $t("쌍둥이 기병: 각자 체력이 절반일 때 따로 분노 → 둘을 합친 체력이 절반일 때 함께 분노")]], [$t("보스 유물"), [$t("헤르메스의 샌들이 망령의 베일로 바뀌었습니다. 적과 돌기둥을 뛰어넘는 대신 통과합니다."), $t("한 번에 지나가는 적: 1명 → 줄지어 선 적 모두")]], [$t("멀티"), [$t("쓰러진 동료를 살리는 게이지가 폰에 가려 절반만 보이던 문제를 고쳤습니다."), $t("Space를 누른 채 마우스를 클릭하면 살리기가 처음부터 다시 시작되던 문제를 고쳤습니다.")]], [$t("카드"), [$t("일부 카드의 설명을 알아보기 쉽게 고쳤습니다."), $t("어딘가 고장 난 것들도 조금 손봤습니다.")]]]},
   {v: '1.7.2', d: '2027.01.02', h: $t("새 카드 15장이 나왔습니다"), p: [$t("새 카드가 한꺼번에 추가되었습니다. 공격하는 방향을 고를 수 있고, 게임 중에 화질이 떨어지지 않습니다.")], l: [[$t("카드"), [$t("새 카드 15장이 추가되었습니다. 그중 6장은 플레이하면서 찾을 수 있습니다."), $t("바로 나오는 카드: 고물상의 갈고리, 장인의 인장, 사냥개의 호루라기, 투기장의 함성, 화산암 목걸이, 서리 여왕의 반지, 벼락 맞은 나무, 이중 심지, 순교자의 목걸이"), $t("쓰면 사라지거나 키울 이유가 적은 카드 5장의 레벨을 없앴습니다."), $t("불사조의 깃털: 체력 2 / 3 / 4로 부활 → 3으로 부활"), $t("알 수 없는 씨앗: 카드 2 / 3 / 4장 → 3장"), $t("황금 거위의 알: 라운드마다 판매가 +10 / 14 / 18 → +14"), $t("지니의 램프: 무료로 새 물건 보기 2 / 3 / 4번 → 3번"), $t("상인의 저울: 상점 가격 25% / 30% / 35% 할인 → 30% 할인")]], [$t("조작"), [$t("설정의 공격 방향에서 마우스 위치와 이동 방향 중에 고를 수 있습니다. 처음에는 마우스 위치로 되어 있습니다.")]], [$t("화면"), [$t("게임 중에 화질이 갑자기 떨어지던 문제를 고쳤습니다."), $t("멀티에서 팀원의 공격 범위를 표시하지 않습니다.")]]]},
   {v: '1.7.1', d: '2027.01.02', h: $t("보스의 공격을 영상으로 봅니다"), p: [$t("도감에서 만나 본 보스를 고르면 공격하는 모습이 영상으로 나옵니다. 보스 몇 가지도 다듬었습니다.")], l: [[$t("도감"), [$t("만나 본 보스의 공격을 영상과 스킬 설명으로 볼 수 있습니다."), $t("영상에 나오는 스킬의 설명이 진하게 표시되고, 분노하면 달라지는 점도 볼 수 있습니다.")]], [$t("보스"), [$t("보드를 가로질러 돌진하는 특별한 보스: 돌진 시간 0.34초 → 0.26초, 돌진 뒤 쉬는 시간 약 1.95초 → 1.37초, 분노하면 약 1.37초 → 0.96초"), $t("30라운드 보스의 공격을 구석에서도 피할 수 있게 다듬었습니다."), $t("30라운드 보스를 앞둔 쉬는 방에는 항복한 폰이 나오지 않습니다.")]], [$t("화면"), [$t("계단을 내려가는 동안에는 공격이 나가지 않고, 공격 범위도 보이지 않습니다."), $t("휴대폰에서 시너지 표시를 약 16% 줄였습니다.")]]]},
@@ -6266,6 +6272,7 @@ function endCard(rec){
     <div class="bs"><button class="b0" id="again">${$t('다시 하기')}</button><button id="menu">${$t('처음으로')}</button><button id="share">${touchOnly ? $t('결과 공유') : $t('결과 복사')}</button></div></div>`;
 }
 // a fallen partner gets up with one heart after somebody next to them has held the key long enough
+// a blow does not break it off: the foes strike more often than every 1.5 seconds, and nobody would ever get up
 const REV_T = 1.5, mate = h => heroes().find(o => o !== h), helping = h => { const o = mate(h); return !!o && !!o.st.down && !h.st.down && Math.max(Math.abs(h.st.x - o.st.x), Math.abs(h.st.z - o.st.z)) <= 1; };
 function getUp(){ Object.assign(P, {down: 0, rev: 0, hp: 1, inv: 1.6, blink: 1.2}); sfx('clear'); fxHeart(pg.position.clone()); ripple(P.x, P.z); ui(); }
 function stepHelp(dt){
@@ -6589,7 +6596,7 @@ function takeSnap(){ const st = h => [h.st.x, h.st.z, h.st.fx, h.st.fz, h.st.hp,
 const plainOk = v => typeof v === 'string' ? /^[\w*:.\- ]*$/.test(v) : !v || typeof v !== 'object' || Object.entries(v).every(([k, q]) => plainOk(k) && plainOk(q));
 function unsnap(t){
   let s; try { s = JSON.parse(t); } catch(e) { return; } if (!plainOk(s) || !s.g || !Array.isArray(s.h) || !Array.isArray(s.k) || !Array.isArray(s.land) || s.land.length !== LAND.length) return;
-  setPause(false); closeRest(); clearFx(); clearCoins(); while (dying.length) S.remove(dying.pop().g); clearAllies(); foes.forEach(f => { S.remove(f.g); if (f.ring) S.remove(f.ring, f.dot); }); foes = []; timers = []; clock = stopT = slowT = 0; useH(H1); swing = null; H1.swing = H2.swing = null;
+  setPause(false); closeRest(); clearFx(); clearCoins(); while (dying.length) S.remove(dying.pop().g); clearAllies(); foes.forEach(f => { S.remove(f.g); if (f.ring) S.remove(f.ring, f.dot); }); foes = []; timers = []; clock = stopT = slowT = 0; holding = false; /* a key still down is reported again */ useH(H1); swing = null; H1.swing = H2.swing = null;
   for (const k of Object.keys(game)) delete game[k]; Object.assign(game, s.g); LAND.set(s.land); calcRG(); smoothLV(); calcHeights();
   [H1, H2].forEach((h, i) => { const [x, z, fx, fz, hp, max, down] = s.h[i]; h.kit.v = {...OWN(), ...s.k[i]}; h.kit.room = null; for (const k of Object.keys(h.st)) if (!Object.getOwnPropertyDescriptor(h.st, k).get && k[0] !== '_' && k !== 'hp' && k !== 'max') delete h.st[k]; Object.assign(h.st, {x, z, fx, fz, hp, max, down, face: 0, inv: 0, anim: null, cd: 0, dcd: 0, q: null, ward: 0, guard: 0, guards: 0, spin: 0, blink: 0, crown: 0, stay: 0, shellUp: false, purse: 0, load: 0, whole: true, slid: 0, beats: 0, trod: 0, dawn: clock + 10, riposte: false, hoT: 0}); h.pg.position.copy(tpos(x, z)); h.xr.visible = true; });
   whiteM.color.setHex(0xffffff); grayM.color.setHex(0xb3b0a9); simH = H1; heroes().forEach(h => withH(h, recalc)); simS = s.rs | 0; $('ov').innerHTML = ''; $('ov').className = ''; openRest();
@@ -7223,7 +7230,6 @@ function stepHero(dt, real){
   body.position.set(P.fx * Math.sin(P.bump * Math.PI) * 0.08, 0, P.fz * Math.sin(P.bump * Math.PI) * 0.08);
   body.rotation.z = 0; wobble(P, dt); body.rotation.x = P.wx || 0;
   P.lie = P.down ? Math.min(1, (P.lie || 0) + real * 3.4) : Math.max(0, (P.lie || 0) - real * 5); if (P.lie){ const k = P.lie * P.lie; body.rotation.z = k * 1.62; body.position.y += k * .2; body.position.x += k * .3; }
-  { const m = curH === H1 ? whiteM : grayM, on = !!(P.anim && P.anim.ghost); if (on !== !!curH.gh){ curH.gh = on; m.transparent = on; m.opacity = on ? .35 : 1; } } // half gone while it passes through somebody
   P.blink = Math.max(0, (P.blink || 0) - dt);
   P.galeT = Math.max(0, (P.galeT || 0) - dt);
   P.crown = Math.max(0, (P.crown || 0) - dt); crown.visible = P.crown > 0 && (P.crown > 1.5 || Math.floor(clock * 8) % 2 === 0); if (crown.visible) crown.rotation.y += dt * 1.5;
@@ -7334,8 +7340,8 @@ function achText(k){ // on the way to the special page the word steps down a lin
 function achDotsOn(p){ achDots.forEach((o, i) => { const g = i === achPages - 1; o.material = i === p ? g ? dotOn : arrOn : g ? dotOff : arrOff; }); }
 function achSide(cx, cz, real){ // puts them in place and keeps the real buttons over the arrows
   const g = Math.min(1, Math.max(0, (achK - .42) / .4)), rr = tall ? 3.95 : 4.55, z = tall ? .56 : .68, u = VW * cam.zoom / (cam.right - cam.left); achSet.visible = g > 0; achL.position.set(cx, -.41, cz + 3.798); achL.material.opacity = g; achDots.forEach((o, i) => { o.position.set(cx + 2.3 - (achPages - 1 - i) * .36, -.39, cz + 3.36); o.scale.setScalar(Math.max(.001, g)); });
-  arrows.forEach((m, i) => { const d = i ? 1 : -1, b = $('ap' + i), on = b && !b.disabled, push = achT && achT.d === d ? Math.sin(Math.min(1, achT.t) * Math.PI) * .22 : 0, q = (rr + push) * .7071 * d; m.h += ((on && b.matches(':hover,:focus-visible') ? 1 : 0) - m.h) * Math.min(1, real * 14);
-    m.material = !b || on ? arrOn : arrOff; m.position.set(cx + q, -.4 + m.h * .16, cz - q); m.scale.setScalar(Math.max(.001, g * z));
+  arrows.forEach((m, i) => { const d = i ? 1 : -1, b = $('ap' + i), on = b ? m.on = !b.disabled : m.on /* the buttons go first when it closes: the arrows stay as they were */, push = achT && achT.d === d ? Math.sin(Math.min(1, achT.t) * Math.PI) * .22 : 0, q = (rr + push) * .7071 * d; m.h += ((on && b && b.matches(':hover,:focus-visible') ? 1 : 0) - m.h) * Math.min(1, real * 14);
+    m.material = on ? arrOn : arrOff; m.position.set(cx + q, -.4 + m.h * .16, cz - q); m.scale.setScalar(Math.max(.001, g * z));
     if (b){ const [x, y] = achPx(pv.set(cx + rr * .7071 * d, -.3, cz - rr * .7071 * d), cam); b.style.cssText = `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;width:${Math.max(44, u * z * 1.5).toFixed()}px;height:${Math.max(72, u * z * 1.3).toFixed()}px`; } });
 }
 function achView(real){ // draws the picture; everything it moves is put back, so the game never notices
@@ -7419,7 +7425,7 @@ function dexGlitch(real, cx, cz, g){
   if (dxT && on && !q.turn){ q.turn = 1; glZone(pv.set(cx, .1, cz), 5.4, 3.2, .8, .36); } /* on the way in only */ if (!dxT) q.turn = 0;
   const put = (o, i, x, y, z, d, back) => { const e = (i ? 1 : -1) * d * .7071; o.position.set(x + e, y, z - e).addScaledVector(dexN3, -back); };
   dexGh.forEach((o, i) => { o.visible = q.k > .1 && g > .5; put(o, i, cx, -.37, cz, .075 * q.o * q.k, .14 * q.o + .02); }); // always as far behind, or it would rise over the rim of the board while it slips back under it
-  arrows.forEach((a, i) => { const b = $('ap' + i), hot = b && !b.disabled && isGl(at + (i ? 1 : -1)); a.gh.forEach((o, j) => { o.visible = !!hot; if (!hot) return; o.scale.copy(a.scale); put(o, j, a.position.x, a.position.y, a.position.z, .06 * q.o, .09 * q.o); }); if (!hot) return; a.material = arrBad; a.position.x += q.j; a.position.z -= q.j; if (bad && q.z !== n){ q.z = n; glZone(a.position, .55, .6, .65, .12); } });
+  arrows.forEach((a, i) => { const b = $('ap' + i), hot = (b ? !b.disabled : a.on) && isGl(at + (i ? 1 : -1)); a.gh.forEach((o, j) => { o.visible = !!hot; if (!hot) return; o.scale.copy(a.scale); put(o, j, a.position.x, a.position.y, a.position.z, .06 * q.o, .09 * q.o); }); if (!hot) return; a.material = arrBad; a.position.x += q.j; a.position.z -= q.j; if (bad && q.z !== n){ q.z = n; glZone(a.position, .55, .6, .65, .12); } });
 }
 function dexOpen(){ const g = ITEMS.some(t => t.k === 'g' && isMet('g_' + t.id)) ? dexAllP.filter(q => q[0] === DEXG).reverse() : []; dex0 = g.length; dexPages = [...g, ...dexAllP.filter(q => q[0] !== DEXG)]; }
 const dexDots = dexAllP.map(() => { const m = casts(new T.Mesh(new T.CylinderGeometry(.1, .1, .04, 32), arrOff)); m.visible = false; achSet.add(m); return m; });
