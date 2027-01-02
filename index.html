@@ -2111,6 +2111,36 @@ function machine(g, type, mat){
   g.userData.live(0, 0);
 }
 
+/* ---------- the last one: a tall thing of blades stuck in the far edge of the board (upper right on the screen). Long splinters closed to a point round a thin red core, two swept back behind it, and slender chains of splinters reaching out over the squares. No face, nothing round ---------- */
+const ARMS = [[-1.2, 2.5], [-.55, 3.1], [.05, 2.6], [.68, 3.2], [1.32, 2.5]], JOINTS = 5, MIDZ = .5; // for each arm: which way it goes (0: straight over the board) and how far. MIDZ: it stands in the middle of the first square
+function makeTitan(ground){ // ground(x, z): how high the board is at that place, null beside it. The edge is at z = 0, the board on the +z side
+  const g = new T.Group(), A = tone(0x5a5b64), B = tone(0x3a3a44), D = tone(0x1b1b20), V3 = (...a) => new T.Vector3(...a), rnd1 = i => Math.abs(Math.sin(i * 12.9898 + 4.1) * 43758.5453) % 1, UPV = V3(0, 1, 0);
+  const DIA = GM.dia.clone().rotateZ(Math.PI / 2), blade = (q, c, l, w, d, x, y, z) => { const m = new T.Mesh(DIA, c); m.scale.set(w, l, d); m.position.set(x, y, z); m.castShadow = true; q.add(m); return m; }; // its root at 0, its point straight up
+  const body = part(g, 0, -.35, MIDZ), core = new T.Mesh(DIA, MLED); core.scale.set(.95, 3.5, .95); core.position.y = .15; body.add(core);
+  const ring = [0, 1, 2, 3, 4].map(i => { const a = i * Math.PI * .4 + .42, q = part(body); q.rotation.y = a; return {m: blade(q, [A, B, A, D, A, B][i], 4.1 + (i % 2 ? -1 : .2), .84, .4, 0, 0, .5), i}; }); // the closed bud
+  const fins = [-1, 1].map(s => { const q = part(body, s * .3, .7, -.3); q.rotation.set(-.42, 0, -s * .62); blade(q, A, 2.5, .52, .24, 0, 0, 0); const r = part(q, s * .2, -.15, -.12); r.rotation.z = -s * .3; blade(r, D, 1.7, .42, .2, 0, 0, 0); return {q, s}; });
+  const loose = [0, 1, 2, 3].map(i => blade(g, i % 2 ? MLED : B, .5 + .12 * i, .13, .1, 0, 0, 0));
+  for (let i = 0; i < 9; i++){ const q = i * Math.PI * 2 / 9 + .2, n = rnd1(i), x = Math.cos(q) * .56, z = MIDZ + Math.sin(q) * .56, h = ground(x, z), m = blade(g, tone(i % 2 ? 0xe9e7e2 : 0xa8a59e), .42 + .3 * n, .3, .2, x, (h == null ? PLATE_Y : h) - .1, z); m.rotation.set(Math.sin(q) * (.6 + .3 * n), 0, -Math.cos(q) * (.6 + .3 * n)); } // splinters of the square it came up through
+  const total = ARMS.length * JOINTS, many = (m, n, sh) => { const e = new T.InstancedMesh(DIA, m, n); e.frustumCulled = false; e.castShadow = sh; g.add(e); return e; }, armA = many(A, total, true), armB = many(B, total, true), bead = many(MLED, total, false);
+  const M = new T.Matrix4(), Q = new T.Quaternion(), d = V3(), sz = V3(), pts = Array.from({length: JOINTS + 1}, () => V3());
+  g.userData.live = t => { if (still) t = 0; const br = Math.sin(t * 1.2); body.rotation.set(.1 + .02 * br, .05 * Math.sin(t * .45), .025 * Math.sin(t * .7)); core.scale.x = core.scale.z = .95 + .06 * Math.sin(t * 2.6);
+    ring.forEach(({m, i}) => { m.position.z = .5 + .03 * Math.sin(t * 1.2 + i); m.rotation.x = -.085 + .02 * Math.sin(t * 1.2 + i * .5); }); fins.forEach(({q, s}) => { q.rotation.z = -s * (.62 + .07 * Math.sin(t * .9)); });
+    loose.forEach((m, i) => { const a = t * .35 + i * Math.PI / 2; m.position.set(Math.cos(a) * .95, 1.9 + .35 * Math.sin(t * .8 + i * 2), MIDZ + Math.sin(a) * .95); });
+    let na = 0, nb = 0, nr = 0; ARMS.forEach(([dir, len], i) => { const u = (t + i * 3.7) % 11, lift = u < 1.6 ? Math.sin(u / 1.6 * Math.PI) ** 2 : 0, sx = Math.sin(dir), cz = Math.cos(dir); // now and then one of them lifts its end and lays it down again
+      pts.forEach((p, j) => { const k = j / JOINTS, far = .25 + k * len, side = .32 * k * Math.sin(k * 4.6 - t * .8 + i * 1.9) + (i % 2 ? .4 : -.4) * k ** 3; p.set(sx * far + cz * side, 0, MIDZ + cz * far - sx * side); const h = ground(p.x, p.z); p.y = (h == null ? .02 : h) + .07 + .95 * Math.sin(Math.min(1, .22 + k * 1.05) * Math.PI) ** 1.5 * (k < .75 ? 1 : 0) + .16 * k ** 8 + lift * k * k; });
+      for (let j = 0; j < JOINTS; j++){ const a = pts[j], w = .36 * (1 - j / JOINTS) + .12; d.subVectors(pts[j + 1], a); const l = d.length(); Q.setFromUnitVectors(UPV, d.normalize()); M.compose(a, Q, sz.set(w, l * 1.34, w * .8)); (i + j) % 2 ? armB.setMatrixAt(nb++, M) : armA.setMatrixAt(na++, M); M.compose(a, Q, sz.set(w * .42, l * .34, w * .5)); bead.setMatrixAt(nr++, M); } });
+    armA.count = na; armB.count = nb; [armA, armB, bead].forEach(m => { m.instanceMatrix.needsUpdate = true; }); };
+  g.userData.live(0); return g;
+}
+let titan = null;
+function placeTitan(){ // the straightest stretch of the far edge, as near its middle as possible
+  if (titan){ S.remove(titan); titan.traverse(o => { if (o.geometry) o.geometry.dispose(); }); titan = null; } if (!FTEST) return;
+  const top = x => { for (let z = 0; z < N; z++) if (inB(x, z)) return z; return 99; }, mid = (RG.x0 + RG.x1) / 2; let c = Math.round(mid), low = 1e9;
+  for (let x = RG.x0 + 2; x <= RG.x1 - 2; x++){ const l = [-2, -1, 0, 1, 2].map(d => top(x + d)), s = (Math.max(...l) - Math.min(...l)) * 3 + (Math.min(...l) - RG.z0) * 2 + Math.abs(x - mid); if (s < low){ low = s; c = x; } }
+  const z0 = top(c); titan = makeTitan((x, z) => { const a = Math.round(c + x), b = Math.round(z0 - .5 + z); return inB(a, b) ? ht(a, b) : null; }); titan.position.set(X(c), 0, X(z0) - .5); S.add(titan);
+  HOLE[c * N + z0] = 1; // nobody walks where it stands
+}
+
 /* ---------- player ---------- */
 const UP = new T.Vector3(0, 1, 0);
 const K = (t, d, p, b) => ({t, q: new T.Quaternion().setFromUnitVectors(UP, new T.Vector3(...d).normalize()), p: new T.Vector3(...p), b});
@@ -3598,7 +3628,8 @@ for (const k of Object.keys(OWN())) Object.defineProperty(game, k, {get: () => c
 const CTEST = /[?&]chaos\b/.test(location.search) && /^(localhost|127\.0\.0\.1)$/.test(location.hostname); // on this computer only: a new game starts at round 10 against NO.0, and nothing of it is recorded
 const GTEST = /[?&]glitch\b/.test(location.search) && /^(localhost|127\.0\.0\.1)$/.test(location.hostname); // on this computer only: a new game starts in the shop before round 8, always with the torn stairs beside it, and nothing of it is recorded
 const GDMG = +(location.search.match(/[?&]dmg=(\d+)/) || [])[1] || 40; // every blow in that test deals this much; ?glitch&dmg=10 for another number
-const NOREC = CTEST || GTEST;
+const FTEST = /[?&]final\b/.test(location.search) && /^(localhost|127\.0\.0\.1)$/.test(location.hostname); // on this computer only: the board of round 30 with the last boss leaning over it, to look at. Nobody fights yet
+const NOREC = CTEST || GTEST || FTEST;
 let best = 0, metMech = false; try { best = +localStorage.getItem('last-pawn-best') || 0; metMech = !!localStorage.getItem('last-pawn-mech'); } catch(e) {} // metMech: the first round 20 has been played
 let hardBest = 0; try { hardBest = +localStorage.getItem('last-pawn-best-hard') || 0; } catch(e) {} // kept on this device only: firestore.rules has no field for it
 const keepHard = n => { if (NOREC) return; hardBest = n; try { localStorage.setItem('last-pawn-best-hard', n); } catch(e) {} };
@@ -6038,6 +6069,7 @@ function reset(){
   dealColors(); H2.kit.v.sym = JSON.parse(JSON.stringify(game.sym)); dealBosses(); heroes().forEach(h => withH(h, () => { Object.assign(P, {ward: 0, stay: 0, shellUp: false, purse: 0, load: 0, whole: true, slid: 0, beats: 0, trod: 0, dawn: clock + 10, riposte: false, hoT: 0}); recalc(); }));
   $('ov').innerHTML = ''; $('ov').className = ''; seen.clear();
   if (CTEST && !coop && !tut){ for (let i = 0; i < 8; i++) growLand(); calcHeights(); ['spear', 'trident', 'dagger', 'scythe', 'gdel', 'gcount', 'gload'].forEach(id => { game.hand.push(id); game.lvs[id] = plain(byId[id]) ? 2 : 1; }); recalc(); game.wave = 9; startWave(); return; }
+  if (FTEST && !coop && !tut){ for (let i = 0; i < 12; i++) growLand(); calcHeights(); ['spear', 'trident', 'dagger', 'scythe', 'axe', 'cerb', 'bolt', 'grail'].forEach(id => { game.hand.push(id); game.lvs[id] = 2; }); recalc(); game.wave = 29; startWave(); foes.splice(0).forEach(f => S.remove(f.g)); game.queue = []; placeTitan(); return; }
   if (GTEST && !coop && !tut){ for (let i = 0; i < 3; i++) growLand(); calcHeights(); (() => { const q = decodeURIComponent(location.search.split('glitch=')[1] || '').split('&')[0].split(',').filter(Boolean), l = ITEMS.filter(t => q.some(n => t.name.startsWith(n) || t.id === n)).map(t => t.id); return l.length ? l.slice(0, 8) : ['gover', 'glimit', 'dagger', 'axe', 'trident', 'eye']; })().forEach(id => { game.hand.push(id); game.lvs[id] = id === 'dagger' ? 4 : id === 'axe' ? 3 : 1; }); recalc(); game.wave = 7; }
   openRest();
 }
@@ -7228,7 +7260,7 @@ function step(real){
   if (game.state === 'wave'){
     stepChaos(dt); if (game.ff > 0) stepFF(real);
     else if (game.queue.length){ const hold = game.chaos > 0 && !game.queue[0].includes('*boss'); if (hold && !foes.some(o => o.boss && o.state !== 'dead')) game.chaos = 0; if (!hold) game.qt -= dt; if (game.qt <= 0 && !hold){ if (foes.filter(o => o.state !== 'dead' && o.type !== 'block').length < capAlive() && spawn(game.queue[0])) game.queue.shift(); game.qt = along([[10, 1], [15, .7], [25, .35]], game.wave) * rnd(.4, 1.1) * (game.gl ? .3 : coop ? .6 : 1); } if (foes.some(o => o.boss && o.state !== 'dead')) game.queue = game.queue.filter(t => !t.includes('*boss') || !spawn(t)); /* a boss that is two comes as two, at once */ }
-    else if (!tut && !foes.some(f => f.state !== 'dead' && f.type !== 'block') && !dying.some(d => d.type === 'king')){ if (game.gl) dropCoins(P.x, P.z, pay(12)); game.state = 'clear'; const prize = game.prize; game.prize = null; heroes().forEach(h => withH(h, () => { game.sip = 0; givePrize(prize); if (game.perk.medal && game.hurtW !== game.wave) dropCoins(P.x, P.z, 25); if (game.perk.throne && game.gold >= 10) dropCoins(P.x, P.z, Math.min(10, Math.floor(game.gold / 10))); if (P.hp === 1 && game.wave % 5 === 0 && !game.fast) achieve('edge'); if (game.wave % 5 === 0 && !game.fast && game.hurtW !== game.wave) achieve('clean'); if (game.wave === 20 && !game.hurtW) achieve('untouch'); if (game.wave === 15 && game.peak < 2) achieve('ace'); })); foes = foes.filter(f => f.type === 'block'); $('ov').innerHTML = ''; sfx('clear'); ripple(P.x, P.z); game.extra = game.wave % 5 === 0 ? 1 : 0; heroes().forEach((h, i) => withH(h, () => { const c = (i ? 0 : 3) + (U.pandora ? pandoraHit() : 0); if (c) dropCoins(P.x, P.z, c, tpos(P.x, P.z, 2.2)); if (U.egg) game.paid.egg = (game.paid.egg || 0) + 2 * val('egg'); if (U.mirror && game.wave % 5 === 0){ dupes().filter(t => t.id !== 'mirror').slice(0, val('mirror')).forEach(t => grant(t, 2)); }
+    else if (!tut && !FTEST && !foes.some(f => f.state !== 'dead' && f.type !== 'block') && !dying.some(d => d.type === 'king')){ if (game.gl) dropCoins(P.x, P.z, pay(12)); game.state = 'clear'; const prize = game.prize; game.prize = null; heroes().forEach(h => withH(h, () => { game.sip = 0; givePrize(prize); if (game.perk.medal && game.hurtW !== game.wave) dropCoins(P.x, P.z, 25); if (game.perk.throne && game.gold >= 10) dropCoins(P.x, P.z, Math.min(10, Math.floor(game.gold / 10))); if (P.hp === 1 && game.wave % 5 === 0 && !game.fast) achieve('edge'); if (game.wave % 5 === 0 && !game.fast && game.hurtW !== game.wave) achieve('clean'); if (game.wave === 20 && !game.hurtW) achieve('untouch'); if (game.wave === 15 && game.peak < 2) achieve('ace'); })); foes = foes.filter(f => f.type === 'block'); $('ov').innerHTML = ''; sfx('clear'); ripple(P.x, P.z); game.extra = game.wave % 5 === 0 ? 1 : 0; heroes().forEach((h, i) => withH(h, () => { const c = (i ? 0 : 3) + (U.pandora ? pandoraHit() : 0); if (c) dropCoins(P.x, P.z, c, tpos(P.x, P.z, 2.2)); if (U.egg) game.paid.egg = (game.paid.egg || 0) + 2 * val('egg'); if (U.mirror && game.wave % 5 === 0){ dupes().filter(t => t.id !== 'mirror').slice(0, val('mirror')).forEach(t => grant(t, 2)); }
       if (U.seed && (game.sprout = (game.sprout || 0) + 1) >= SPROUT){ const n = val('seed'); dropCard('seed'); for (let j = 0; j < n; j++){ const c = full() ? dupes()[0] : rollCards(2, false, false, true).find(t => t.id !== 'seed'); cardFrom = tpos(P.x, P.z, .4); if (c) grant(c); } }
       if (U.hat && game.wave % val('hat') === 0 && !full()){ const c = rollCards(1, false, false, true)[0]; if (c){ cardFrom = tpos(P.x, P.z, .4); grant(c, 2, U.hat > 3 && maxLv(c.id) > 1 ? 2 : 1); } } if (U.leaf && game.hurtW !== game.wave) heal(val('leaf')); recalc(); if (game.extra) heal(1); if (U.grail && game.wave % 2 === 0) heal(val('grail')); })); clearFx(); ui(); const after = () => { if (game.state !== 'clear') return; if (game.wave === 20 && !game.won) mark4(); showShop(); }; later(game.fast ? 700 : 1300, after); }
   }
@@ -7385,6 +7417,7 @@ function stepRed(real){
 const vA2 = new T.Vector2();
 const gaugeOf = f => { const p = 1 - f.t / f.tt; return f.af !== 'mute' || still || p < .3 ? p : Math.min(.97, Math.max(.05, p + [-.12, .2, 0, .3, -.05, .12][(Math.floor(performance.now() / 55) + f.x * 5 + f.z * 3) % 6])); }; // the gauge of a broken one jumps about: it cannot be trusted
 function view(real){
+  if (titan){ titan.visible = game.state !== 'title'; titan.userData.live(clock); }
   wayShow(); stepTip(real);
   const dimmed = stepDim(real); if (stepBlue(real) || dimmed) paintBoard(); stepRed(real);
   withH(seenH(), () => stepGauge(real)); foes.forEach(f => { if (f.ec || f.ecS) echoMark(f, U.echo && f.state !== 'dead' ? echoOf(f) : 0); });
