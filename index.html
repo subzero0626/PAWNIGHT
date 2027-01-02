@@ -716,7 +716,7 @@ const $en = {
   "벼락 맞은 나무": "Lightning-Struck Tree",
   "이중 심지": "Double Fuse",
   "순교자의 목걸이": "Martyr's Necklace",
-  "보스 라운드가 끝날 때마다 무작위 카드 1장을 먹습니다<br>먹을 때마다 공격력 +$0배": "Eats 1 random card after every boss round<br>Attack +$0× for each card eaten",
+  "3라운드마다 무작위 카드 1장을 먹습니다<br>먹을 때마다 공격력 +$0배": "Eats 1 random card every 3 rounds<br>Attack +$0× for each card eaten",
   "공격력 +$0<br>{라운드를 넘길 때마다 1씩 줄고 0이 되면 사라집니다}": "Attack +$0<br>{Loses 1 each round and is gone at 0}",
   "라운드마다 내게 없는 카드 1장으로 변합니다 ($0레벨)": "Each round it turns into a card you don't have (level $0)",
   "처치할 때마다 공격력 +0.5 (최대 +$0)<br>맞으면 초기화됩니다": "Attack +0.5 for each kill (max +$0)<br>Resets when you are hit",
@@ -3269,7 +3269,7 @@ function hitAmt(f, plain){
   if (critRoll() || sureHit){ a = Math.ceil(a * (U.flip ? JACK : 2));
     critHit = true; }
   if (GTEST) a = GDMG;
-  if (U.scythe && !f.boss && f.hp > a && f.hp - a <= f.maxhp * val('scythe')){ a = f.hp; execHit = true; }
+  if (U.scythe && !f.boss && f.hp > a && f.hp - a <= f.maxhp * val('scythe')){ a = f.hp; execHit = true; critHit = false; } // the reaper takes what is left: that is no critical hit, whatever the blow before it was
   if (U.gdel && !f.boss && !f.npc && roll(val('gdel'))){ a = Math.max(a, f.hp); delHit = true; glHit('gdel'); }
   return a;
 }
@@ -3696,7 +3696,7 @@ function damage(f, from, amt = 1, why){
   if (U.glass && P.whole && !exec && !del && why !== 'over') amt *= val('glass'); // the glass sword: everything hits harder until the first wound of the round
   if (amt >= 100 && !exec && !del && !why && from) achieve('great50'); // one stroke of the blade, not the reaper's
   if (game.perk.witch && !from && why !== 'over' && critRoll()){ crit = true; amt = Math.ceil(amt * (U.flip ? JACK : 2)); } // the witch's eye: magic crits as well, but what is left over from a kill does not
-  if (why !== 'over'){ if (f.boss && game.perk.lance) amt *= 1.5; if (aug.t[ERR]) amt *= augV(ERR); } // what is left over has been through all of this already: multiplied again at every stop it would grow without end
+  if (why !== 'over' && !exec){ if (f.boss && game.perk.lance) amt *= 1.5; if (aug.t[ERR]) amt *= augV(ERR); } // what is left over has been through all of this already: multiplied again at every stop it would grow without end
   if (!del) dmgText(Math.round(amt), f.g.position.clone().setY(f.g.position.y + 1.2 * f.g.scale.y), crit, why); if (del) fxDel(f); // just above the health bar; one that is wiped out shows no number, but what it had left is still counted below
   if (U.bell && !f.boss && f.hp > amt && alone(f)){ amt = f.hp; toll(f); }
   if (exec) reap(f); if (crit) fxStar(f.g.position.clone().setY(f.g.position.y + .6), 0xffc83a, .42, .34); if (why === 'bump') fxStar(f.g.position.clone().setY(f.g.position.y + .4), 0xffffff, .26); if (why === 'apple') fxApple(f.g.position);
@@ -3996,7 +3996,7 @@ function startWave(){
   const nx = game.next || planWave(game.wave); game.next = null; game.gl = game.glNext || 0; game.glNext = 0; if (game.gl) glBurst(); game.chaosOn = 0; game.holes = [];
   hideTip();
   setTheme(themeFor(game.wave)); if (game.wave > 1) setTerrain(); placeBlocks(); game.aid = 0; if (friended() && game.wave % 5 === 0){ heroes().forEach(h => { h.kit.v.perk.friend = 0; }); game.aid = game.wave; } game.queue = nx.queue; game.form = nx.form; game.bossOut = false; heroes().forEach(h => h.st.crowned = false);
-  formation(nx.form); heroes().forEach(h => withH(h, () => { liftNew(); recalc(); Object.assign(P, {ward: U.aegis && game.wave % 2 === 0 ? val('aegis') : 0, stay: 0, shellUp: false, purse: 0, load: 0, whole: true, slid: 0, beats: 0, trod: 0, dawn: clock + 10, wrath: 0, riposte: false}); }));
+  formation(nx.form); heroes().forEach(h => withH(h, () => { liftNew(); disguise(); /* recalc() is in it */ Object.assign(P, {ward: U.aegis && game.wave % 2 === 0 ? val('aegis') : 0, stay: 0, shellUp: false, purse: 0, load: 0, whole: true, slid: 0, beats: 0, trod: 0, dawn: clock + 10, wrath: 0, riposte: false}); }));
   game.total = game.queue.length + foes.filter(f => f.state === 'spawn').length; game.qt = 0.4;
   const bossQ = nx.queue.concat(foes.filter(f => f.boss).map(f => f.type + '*boss:' + f.bk)).filter(t => t.includes('*boss')), bossW = bossQ.length > 0;
   game.chaos = bossW && bossAt(game.wave) !== 'eclipse' && !tut && !game.chaosMet && (game.wave >= 10 || GTEST) && gr() < chaosP() ? CHAOS_T : 0; if (game.chaos) game.queue = game.queue.filter(t => t.includes('*boss')).concat(game.queue.filter(t => !t.includes('*boss'))); // the boss comes first and its men wait until it has been taken over
@@ -4614,7 +4614,7 @@ const TXT = {
   gluck: x => $t`내 카드의 모든 확률 ×${x}배`, gcount: x => $t`적 1명을 처치하면 ${x}명으로 셉니다`, glevel: x => $t`라운드마다 무작위 카드 ${x}장이 1레벨 높게 작동합니다`, gtwin: () => $t('2색 카드의 무늬가 둘 다 적용됩니다'), gdouble: x => $t`과부하 카드를 ${x}장까지 가질 수 있습니다`,
   gover: () => $t('적을 처치하고 남은 피해가 가장 가까운 적에게 넘어갑니다'), glimit: x => $t`레벨이 있는 카드를 ${x}레벨까지 올릴 수 있습니다`,
   gdel: [pc, x => $t`벨 때 ${x} 확률로 적을 삭제 (보스 제외)`], gload: x => $t`적이 나온 뒤 ${x}초 동안 멈춥니다`,
-  predator: x => $t`보스 라운드가 끝날 때마다 무작위 카드 1장을 먹습니다<br>먹을 때마다 공격력 +${x}배`, candle: x => $t`공격력 +${x}<br>{라운드를 넘길 때마다 1씩 줄고 0이 되면 사라집니다}`, phantom: x => $t`라운드마다 내게 없는 카드 1장으로 변합니다 (${x}레벨)`,
+  predator: x => $t`3라운드마다 무작위 카드 1장을 먹습니다<br>먹을 때마다 공격력 +${x}배`, candle: x => $t`공격력 +${x}<br>{라운드를 넘길 때마다 1씩 줄고 0이 되면 사라집니다}`, phantom: x => $t`라운드마다 내게 없는 카드 1장으로 변합니다 (${x}레벨)`,
   castle: x => $t`처치할 때마다 공격력 +0.5 (최대 +${x})<br>맞으면 초기화됩니다`, loner: x => $t`1장뿐인 무늬마다 공격력 +${x}배`, wrath: x => $t`맞으면 ${x}초 동안 공격력 ×1.5배`, junk: x => $t`카드를 팔 때마다 공격력 +1 (최대 +${x})`,
   smith: x => $t`3레벨 카드 1장마다 공격력 +${x}`, hound: x => $t`남은 적이 3명 이하면 베기 피해 +${x} (보스 제외)`, arena: x => $t`보드에 있는 적 2명마다 공격력 +1 (최대 +${x})`, lava: x => $t`불타는 적에게 베기 피해 +${x}`, frost: x => $t`3번째 베기마다 벤 적이 ${x}초 멈춥니다 (보스 제외)`,
   tree: x => $t`마법으로 처치하면 가까운 적 1명에게 번개 피해 ${x}`, fuse: [pc, x => $t`폭발이 ${x} 확률로 한 번 더 일어납니다 (같은 피해)`], martyr: x => $t`잃은 체력 ${x}마다 공격력 +1`,
@@ -4764,7 +4764,7 @@ function dealColors(){
 }
 // the level error: three cards drawn anew every round work a level higher. Never the armor: its hearts would come and go with the draw, and each time one went it would be lost
 const liftNew = () => { game.lifted = owned('glevel') ? gshuffle(game.hand.filter(id => canUp(id) && id !== 'atlas')).slice(0, VAL.glevel[0]) : []; };
-// the phantom's mask: every round it is some other card at level 3, one this player has found but does not hold. Only cards that do their work in a fight, without having to be kept
+// the phantom's mask: on the way down to every round it turns into some other card at level 3, one this player has found but does not hold. Only cards that do their work in a fight, without having to be kept
 const GUISE = ['axe', 'dagger', 'scythe', 'eye', 'watch', 'cup', 'dragon', 'horn', 'trident', 'keg', 'dheart', 'glove', 'tail', 'crown', 'march', 'cerb', 'chain', 'gale', 'whet', 'pick', 'bolt', 'sand', 'medusa', 'cauldron', 'kaleido', 'flask', 'ember', 'meteor', 'drum', 'squire', 'slide', 'fullm', 'dawn', 'metro', 'shoe', 'wrath', 'hound', 'arena', 'frost', 'tree', 'martyr', 'smith'];
 const disguise = () => { const l = owned('phantom') ? GUISE.filter(id => hasCard(id) && !owned(id) && id !== game.guise) : []; game.guise = l.length ? gpick(l) : ''; recalc(); };
 function devour(){ // the predator: whatever else is in the hand, overload and glitch cards too
@@ -4827,7 +4827,7 @@ function grant(c, paid = 0, lv = 1){ // lv: only for a card not in the hand yet
   if (owned(c.id)){ if (!canUp(c.id)) return; // the same card once more: it goes up a level
     const l = game.lvs[c.id] = lev(c.id) + 1, k = mine() && !peek && cards3.get(c.id); game.paid[c.id] = (game.paid[c.id] || 0) + (paid || Math.round(cardPrice())); recalc(); swell(); cardFrom = null; sfx('clear'); ripple(P.x, P.z);
     if (k){ k.spin = 1; k.u.uSheen.value = -.4; burst(k.o.getWorldPosition(new T.Vector3()), GOLD1, 8 + l * 5); } ui(); return; }
-  game.lvs[c.id] = lv; game.hand.push(c.id); if (c.id === 'glevel') liftNew(); if (c.id === 'candle') game.wax = val('candle', 1); if (c.id === 'phantom') disguise(); game.peak++; if (byId[c.id].k === 'g' && mine()) meet('g_' + c.id); game.paid[c.id] = paid || Math.round(cardPrice()); const was = aug.t.slice(); recalc(); swell();
+  game.lvs[c.id] = lv; game.hand.push(c.id); if (c.id === 'glevel') liftNew(); if (c.id === 'candle') game.wax = val('candle', 1); game.peak++; if (byId[c.id].k === 'g' && mine()) meet('g_' + c.id); game.paid[c.id] = paid || Math.round(cardPrice()); const was = aug.t.slice(); recalc(); swell();
   sfx('clear'); ripple(P.x, P.z); augNews(was); ui();
   if (mine()) setTimeout(() => { const l = game.hand.filter(k => k !== c.id); if (c.id === 'glevel') pingAll(c.id, l.filter(k => U[k] > lev(k))); else if (c.id === 'gtwin') pingAll(c.id, l.filter(k => symsOf(k).length > 1)); else if (c.id === 'gluck') pingAll(c.id, l.filter(k => LUCKY.includes(k))); else if (owned('gdouble') && c.k === 'r' && hotN() > 1) pingAll('gdouble', game.hand.filter(k => byId[k].k === 'r')); else if (c.k === 'g') ping(c.id); }, 520); // every card it changes hops in turn
   if (used() >= SLOTS) achieve('many');
@@ -7570,9 +7570,9 @@ function step(real){
   if (game.state === 'wave'){
     stepChaos(dt); if (game.ff > 0) stepFF(real);
     else if (game.queue.length){ const hold = game.chaos > 0 && !game.queue[0].includes('*boss'); if (hold && !foes.some(o => o.boss && o.state !== 'dead')) game.chaos = 0; if (!hold) game.qt -= dt; if (game.qt <= 0 && !hold){ if (foes.filter(o => o.state !== 'dead' && o.type !== 'block').length < capAlive() && spawn(game.queue[0])) game.queue.shift(); game.qt = along([[10, 1], [15, .7], [25, .35]], game.wave) * rnd(.4, 1.1) * (game.gl ? .3 : coop ? .6 : 1); } if (foes.some(o => o.boss && o.state !== 'dead')) game.queue = game.queue.filter(t => !t.includes('*boss') || !spawn(t)); /* a boss that is two comes as two, at once */ }
-    else if (!tut && !foes.some(f => f.state !== 'dead' && f.type !== 'block') && !dying.some(d => d.type === 'king')){ if (game.gl) dropCoins(P.x, P.z, pay(12)); game.state = 'clear'; const prize = game.prize; game.prize = null; heroes().forEach(h => withH(h, () => { game.sip = 0; givePrize(prize); if (game.perk.medal && game.hurtW !== game.wave) dropCoins(P.x, P.z, 25); if (game.perk.throne && game.gold >= 10) dropCoins(P.x, P.z, Math.min(10, Math.floor(game.gold / 10))); if (P.hp === 1 && game.wave % 5 === 0 && !game.fast) achieve('edge'); if (game.wave % 5 === 0 && !game.fast && game.hurtW !== game.wave) achieve('clean'); if (game.wave === 20 && !game.hurtW) achieve('untouch'); if (game.wave === 15 && game.peak < 2) achieve('ace'); if (game.wave === 5) achieve('boss1'); if (game.wave === 40) achieve('abyss'); if (game.wave === 30){ achieve('night'); if (hard) achieve('nmare'); } })); foes = foes.filter(f => f.type === 'block'); $('ov').innerHTML = ''; sfx('clear'); ripple(P.x, P.z); game.extra = game.wave % 5 === 0 ? 1 : 0; heroes().forEach((h, i) => withH(h, () => { const c = (i ? 0 : 3) + (U.pandora ? pandoraHit() : 0); if (c) dropCoins(P.x, P.z, c, tpos(P.x, P.z, 2.2)); if (game.wave % 5 === 0) devour(); if (U.candle && --game.wax <= 0) dropCard('candle'); if (U.egg) game.paid.egg = (game.paid.egg || 0) + 2 * val('egg'); if (U.mirror && game.wave % 5 === 0){ dupes().filter(t => t.id !== 'mirror').slice(0, val('mirror')).forEach(t => grant(t, 2)); }
+    else if (!tut && !foes.some(f => f.state !== 'dead' && f.type !== 'block') && !dying.some(d => d.type === 'king')){ if (game.gl) dropCoins(P.x, P.z, pay(12)); game.state = 'clear'; const prize = game.prize; game.prize = null; heroes().forEach(h => withH(h, () => { game.sip = 0; givePrize(prize); if (game.perk.medal && game.hurtW !== game.wave) dropCoins(P.x, P.z, 25); if (game.perk.throne && game.gold >= 10) dropCoins(P.x, P.z, Math.min(10, Math.floor(game.gold / 10))); if (P.hp === 1 && game.wave % 5 === 0 && !game.fast) achieve('edge'); if (game.wave % 5 === 0 && !game.fast && game.hurtW !== game.wave) achieve('clean'); if (game.wave === 20 && !game.hurtW) achieve('untouch'); if (game.wave === 15 && game.peak < 2) achieve('ace'); if (game.wave === 5) achieve('boss1'); if (game.wave === 40) achieve('abyss'); if (game.wave === 30){ achieve('night'); if (hard) achieve('nmare'); } })); foes = foes.filter(f => f.type === 'block'); $('ov').innerHTML = ''; sfx('clear'); ripple(P.x, P.z); game.extra = game.wave % 5 === 0 ? 1 : 0; heroes().forEach((h, i) => withH(h, () => { const c = (i ? 0 : 3) + (U.pandora ? pandoraHit() : 0); if (c) dropCoins(P.x, P.z, c, tpos(P.x, P.z, 2.2)); if (game.wave % 3 === 0) devour(); if (U.candle && --game.wax <= 0) dropCard('candle'); if (U.egg) game.paid.egg = (game.paid.egg || 0) + 2 * val('egg'); if (U.mirror && game.wave % 5 === 0){ dupes().filter(t => t.id !== 'mirror').slice(0, val('mirror')).forEach(t => grant(t, 2)); }
       if (U.seed && (game.sprout = (game.sprout || 0) + 1) >= SPROUT){ const n = val('seed'); dropCard('seed'); for (let j = 0; j < n; j++){ const c = full() ? dupes()[0] : rollCards(2, false, false, true).find(t => t.id !== 'seed'); cardFrom = tpos(P.x, P.z, .4); if (c) grant(c); } }
-      if (U.hat && game.wave % val('hat') === 0 && !full()){ const c = rollCards(1, false, false, true)[0]; if (c){ cardFrom = tpos(P.x, P.z, .4); grant(c, 2, U.hat > 3 && maxLv(c.id) > 1 ? 2 : 1); } } if (U.leaf && game.hurtW !== game.wave) heal(val('leaf')); disguise(); if (game.extra) heal(1); if (U.grail && game.wave % 2 === 0) heal(val('grail')); })); clearFx(); ui(); const after = () => { if (game.state !== 'clear') return; if (game.wave === 20 && !game.won) mark4(); showShop(); }; later(game.fast ? 700 : 1300, after); }
+      if (U.hat && game.wave % val('hat') === 0 && !full()){ const c = rollCards(1, false, false, true)[0]; if (c){ cardFrom = tpos(P.x, P.z, .4); grant(c, 2, U.hat > 3 && maxLv(c.id) > 1 ? 2 : 1); } } if (U.leaf && game.hurtW !== game.wave) heal(val('leaf')); if (game.extra) heal(1); if (U.grail && game.wave % 2 === 0) heal(val('grail')); })); clearFx(); ui(); const after = () => { if (game.state !== 'clear') return; if (game.wave === 20 && !game.won) mark4(); showShop(); }; later(game.fast ? 700 : 1300, after); }
   }
 
   game.comboT = Math.max(0, game.comboT - dt); if (game.comboT === 0 && game.combo){ game.combo = 0; comboUI(); }
