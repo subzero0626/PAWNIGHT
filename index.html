@@ -829,6 +829,7 @@ const $en = {
   "Space를 누른 채 마우스를 클릭하면 살리기가 처음부터 다시 시작되던 문제를 고쳤습니다.": "Fixed a mouse click restarting the help while Space was held down.",
   "일부 카드의 설명을 알아보기 쉽게 고쳤습니다.": "The text of some cards is easier to understand.",
   "새 카드 점술사의 수정구: 상점에서 새 물건을 10 / 9 / 7번 볼 때마다 공격력 +0.2배": "New card, Seer's Crystal Ball: attack +0.2× for every 10 / 9 / 7 rerolls in shops",
+  "카드 칸이 꽉 차도 상점에서 과부하 카드가 똑같이 자주 나옵니다.": "Shops offer overload cards just as often when your card slots are full.",
   "동료를 살리는 시간이 늘었습니다": "Reviving a partner takes longer",
   "멀티에서 동료를 살리려면 옆에 조금 더 오래 있어야 합니다.": "In co-op, you have to stay beside your partner a little longer to revive them.",
   "쓰러진 동료를 살리는 시간: 2초 → 2.5초": "Time to revive a fallen partner: 2 seconds → 2.5 seconds",
@@ -4878,7 +4879,7 @@ function themed(){ // one card that goes with the hand, the likelier the more of
   let k = gr() * l.reduce((n, q) => n + q[1], 0); for (const [t, n] of l) if ((k -= n) < 0) return t; return null;
 }
 function wares(n, calm1){ // calm1: no overload card among them
-  const up = dupes(), k = full() ? Math.min(up.length, n - 1) : !up.length || game.hand.length < 2 || gr() >= .6 ? 0 : up.length > 1 && game.hand.length > 3 && gr() < .3 ? 2 : 1, out = rollCards(n - k, false, false, calm1), lead = !full() && gr() < .6 ? themed() : null; if (lead && out.length && !out.includes(lead)) out[out.findIndex(t => t.k !== 'r')] = lead; up.slice(0, k).forEach(it => out.splice(Math.floor(gr() * (out.length + 1)), 0, it)); return out;
+  const up = dupes(), k0 = !up.length || game.hand.length < 2 || gr() >= .6 ? 0 : up.length > 1 && game.hand.length > 3 && gr() < .3 ? 2 : 1, k = full() ? Math.max(k0, Math.min(up.length, n - 1)) : k0, all = rollCards(n - k0, false, false, calm1), out = all.sort((a, b) => k > k0 ? (b.k === 'r') - (a.k === 'r') : 0).slice(0, n - k), /* a full hand is shown mostly what it can level up, yet an overload card comes as often as to any other: it is drawn first and keeps its place */ lead = !full() && gr() < .6 ? themed() : null; if (lead && out.length && !out.includes(lead)) out[out.findIndex(t => t.k !== 'r')] = lead; up.slice(0, k).forEach(it => out.splice(Math.floor(gr() * (out.length + 1)), 0, it)); return out;
 }
 const gain1 = () => full() ? dupes()[0] || null : rollCards(1, false, false, true)[0], noRoom = it => it !== MEND && !fits(it) && !canUp(it.id);
 const pileRank = q => q === 'g' ? 2 : q == null ? 1 : 0; // colors first, then the overload card, glitch cards at the right end
@@ -6198,7 +6199,7 @@ const isMet = k => DTEST || met.has(k) || (GTEST && k.startsWith('g_')), /* ?gli
 // a headline that has come apart: the same words three times over, in rows that slip, red and blue beside them
 const GLT = t => `<span class="gtx" data-t="${t}">${t}</span>`;
 const VER = '1.7.10', PATCH = [
-  {v: '1.7.10', d: '2027.01.03', h: $t("동료를 살리는 시간이 늘었습니다"), p: [$t("멀티에서 동료를 살리려면 옆에 조금 더 오래 있어야 합니다.")], l: [[$t("멀티"), [$t("쓰러진 동료를 살리는 시간: 2초 → 2.5초")]]]},
+  {v: '1.7.10', d: '2027.01.03', h: $t("동료를 살리는 시간이 늘었습니다"), p: [$t("멀티에서 동료를 살리려면 옆에 조금 더 오래 있어야 합니다.")], l: [[$t("카드"), [$t("카드 칸이 꽉 차도 상점에서 과부하 카드가 똑같이 자주 나옵니다.")]], [$t("멀티"), [$t("쓰러진 동료를 살리는 시간: 2초 → 2.5초")]]]},
   {v: '1.7.9', d: '2027.01.03', h: $t("동료 옆에 서면 살립니다"), p: [$t("멀티에서 버튼을 누르지 않아도 동료를 살릴 수 있습니다. 쓰러진 동료 옆에서도 이제 공격할 수 있습니다.")], l: [[$t("멀티"), [$t("쓰러진 동료 옆에 2초 동안 있으면 살아납니다. Space를 꾹 누르지 않아도 됩니다."), $t("쓰러진 동료 옆에서 공격할 수 없던 문제를 고쳤습니다."), $t("공격하거나 맞으면 살리는 게이지가 처음으로 돌아갑니다.")]]]},
   {v: '1.7.8', d: '2027.01.02', h: $t("과부하 카드를 만날 기회가 늘었습니다"), p: [$t("과부하 카드가 없으면 상점에서 계속 만날 수 있습니다. 멀티의 초반 보스는 조금 약해졌습니다.")], l: [[$t("카드"), [$t("과부하 카드가 없으면 두 번째 상점부터 항상 한 장이 나옵니다."), $t("포식자: 3의 배수 라운드마다 → 얻은 때부터 3라운드마다 카드를 먹습니다."), $t("요술 모자: 3 / 2 / 1의 배수 라운드마다 → 얻은 때부터 3 / 2 / 1라운드마다 카드를 만듭니다."), $t("두 카드의 설명 옆에 남은 라운드가 나옵니다.")]], [$t("멀티"), [$t("보스 체력: 10라운드 약 -13%, 15라운드 약 -10%")]]]},
   {v: '1.7.7', d: '2027.01.02', h: $t("카드의 지금 효과를 바로 봅니다"), p: [$t("카드가 지금 얼마나 강한지 설명 바로 옆의 작은 괄호로 나옵니다. 보스의 체력바도 더 일찍 나옵니다.")], l: [[$t("카드"), [$t("판도라의 상자: 폭발 피해 6 + 공격력의 100% → 4 + 공격력의 100%"), $t("판도라의 상자의 괄호에 폭발 피해 전체가 나옵니다."), $t("쌓이는 카드의 지금 공격력이 아래 줄 대신 설명 옆의 괄호에 나옵니다.")]], [$t("보스"), [$t("대부분의 보스는 라운드가 시작할 때부터 체력바가 나옵니다.")]], [$t("고친 것"), [$t("보스와 싸우다 메인 화면으로 나가면 공격 표시가 남던 문제를 고쳤습니다.")]]]},
