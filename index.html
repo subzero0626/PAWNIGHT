@@ -577,6 +577,7 @@ const $en = {
   "좋아! <b>키보드</b>로도 움직일 수 있어.<br>이번엔 이걸로 저쪽까지!$0": "Nice! The <b>keyboard</b> works too.<br>Use it to get over there!$0",
   "$0<br><b class=\"g\">노란 칸</b>까지 가볼래?$1": "$0<br>Can you reach the <b class=\"g\">yellow tile</b>?$1",
   "좋아! 이번엔 저쪽까지.": "Nice! Now over there.",
+  "검은 폰이다! 옆에 붙어서<br><b>마우스</b>로 겨누고<br>$0 로 베어버려.": "A black pawn! Get next to it,<br>aim with the <b>mouse</b><br>and press $0 to cut it down.",
   "검은 폰이다! 옆에 붙어서<br>$0 로 베어버려.": "A black pawn! Get next to it<br>and press $0 to cut it down.",
   "아야! 괜찮아, 다시 해보자.<br><b class=\"r\">빨간 칸</b>에서 얼른 비켜!": "Ouch! It's okay, try again.<br>Get off the <b class=\"r\">red tiles</b> quickly!",
   "이번 녀석은 공격도 해.<br>바닥이 <b class=\"r\">빨갛게</b> 변하면<br>그 칸에서 <b>비켜봐</b>!": "This one fights back.<br>When the floor turns <b class=\"r\">red</b>,<br><b>move off</b> that tile!",
@@ -1082,6 +1083,19 @@ const $en = {
   "공격력은 모든 피해가 아니라 베기에만 더해집니다. 해 시너지도 더는 마법 피해를 올리지 않습니다.": "Attack adds to slashes only. The Sun synergy no longer raises magic damage.",
   "마우스로 겨누고 벱니다": "Aim with your mouse",
   "마우스가 있는 쪽으로 벨 수 있고, 공격 범위도 알아보기 쉬워졌습니다. 후반의 적은 조금 느려졌습니다.": "You can slash towards your mouse, and your slash area is easier to see. Enemies late in a run are a little slower.",
+  "초반의 적이 약해졌습니다": "Lighter first rounds",
+  "초반 적의 체력을 낮추고, 멀티의 적 수를 줄였습니다. Space를 꾹 누르면 계속 벱니다.": "Enemies have less health in the first rounds, and co-op has fewer of them. Hold Space to keep attacking.",
+  "초반 적의 체력을 낮췄습니다. 차이가 점점 줄어 15라운드부터는 전과 같습니다.": "Enemies have less health early on. The gap closes little by little, and from round 15 it is the same as before.",
+  "1라운드: 폰 4 → 3, 나이트 5 → 4": "Round 1: Pawn 4 → 3, Knight 5 → 4",
+  "5라운드: 폰 6 → 5, 나이트와 비숍 8 → 7, 룩 13 → 11": "Round 5: Pawn 6 → 5, Knight and Bishop 8 → 7, Rook 13 → 11",
+  "보스 체력: 5라운드 약 -16%, 10라운드 약 -6%": "Boss health: about -16% in round 5, about -6% in round 10",
+  "라운드마다 더 나오는 적: +45% → +30%": "Extra enemies each round: +45% → +30%",
+  "한꺼번에 나와 있는 적이 라운드가 갈수록 더 늘던 것을, 혼자 할 때보다 1명만 많게 줄였습니다.": "The number of enemies out at once no longer grows further with the rounds: it is just 1 more than when playing alone.",
+  "적이 줄어든 만큼, 적이 떨구는 금화는 약 11% 늘었습니다.": "To make up for it, enemies drop about 11% more coins.",
+  "Space를 꾹 누르면 걷는 중에도 계속 벱니다.": "Hold Space to keep attacking, even while walking.",
+  "튜토리얼에서도 마우스가 있는 쪽으로 벱니다.": "You attack towards your mouse in the tutorial too.",
+  "J, P, M, R, T, Enter 단축키를 없앴습니다. 일시정지는 Esc입니다.": "Removed the J, P, M, R, T and Enter shortcuts. Esc pauses the game.",
+  "걸을 때 공격 범위가 폰과 같은 속도로 움직입니다.": "The attack area now moves at the same speed as your pawn.",
   "마우스가 있는 쪽으로 공격합니다. 폰도 그쪽을 부드럽게 바라봅니다.": "You attack towards your mouse, and your pawn turns smoothly to face it.",
   "방향키로 움직이면 전처럼 움직이는 쪽으로 공격합니다.": "If you move with the arrow keys, you attack the way you move, as before.",
   "공격 범위를 흰 선 하나로 이어 그려서, 빨간 칸 위에서도 잘 보입니다.": "Your slash area is now drawn with one white outline that stays clear even over red squares.",
@@ -1383,8 +1397,8 @@ const $en = {
   "<b>$0:$1</b>시간": "<b>$0:$1</b>Time",
   "<b>$0</b>최고 기록": "<b>$0</b>Best",
   "최고": "Best",
-  "다시 하기<i class=\"kk\"> (R)</i>": "Play Again<i class=\"kk\"> (R)</i>",
-  "처음으로<i class=\"kk\"> (T)</i>": "Main Menu<i class=\"kk\"> (T)</i>",
+  "다시 하기": "Play Again",
+  "처음으로": "Main Menu",
   "결과 복사": "Copy Result",
   "결과 공유": "Share Result",
   "저장됨": "Saved",
@@ -1888,11 +1902,13 @@ function aimParts(k){ // k: one bit for each of AIM8
 }
 const aimC = [[.96, .2], [.45, .07]].map(l => l.map((o, i) => { const m = basic(i ? C.black : 0xffffff, o); m.side = T.DoubleSide; return m; })), aimPool = [];
 for (let i = 0; i < 28; i++){ const m = new T.Mesh(aimG, aimC[0][0]); m.fill = new T.Mesh(aimG, aimC[0][1]); m.fill.position.y = -.006; m.add(m.fill); m.visible = false; S.add(m); aimPool.push(m); }
-function drawAim(ts){
+function drawAim(ts){ // the marks walk with the pawn, step for step, and turn at once
+  let dx = pg.position.x - X(P.x), dz = pg.position.z - X(P.z); const sx = Math.abs(dx) > .005 ? Math.sign(dx) : 0, sz = Math.abs(dz) > .005 ? Math.sign(dz) : 0, far = Math.ceil(Math.max(Math.abs(dx), Math.abs(dz)) - .005);
+  for (let i = 1; i <= far; i++) if (ts.some(([a, b]) => !inB(a + sx * i, b + sz * i))){ dx = dz = 0; break; } // a step, or a bump against the edge, that would carry them off the board: they stay on their squares
   const key = (a, b) => a + ',' + b, h = new Set(ts.map(([a, b]) => key(a, b)));
   for (const q of h){ const m = aimPool[aimN++], [a, b] = q.split(',').map(Number), c = aimC[mine() ? 0 : 1]; if (!m) return;
     const [l, f] = aimParts(AIM8.reduce((k, [x, z], i) => k | h.has(key(a + x, b + z)) << i, 0));
-    m.geometry = l; m.fill.geometry = f; m.material = c[0]; m.fill.material = c[1]; m.visible = true; onTile(m, a, b, .011); }
+    m.geometry = l; m.fill.geometry = f; m.material = c[0]; m.fill.material = c[1]; m.visible = true; onTile(m, a, b, .011); m.position.x += dx; m.position.z += dz; }
 }
 let aimN = 0, previewId = null;
 const prevM = basic(C.red, 0.5), prevPool = [];
@@ -3489,13 +3505,13 @@ function rout(){
 }
 const TOUGH = 1.35, FEW = .78, COOPB = 2; // fewer pieces, each one sturdier; bosses have twice the health for two
 const along = (l, w) => l.reduce((r, [b, v], i) => w >= b ? v : i && w > l[i - 1][0] ? l[i - 1][1] + (v - l[i - 1][1]) * (w - l[i - 1][0]) / (b - l[i - 1][0]) : r, l[0][1]); // a value read off a line through a few points
-const inflate = w => along([[1, 1], [3, 1.14], [5, 1.27], [8, 1.35], [10, 1.39], [20, 1.39], [25, 1.37], [30, 1.37], [40, 1.3]], w); // sturdier early on, when a hand already hits hard; late in a run health asks for a good hand, yet grows slowly enough not to get tedious
+const inflate = w => along([[1, 1], [3, 1.14], [5, 1.27], [8, 1.35], [10, 1.39], [20, 1.39], [25, 1.37], [30, 1.37], [40, 1.3]], w) * along([[1, .76], [5, .84], [10, .94], [15, 1]], w); // the second line: lighter first rounds (a pawn begins with 3), climbing a little faster, back to the full health by round 15; late in a run health asks for a good hand, yet grows slowly enough not to get tedious
 const CROWD = w => along([[1, 1], [2, 1.2], [3, 1.3], [5, 1.3], [8, 1.1], [11, 1.1], [14, 1.15], [20, 1.35], [30, 1.8]], w); // fuller first rounds, a breath around round 10, then slowly more of them
 const hpUp = w => hpUp1(w) * inflate(w), hpUp1 = w => w > 20 ? hpUp1(20) + (w - 20) * .16 * TOUGH : (1 + (w - 1) * 0.045 + (w - 1) ** 2 * 0.003) * TOUGH; // enemy health by wave, a steady climb once the run is won
 const GOLD = {pawn: 1, knight: 2, bishop: 2, rook: 3, queen: 5, king: 10};
 function gainGold(f){
   let g = (GOLD[f.type] || 1) * (f.af === 'gild' ? 2 : 1) + (f.boss ? 6 : 0);
-  g = g * (U.tooth ? 1 + val('tooth') : 1) * (f.boss ? (coop ? .55 : 1) : coop ? .96 : 1.4); g = Math.floor(g) + (gr() < g % 1 ? 1 : 0); if (!g) return; // fewer pieces, so each is worth more; for two each coin counts for both
+  g = g * (U.tooth ? 1 + val('tooth') : 1) * (f.boss ? (coop ? .55 : 1) : coop ? 1.07 : 1.4); g = Math.floor(g) + (gr() < g % 1 ? 1 : 0); if (!g) return; // fewer pieces, so each is worth more; for two each coin counts for both
  
   dropCoins(f.x, f.z, g);
 }
@@ -3615,7 +3631,7 @@ const bossesAt = w => [bossAt(w)], bossLine = w => bossesAt(w).map(k => $t`${BOS
 const bossAt = w => (game.bosses && game.bosses[w]) || (game.bosses ? game.bosses[w] = gpick(CHESS) : 'knight');
 const bossTok = k => BK[k].u.map(t => `${t}*boss:${k}`);
 const COST = {pawn: 1, knight: 2, bishop: 2, rook: 3, queen: 5};
-const capAlive = () => Math.min(12, Math.round(along([[1, 4], [3, 5], [8, 6], [11, 7], [16, 8], [21, 9], [26, 11]], game.wave)) + (game.gl ? 4 : 0) + (coop ? COOPA + Math.floor(game.wave / 8) : 0)); // never more than 12 at once, for the sake of slow computers
+const capAlive = () => Math.min(12, Math.round(along([[1, 4], [3, 5], [8, 6], [11, 7], [16, 8], [21, 9], [26, 11]], game.wave)) + (game.gl ? 4 : 0) + (coop ? COOPA : 0)); // never more than 12 at once, for the sake of slow computers
 function compose(w){
   const out = [];
   if (w % 5 === 0) out.push(...bossTok(bossAt(w)));
@@ -3641,7 +3657,7 @@ const loading = f => f.load > 0 && !!nearestH(f).kit.U.gload; // for two, only t
 const stony = f => freezeT > 0 || loading(f);
 const AFS = ['crack', 'shield', 'gild', 'bomb', 'flag', 'heavy'];
 const PAWN_AF = ['bomb', 'flag']; // only a pawn carries a charge or a standard: the rest have their hands full
-const COOPN = .45, COOPA = 1, COOPH = 1.2; // for two: so many more men, how many more at once, and how much sturdier each is. All of their health together is about 1.75 times that of a run alone
+const COOPN = .3, COOPA = 1, COOPH = 1.2; // for two: so many more men, how many more at once, and how much sturdier each is. All of their health together is about 1.55 times that of a run alone. Too many of them block the way, which is hard in itself
 function planWave(w){
   const boss = w % 5 === 0;
   const queue = compose(w);
@@ -3752,7 +3768,7 @@ const TUT = [
   {s: () => mode === 1 ? $t('<b class="r">하드</b>는 아직 일러!<br>나를 눌러서 <b>하얀색</b>으로 바꿔줘.') : mode === 2 ? $t('<b class="u">멀티</b>는 친구가 있어야 해!<br>나를 눌러서 <b>하얀색</b>으로 바꿔줘.') : $t('하얀색이 <b>일반</b>이야.<br>처음엔 이걸로 하자. 시작!'), f: () => mode ? boxEl('#flip', 14) : boxEl('#start', 12), n: titleB, a: () => mid2(mode ? '#flip' : '#start'), on(){ tut.go = 1; }, ok: () => game.state === 'wave'},
   {s: () => $t`${touchy() ? $t('화면을 <b>밀면</b> 움직여.') : walkBy === 'keys' ? $t('움직이는 법부터!') : walkBy === 'mouse' ? $t('움직이는 법부터!<br><b>마우스</b>로 가고 싶은 쪽을 <b>클릭</b>해.<br>꾹 누르면 계속 걸어.') : $t('움직이는 방법은 <b>두 가지</b>야!<br>먼저 <b>마우스</b>로 가고 싶은 쪽을 <b>클릭</b>해.<br>꾹 누르면 계속 걸어.')}<br><b class="g">노란 칸</b>까지 가볼래?${walkBy === 'keys' ? wasd() : ''}`, can: 'm', on(){ tut.goal = [3, 4]; }, ok: () => P.x === 3 && P.z === 4 && !P.anim},
   {s: () => touchy() || walkBy !== 'both' ? $t('좋아! 이번엔 저쪽까지.') : $t`좋아! <b>키보드</b>로도 움직일 수 있어.<br>이번엔 이걸로 저쪽까지!${wasd()}`, can: 'k', on(){ tut.goal = [6, 6]; }, ok: () => P.x === 6 && P.z === 6 && !P.anim},
-  {s: () => $t`검은 폰이다! 옆에 붙어서<br>${hitKey()} 로 베어버려.`, can: 'st', on(){ tutFoe(2, true); }, a: () => over3(pawns()[0] && pawns()[0].state !== 'spawn' ? pawns()[0].g : null, 1.45), ok: () => !pawns().length},
+  {s: () => touchy() ? $t`검은 폰이다! 옆에 붙어서<br>${hitKey()} 로 베어버려.` : $t`검은 폰이다! 옆에 붙어서<br><b>마우스</b>로 겨누고<br>${hitKey()} 로 베어버려.`, can: 'st', on(){ tutFoe(2, true); }, a: () => over3(pawns()[0] && pawns()[0].state !== 'spawn' ? pawns()[0].g : null, 1.45), ok: () => !pawns().length},
   {s: () => tut.ouch ? $t('아야! 괜찮아, 다시 해보자.<br><b class="r">빨간 칸</b>에서 얼른 비켜!') : $t('이번 녀석은 공격도 해.<br>바닥이 <b class="r">빨갛게</b> 변하면<br>그 칸에서 <b>비켜봐</b>!'),
     can: 'H', on(){ tut.dodge = 0; tut.ouch = 0; tutFoe(3); }, ok: () => tut.dodge,
     tick(){ const f = pawns()[0]; if (!f){ tut.eye = null; if (!foes.length) tutFoe(3); return; }
@@ -5817,7 +5833,8 @@ const isMet = k => met.has(k) || (GTEST && k.startsWith('g_')), /* ?glitch: that
 // the newest on top: version, day, headline, a few words from us, then the changes by subject
 // a headline that has come apart: the same words three times over, in rows that slip, red and blue beside them
 const GLT = t => `<span class="gtx" data-t="${t}">${t}</span>`;
-const VER = '1.6.3', PATCH = [
+const VER = '1.6.4', PATCH = [
+  {v: '1.6.4', d: '2027.01.02', h: $t("초반의 적이 약해졌습니다"), p: [$t("초반 적의 체력을 낮추고, 멀티의 적 수를 줄였습니다. Space를 꾹 누르면 계속 벱니다.")], l: [[$t("난이도"), [$t("초반 적의 체력을 낮췄습니다. 차이가 점점 줄어 15라운드부터는 전과 같습니다."), $t("1라운드: 폰 4 → 3, 나이트 5 → 4"), $t("5라운드: 폰 6 → 5, 나이트와 비숍 8 → 7, 룩 13 → 11"), $t("보스 체력: 5라운드 약 -16%, 10라운드 약 -6%")]], [$t("멀티"), [$t("라운드마다 더 나오는 적: +45% → +30%"), $t("한꺼번에 나와 있는 적이 라운드가 갈수록 더 늘던 것을, 혼자 할 때보다 1명만 많게 줄였습니다."), $t("적이 줄어든 만큼, 적이 떨구는 금화는 약 11% 늘었습니다.")]], [$t("조작"), [$t("Space를 꾹 누르면 걷는 중에도 계속 벱니다."), $t("튜토리얼에서도 마우스가 있는 쪽으로 벱니다."), $t("J, P, M, R, T, Enter 단축키를 없앴습니다. 일시정지는 Esc입니다.")]], [$t("화면"), [$t("걸을 때 공격 범위가 폰과 같은 속도로 움직입니다.")]]]},
   {v: '1.6.3', d: '2027.01.02', h: $t("마우스로 겨누고 벱니다"), p: [$t("마우스가 있는 쪽으로 벨 수 있고, 공격 범위도 알아보기 쉬워졌습니다. 후반의 적은 조금 느려졌습니다.")], l: [[$t("조작"), [$t("마우스가 있는 쪽으로 공격합니다. 폰도 그쪽을 부드럽게 바라봅니다."), $t("방향키로 움직이면 전처럼 움직이는 쪽으로 공격합니다.")]], [$t("화면"), [$t("공격 범위를 흰 선 하나로 이어 그려서, 빨간 칸 위에서도 잘 보입니다.")]], [$t("난이도"), [$t("적 공격 속도: 16라운드부터 +20% → +15%, 21라운드부터 +35% → +25%, 26라운드부터 +50% → +40%. 11라운드부터 +10%는 그대로입니다.")]], [$t("고친 문제"), [$t("어딘가 고장 난 것들도 조금 손봤습니다.")]]]},
   {v: '1.6.2', d: '2027.01.01', h: $t("너무 강한 카드를 낮췄습니다"), p: [$t("혼자서 판을 끝내던 카드 몇 장을 낮췄습니다. 보석 찾기는 더 어려워졌습니다.")], l: [[$t("카드"), [$t("결투가의 장갑: 공격을 피한 뒤 다음 베기 피해 ×2 / 2.5 / 3배 → ×1.5 / 1.75 / 2배"), $t("해적의 금니: 50 / 75 / 100% → 30 / 40 / 60%"), $t("도플갱어의 거울: 레벨이 오르는 카드 1 / 2 / 3장 → 1장. 거울 자체의 레벨은 사라졌습니다."), $t("화룡의 심장: 폭발로 처치한 적이 항상 폭발하는 대신, 3번째 처치마다 폭발할 때 함께 셉니다."), $t("판도라의 상자: 폭발 피해 6 + 공격력의 150% → 6 + 공격력의 100%")]], [$t("보석 찾기"), [$t("컵을 섞는 횟수: 첫 번째 판 7 → 12번, 두 번째 판 12 → 16번"), $t("컵을 한 번 섞는 시간: 첫 번째 판 0.3 → 0.19초, 두 번째 판 0.19 → 0.14초")]], [$t("난이도"), [$t("하드에서 보스가 아닌 적의 체력: +5% → +15%")]], [$t("멀티"), [$t("땅이 전보다 천천히 넓어지고, 최대 크기도 76 → 66칸으로 줄었습니다.")]], [$t("업적"), [$t("대검: 한 대에 피해 50 이상 → 100 이상")]], [$t("고친 문제"), [$t("Tab으로 팀원의 시너지를 볼 때 필요한 장수가 보이지 않던 문제를 고쳤습니다."), $t("적이 떨어질 자리의 표시가 발판에 묻히던 문제를 고쳤습니다."), $t("플레이 시간이 실제보다 짧게 나오던 문제를 고쳤습니다."), $t("어딘가 고장 난 것들도 조금 손봤습니다.")]]]},
   {v: '1.6.1', d: '2027.01.01', h: $t("멀티를 다듬었습니다"), p: [$t("멀티에서 적의 수와 보물 상자, Tab 화면을 손봤습니다. 갑자기 적이 떨어지던 문제도 고쳤습니다.")], l: [[$t("멀티"), [$t("적이 약 20% 적게 나오고, 한 명의 체력과 주는 금화가 1.2배가 됩니다. 보스는 그대로입니다."), $t("Tab을 누르고 있으면 팀원의 유물도 보입니다."), $t("보드가 파란색 대신 회색으로 나옵니다.")]], [$t("유물"), [$t("왕가의 문장: 이미 다 채운 시너지는 건너뛰고, 그다음으로 많은 무늬를 1장 더 셉니다.")]], [$t("화면"), [$t("하드에서는 라운드 표시 아래에 하드의 효과가 나옵니다."), $t("적 공격 속도 표시를 라운드 표시 아래로 옮기고 작게 줄였습니다."), $t("결과 화면의 카드가 많이 모은 시너지부터 색깔별로 놓입니다.")]], [$t("고친 문제"), [$t("적이 떨어질 자리의 표시가 먼저 사라지던 문제를 고쳤습니다."), $t("보물 상자에서 과부하 카드가 나오던 문제를 고쳤습니다."), $t("멀티에서 보물 상자의 설명이 실제보다 적은 카드 수를 보여 주던 문제를 고쳤습니다.")]]]},
@@ -5936,7 +5953,7 @@ function endCard(rec){
   return `<div class="end${coop ? ' co' : ''}"><div class="hd">${coop ? pc(m ? 'hero' : 'mate', $t('나')) : pc('hero')}<div class="rd"><span>${$t('라운드')}</span><h2>${game.wave}</h2>${rec ? $t('<em>새 최고 기록</em>') : ''}</div>${coop ? pc(m ? 'mate' : 'hero', $t('팀원')) : ''}</div>${who}
     <div class="tl"><div>${$t`<b>${game.kills}</b>처치`}</div><div>${$t`<b>${Math.floor(tm / 60)}:${String(tm % 60).padStart(2, '0')}</b>시간`}</div><div>${$t`<b>${best}</b>최고 기록`}</div><div><b>${game.top.toLocaleString()}</b>${$t('가장 큰 한 방')}</div></div>
     ${coop ? shares() : ''}${fan()}
-    <div class="bs"><button class="b0" id="again">${$t('다시 하기<i class="kk"> (R)</i>')}</button><button id="menu">${$t('처음으로<i class="kk"> (T)</i>')}</button><button id="share">${touchOnly ? $t('결과 공유') : $t('결과 복사')}</button></div></div>`;
+    <div class="bs"><button class="b0" id="again">${$t('다시 하기')}</button><button id="menu">${$t('처음으로')}</button><button id="share">${touchOnly ? $t('결과 공유') : $t('결과 복사')}</button></div></div>`;
 }
 // a fallen partner gets up with one heart after somebody next to them has held the key long enough
 const REV_T = 1.5, mate = h => heroes().find(o => o !== h), helping = h => { const o = mate(h); return !!o && !!o.st.down && !h.st.down && Math.max(Math.abs(h.st.x - o.st.x), Math.abs(h.st.z - o.st.z)) <= 1; };
@@ -6057,7 +6074,7 @@ function mouseDir(){ // which of the four squares round the pawn lies towards th
 }
 // the pawn looks and strikes towards the mouse, whatever walks it, also while the mouse lies still. Only the arrow keys (that hand is not on the mouse), a gamepad or a mouse gone from the page give the direction back to the feet
 function aimDir(){
-  if (tut || !mouse.aim || peek || grab || me().st.down || !(game.state === 'wave' || game.state === 'clear' || (game.state === 'rest' && !(room && room.warp)))) return null; // in a rest room a blow leaves P.fx alone: cups and relics are still picked by the way the pawn stepped
+  if (!tutCan('s') || !mouse.aim || peek || grab || me().st.down || !(game.state === 'wave' || game.state === 'clear' || (game.state === 'rest' && !(room && room.warp)))) return null; // in a rest room a blow leaves P.fx alone: cups and relics are still picked by the way the pawn stepped
   return mouse.d = mouseDir() || mouse.d; // right over the pawn it keeps looking where it did
 }
 const mouseUp = () => { const i = walk.findIndex(q => q.c === 'mouse'); if (i >= 0) walk.splice(i, 1); };
@@ -6088,25 +6105,22 @@ addEventListener('blur', () => { heldK = null; previewId = null; });
 addEventListener('keydown', e => {
   au();
   const k = e.key.toLowerCase();
-  if (k === 'm' && e.target.tagName !== 'INPUT'){ toggleMute(); return; }
-  if (game.paused){ if (k === 'p' || k === 'escape'){ e.preventDefault(); pause(); } return; }
+  if (game.paused){ if (k === 'escape'){ e.preventDefault(); pause(); } return; }
   if (e.target.tagName === 'INPUT') return;
-  if (tut && tut.tell && (k === ' ' || k === 'enter' || k === 'j')){ e.preventDefault(); if (!e.repeat) tutNext(); return; }
+  if (tut && tut.tell && k === ' '){ e.preventDefault(); if (!e.repeat) tutNext(); return; }
   if (tut && game.state === 'title' && tut.tell) return;
   if (fd){ e.preventDefault(); if (!e.repeat) foundTap(); return; }
   if (game.state === 'title'){ if (e.repeat) return;
     if (k === 'escape' || (k === ' ' && menu)){ const b = k === ' ' && menu === 'net' ? $('go') || $('cp') || $('mk') : $('back'); if (b){ e.preventDefault(); b.click(); } else if (menu === 'net') netShut(); else if (menu === 'ach') achShut(); else if (menu === 'codex') dexShut(); }
     else if (menu === 'codex'){ if (k.startsWith('arrow')) e.preventDefault(); dexKey(k); }
     else if (menu === 'ach'){ const d = {a: -1, arrowleft: -1, d: 1, arrowright: 1}[k]; if (d){ e.preventDefault(); achTurn(d); } }
-    else if (!menu){ const d = {a: -1, arrowleft: -1, d: 1, arrowright: 1}[k]; if (d){ e.preventDefault(); pickMode(mode + d); } else if ((k === ' ' || k === 'enter') && !e.target.closest('.tools,#ach,#bk') && !(k === 'enter' && e.target.id === 'flip')){ e.preventDefault(); if (!e.repeat) playMode(); } } return; }
+    else if (!menu){ const d = {a: -1, arrowleft: -1, d: 1, arrowright: 1}[k]; if (d){ e.preventDefault(); pickMode(mode + d); } else if (k === ' ' && !e.target.closest('.tools,#ach,#bk')){ e.preventDefault(); if (!e.repeat) playMode(); } } return; }
   if (k === 'tab' && coop && game.state !== 'over'){ e.preventDefault(); if (!e.altKey) peekK = true; return; }
   if (room && room.open && k >= '1' && k <= '9' && k.length === 1){ const i = +k - 1; if (i < room.goods.length){ if (room.sel === i) cmd('u', i); else { room.sel = i; sfx('tick'); } } return; }
   if (DIRS[k]){ e.preventDefault(); if (walkBy === 'mouse') return; mouse.on = false; if (k.startsWith('arrow')) mouse.aim = false; if (!walk.some(q => q.c === e.code)){ walk.push({c: e.code, d: DIRS[k]}); walkT = performance.now() + HOLD; walkA = null; } if (!e.repeat) cmd('m', ...DIRS[k]); }
-  else if (k === ' ' || k === 'j'){ e.preventDefault(); swingCmd(e.repeat); }
+  else if (k === ' '){ e.preventDefault(); if (!e.repeat){ atkKey = e.code; atkT = performance.now() + 60; swingCmd(); } }
   else if (false && CK.includes(k)){ if (!e.repeat && DK.hand[CK.indexOf(k)]){ heldK = {k, id: DK.hand[CK.indexOf(k)]}; previewId = heldK.id; $('hand').querySelectorAll('button.hc')[CK.indexOf(k)]?.classList.add('held'); } }
-  else if ((k === 'p' || k === 'escape') && (game.state === 'wave' || game.state === 'clear' || game.state === 'rest' || game.paused)) pause();
-  else if (k === 'r' && game.state === 'over') again();
-  else if (k === 't' && game.state === 'over') toTitle();
+  else if (k === 'escape' && (game.state === 'wave' || game.state === 'clear' || game.state === 'rest' || game.paused)) pause();
 });
 $('pz').addEventListener('pointerdown', e => { e.preventDefault(); if (['wave', 'clear', 'rest'].includes(game.state)) pause(); });
 // a press outside an open window closes it
@@ -6189,7 +6203,7 @@ addEventListener('pointercancel', e => { if (touch && e.pointerId === touch.id){
 
 /* ---------- orders: every hand on the board goes through here ---------- */
 // alone an order runs at once; online it is sent, and both computers run it on the same tick
-const cmd = (...a) => { if (tut && tut.tell && a[0] !== 'p'){ if (a[0] === 's') tutNext(); return; } if (tut && a[0] !== 'p' && !tutCan(a[0])){ if (a[0] === 's' && tut.can.includes('C') && room) runCmd(H1, a); return; } if (net){ if (net.q.length < 8 || 'hpy'.includes(a[0])) net.q.push(a); } else runCmd(H1, a); }; // while the other side stands still the keys pressed here must not pile up
+const cmd = (...a) => { if (tut && tut.tell && a[0] !== 'p'){ if (a[0] === 's' || a[0] === 't') tutNext(); return; } if (tut && a[0] !== 'p' && !tutCan(a[0])){ if (a[0] === 's' && tut.can.includes('C') && room) runCmd(H1, a); return; } if (net){ if (net.q.length < 8 || 'hpy'.includes(a[0])) net.q.push(a); } else runCmd(H1, a); }; // while the other side stands still the keys pressed here must not pile up
 function runCmd(h, a){
   const [k, x, z] = a, dir = Number.isInteger(x) && Number.isInteger(z) && Math.abs(x) + Math.abs(z) === 1;
   if (k === 'p'){ if (['wave', 'clear', 'rest'].includes(game.state)) setPause(!!x); return; }
@@ -6208,8 +6222,14 @@ function runCmd(h, a){
   });
 }
 // a swing beside the merchant buys what this player has picked. A key kept down goes on slashing in a fight, but in a rest room one press does one thing: getting a partner up must not also take a relic
+let atkKey = '', atkT = 0; // the attack key that is held down. The keyboard's own repeat is not used: it starts late and stops as soon as another key is pressed
+addEventListener('keyup', e => { if (e.code === atkKey) atkKey = ''; }, true); addEventListener('blur', () => { atkKey = ''; });
+function stepAtk(){ // as long as it is held, the next blow follows as soon as the last one is over
+  if (!atkKey || game.paused || fd || (tut && tut.tell) || !['wave', 'clear', 'rest'].includes(game.state)) return; const now = performance.now(), h = me();
+  if (now < atkT || h.swing || h.st.cd > (net ? Math.max(0, net.sent - net.tick) * TICK : 0)) return; atkT = now + (net ? 50 : 0); swingCmd(true);
+}
 let holding = false; const endHold = () => { if (holding){ holding = false; cmd('h', 0); } };
-addEventListener('keyup', e => { if (e.key === ' ' || e.key.toLowerCase() === 'j') endHold(); }); for (const q of ['pointerup', 'pointercancel', 'blur']) addEventListener(q, endHold);
+addEventListener('keyup', e => { if (e.key === ' ') endHold(); }); for (const q of ['pointerup', 'pointercancel', 'blur']) addEventListener(q, endHold);
 const swingCmd = rep => { const st = me().st, n = room && room.npc; if (rep && game.state === 'rest' && !(net && helping(me()))) return; if (room && room.off){ room.off = null; return; } if (net && helping(me())){ if (!holding){ holding = true; cmd('h', 1); } if (game.state === 'rest') return; } if (net && game.state === 'rest' && n && n.merchant && !room.warp && Math.max(Math.abs(st.x - n.x), Math.abs(st.z - n.z)) === 1) cmd('u', room.sel); else { const d = aimDir(); if (d) cmd('t', ...d); else cmd('s', rep ? 1 : 0); } };
 
 /* ---------- online ---------- */
@@ -6873,9 +6893,9 @@ let last = performance.now(), clock = 0;
 setTheme(0);
 function stepHero(dt, real){
   const to1 = swing && swing.d || (mine() && !swing && aimDir()) || null; // where the blow goes, if not straight ahead. Only the picture follows the mouse: the partner's game hears of it with the blow
-  if (!P.down && tutCan('s') && (game.state === 'wave' || game.state === 'clear' || game.state === 'rest')) drawAim(aimTiles(to1));
   let hop = 0;
   if (P.anim){ P.g = pg; hop = stepAnim(P, dt); } else pg.position.copy(tpos(P.x, P.z));
+  if (!P.down && tutCan('s') && (game.state === 'wave' || game.state === 'clear' || game.state === 'rest')) drawAim(aimTiles(to1));
   { const o = coop && mate(curH), to = o && o.st.x === P.x && o.st.z === P.z ? .2 : 0; P.off = (P.off || 0) + (to - (P.off || 0)) * Math.min(1, real * 12); if (P.off > .001){ const k = curH === H1 ? -P.off : P.off; pg.position.x += k; pg.position.z -= k; } } // side by side on the stairs
   P.face += angD((to1 ? Math.atan2(...to1) : Math.atan2(P.fx, P.fz)) - P.face) * (1 - Math.exp(-real * 20)); // it turns on the spot, with no hop: the mouse turns it all the time
   pg.rotation.y = P.face;
@@ -7193,7 +7213,7 @@ function achEnd(){ menu = ''; $('al')?.remove(); const box = $('ov').querySelect
 
 function frame(now){
   requestAnimationFrame(frame); // asked for first: one bad frame must not stop the game
-  easeOff(now - last); pollPads(); stepWalk(); const gone = (now - last) / 1000, real = Math.max(0, Math.min(gone, 0.05)); last = now; if (!game.paused && ['wave', 'clear', 'rest'].includes(game.state)) game.time = (game.time || 0) + Math.max(0, Math.min(gone, 1)); // by the clock on the wall, the rooms between the rounds too; not while it is paused or out of sight
+  easeOff(now - last); pollPads(); stepWalk(); stepAtk(); const gone = (now - last) / 1000, real = Math.max(0, Math.min(gone, 0.05)); last = now; if (!game.paused && ['wave', 'clear', 'rest'].includes(game.state)) game.time = (game.time || 0) + Math.max(0, Math.min(gone, 1)); // by the clock on the wall, the rooms between the rounds too; not while it is paused or out of sight
   if (net) netRun(now); else if (!game.paused) step(real);
   if (!game.paused){ stepPeek(real); withH(me(), () => view(real)); } if (tut && !game.paused) stepTut(real);
   achView(real); glPost(real); foundView(real);
