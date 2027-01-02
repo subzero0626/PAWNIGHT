@@ -583,6 +583,8 @@ const $en = {
   "마침 상인이 왔네!<br><b>옆으로 가봐.</b>": "Look, a merchant!<br><b>Go stand next to them.</b>",
   "카드를 <b>두 번</b> 탭!": "<b>Double-tap</b> a card!",
   " 나 클릭!": " or click!",
+  "조작이 손에 안 맞아?<br><b>이동 조작</b>이랑 <b>공격 방향</b>은<br>첫 화면의 <b>설정</b>에서 바꿀 수 있어.": "Controls feel off?<br>You can change <b>how you move</b><br>and <b>where you attack</b><br>in <b>Settings</b> on the first screen.",
+  "카드 설명이 보일 때<br>$0 을 꾹 눌러봐!<br><b>레벨마다</b> 얼마나 세지는지 나와.": "While a card is described,<br>hold $0!<br>It shows how strong the card gets<br>at <b>every level</b>.",
   "마음에 드는 걸로 한 장 사봐.<br>$0": "Buy any card you like.<br>$0",
   "카드는 <b>들고만 있어도</b> 힘이 돼.<br>그리고 카드마다 <b>무늬</b>가 있어.<br>이건 <b class=\"u\">달</b> 무늬!": "Cards help you <b>just by holding them</b>.<br>Each one also has a <b>symbol</b>.<br>This is the <b class=\"u\">Moon</b>!",
   "같은 <b class=\"u\">달</b> 무늬로<br><b>한 장 더</b> 사볼래?": "Why not buy <b>one more</b><br>with the same <b class=\"u\">Moon</b> symbol?",
@@ -830,6 +832,7 @@ const $en = {
   "일부 카드의 설명을 알아보기 쉽게 고쳤습니다.": "The text of some cards is easier to understand.",
   "새 카드 점술사의 수정구: 상점에서 새 물건을 10 / 9 / 7번 볼 때마다 공격력 +0.2배": "New card, Seer's Crystal Ball: attack +0.2× for every 10 / 9 / 7 rerolls in shops",
   "카드 칸이 꽉 차도 상점에서 과부하 카드가 똑같이 자주 나옵니다.": "Shops offer overload cards just as often when your card slots are full.",
+  "튜토리얼에서 조작을 바꾸는 곳과 Tab 키를 알려 줍니다.": "The tutorial now shows where to change the controls and what Tab does.",
   "Tab으로 레벨별 수치를 봅니다": "See every level with Tab",
   "카드를 강화하면 얼마나 세지는지 바로 확인할 수 있습니다.": "You can now check how much stronger a card gets as it levels up.",
   "카드 설명을 보면서 Tab을 누르고 있으면 레벨별 수치가 나옵니다.": "Hold Tab while reading a card to see its numbers at every level.",
@@ -4126,6 +4129,7 @@ const TUT = [
       if (f.state === 'tele' && tut.eye !== f){ tut.eye = f; tut.red = f.plan.tiles; f.t = f.tt = f.tt * 1.7; } // slower than in a real round
       else if (f.state !== 'tele' && tut.eye === f){ tut.eye = null; if (tut.red.some(([a, b]) => a === P.x && b === P.z)) tut.ouch = 1; else tut.dodge = 1; } }},
   {s: () => $t('잘 피했어! 이제 <b>반격</b>이다!'), a: () => over3(pawns()[0] ? pawns()[0].g : null, 1.45), ok: () => !pawns().length},
+  {pc: 1, s: () => $t('조작이 손에 안 맞아?<br><b>이동 조작</b>이랑 <b>공격 방향</b>은<br>첫 화면의 <b>설정</b>에서 바꿀 수 있어.')},
   {s: () => $t('이 하트가 내 <b class="r">체력</b>이야.<br>맞으면 하나씩 깨지고,<br>전부 깨지면 끝나.'), f: () => boxFl(hearts.map(h => h.o.getWorldPosition(new T.Vector3())), 46), a: () => [...onScr(hearts.reduce((v, h) => v.add(h.o.getWorldPosition(new T.Vector3())), new T.Vector3()).divideScalar(hearts.length || 1).setY(FY + .8)), 0]},
   {s: () => $t('적을 처치하거나 여러 방법으로<br><b class="g">코인</b>을 얻을 수 있어.')},
   {s: () => $t('그중 하나가 <b>항아리 깨기</b>야.<br>전부 깨봐!'), can: 'C', on(){ P.hp = P.max; tutRoom('pots'); foes.forEach(f => { if (f.pot) f.gold = 9; }); }, ok: () => !foes.some(f => f.pot) && !coins.length},
@@ -4134,6 +4138,7 @@ const TUT = [
       // three easy cards of one symbol, so any two of them make a pair
       const l = ITEMS.filter(t => ['axe', 'dagger', 'scythe', 'cerb', 'watch'].includes(t.id)); room.goods = gshuffle(l).slice(0, 3).map(item => ({item})); room.goods.forEach(q => { game.sym[q.item.id] = [1]; if (cardT[q.item.id]){ cardT[q.item.id].dispose(); delete cardT[q.item.id]; } }); },
     a: () => over3(room && room.npc && room.npc.g, 2.1), ok: () => room && room.open},
+  {pc: 1, s: () => $t`카드 설명이 보일 때<br>${'<kbd>Tab</kbd>'} 을 꾹 눌러봐!<br><b>레벨마다</b> 얼마나 세지는지 나와.`, f: () => boxEl('#shop', 8), o: 'blra'}, // only told: Space goes on, so nobody is stuck here without the key
   {s: () => $t`마음에 드는 걸로 한 장 사봐.<br>${touchy() ? $t('카드를 <b>두 번</b> 탭!') : hitKey() + $t(' 나 클릭!')}`, can: 'u', f: () => boxEl('#shop', 8), o: 'blra', ok: () => game.hand.length > 0},
   {s: () => $t('카드는 <b>들고만 있어도</b> 힘이 돼.<br>그리고 카드마다 <b>무늬</b>가 있어.<br>이건 <b class="u">달</b> 무늬!'), f: () => boxEl('#aug .sy'), o: 'lb', a: () => mid2('#aug .sy', 'l')},
   {s: () => $t('같은 <b class="u">달</b> 무늬로<br><b>한 장 더</b> 사볼래?'), f: () => boxEl('#shop', 8), o: 'blra', on(){ game.gold = Math.max(game.gold, 15); room.sel = Math.max(0, room.goods.findIndex(q => !q.sold)); }, ok: () => game.hand.length > 1},
@@ -4152,6 +4157,7 @@ function tutGo(){
   const q = $('gpic'); if (!still) q.animate([{transform: `translateY(${-.6 * VH}px) ` + 'rotate(-7deg)', easing: 'cubic-bezier(.5,0,1,.6)'}, {transform: 'translateY(0) rotate(-6deg)', offset: .55, easing: 'ease-out'}, {transform: 'rotate(3deg)', offset: .78, easing: 'ease-in-out'}, {transform: 'none'}], {duration: 620}); tutStep(0);
 }
 function tutStep(i){
+  while (TUT[i].pc && touchy()) i++; // about keys a phone does not have
   const q = TUT[i]; Object.assign(tut, {i, q, html: '', n: 0, wait: 0, age: 0, goal: null, tell: !q.ok, no: 0}); tut.can += q.can || ''; if (q.on) q.on(); document.body.classList.toggle('hasR', tut.can.includes('R')); document.body.classList.toggle('hush', !!q.hush); $('guide').classList.toggle('do', !!q.ok);
 }
 // a first press finishes the sentence, the next one goes on
@@ -6207,7 +6213,7 @@ const isMet = k => DTEST || met.has(k) || (GTEST && k.startsWith('g_')), /* ?gli
 // a headline that has come apart: the same words three times over, in rows that slip, red and blue beside them
 const GLT = t => `<span class="gtx" data-t="${t}">${t}</span>`;
 const VER = '1.7.11', PATCH = [
-  {v: '1.7.11', d: '2027.01.03', h: $t("Tab으로 레벨별 수치를 봅니다"), p: [$t("카드를 강화하면 얼마나 세지는지 바로 확인할 수 있습니다.")], l: [[$t("카드"), [$t("카드 설명을 보면서 Tab을 누르고 있으면 레벨별 수치가 나옵니다.")]], [$t("멀티"), [$t("카드 설명이 떠 있지 않을 때 Tab을 누르면 전처럼 팀원 카드가 보입니다."), $t("팀원이 카드가 없으면 팀원 카드 보기가 열리지 않습니다.")]]]},
+  {v: '1.7.11', d: '2027.01.03', h: $t("Tab으로 레벨별 수치를 봅니다"), p: [$t("카드를 강화하면 얼마나 세지는지 바로 확인할 수 있습니다.")], l: [[$t("카드"), [$t("카드 설명을 보면서 Tab을 누르고 있으면 레벨별 수치가 나옵니다.")]], [$t("튜토리얼"), [$t("튜토리얼에서 조작을 바꾸는 곳과 Tab 키를 알려 줍니다.")]], [$t("멀티"), [$t("카드 설명이 떠 있지 않을 때 Tab을 누르면 전처럼 팀원 카드가 보입니다."), $t("팀원이 카드가 없으면 팀원 카드 보기가 열리지 않습니다.")]]]},
   {v: '1.7.10', d: '2027.01.03', h: $t("동료를 살리는 시간이 늘었습니다"), p: [$t("멀티에서 동료를 살리려면 옆에 조금 더 오래 있어야 합니다.")], l: [[$t("카드"), [$t("카드 칸이 꽉 차도 상점에서 과부하 카드가 똑같이 자주 나옵니다.")]], [$t("멀티"), [$t("쓰러진 동료를 살리는 시간: 2초 → 2.5초"), $t("팀원이 가진 카드도 내 상점에 나옵니다.")]]]},
   {v: '1.7.9', d: '2027.01.03', h: $t("동료 옆에 서면 살립니다"), p: [$t("멀티에서 버튼을 누르지 않아도 동료를 살릴 수 있습니다. 쓰러진 동료 옆에서도 이제 공격할 수 있습니다.")], l: [[$t("멀티"), [$t("쓰러진 동료 옆에 2초 동안 있으면 살아납니다. Space를 꾹 누르지 않아도 됩니다."), $t("쓰러진 동료 옆에서 공격할 수 없던 문제를 고쳤습니다."), $t("공격하거나 맞으면 살리는 게이지가 처음으로 돌아갑니다.")]]]},
   {v: '1.7.8', d: '2027.01.02', h: $t("과부하 카드를 만날 기회가 늘었습니다"), p: [$t("과부하 카드가 없으면 상점에서 계속 만날 수 있습니다. 멀티의 초반 보스는 조금 약해졌습니다.")], l: [[$t("카드"), [$t("과부하 카드가 없으면 두 번째 상점부터 항상 한 장이 나옵니다."), $t("포식자: 3의 배수 라운드마다 → 얻은 때부터 3라운드마다 카드를 먹습니다."), $t("요술 모자: 3 / 2 / 1의 배수 라운드마다 → 얻은 때부터 3 / 2 / 1라운드마다 카드를 만듭니다."), $t("두 카드의 설명 옆에 남은 라운드가 나옵니다.")]], [$t("멀티"), [$t("보스 체력: 10라운드 약 -13%, 15라운드 약 -10%")]]]},
