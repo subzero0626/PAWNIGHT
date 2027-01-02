@@ -829,9 +829,9 @@ const $en = {
   "쓰러진 동료를 살리는 게이지가 폰에 가려 절반만 보이던 문제를 고쳤습니다.": "Fixed the gauge for helping a partner up being half hidden behind the pawn.",
   "Space를 누른 채 마우스를 클릭하면 살리기가 처음부터 다시 시작되던 문제를 고쳤습니다.": "Fixed a mouse click restarting the help while Space was held down.",
   "일부 카드의 설명을 알아보기 쉽게 고쳤습니다.": "The text of some cards is easier to understand.",
-  "맞으면서도 동료를 살립니다": "Help your partner up, even under fire",
-  "동료를 살리는 중에 맞아도 게이지가 끊기지 않습니다. 카드 두 장의 수치도 낮췄습니다.": "A hit no longer stops you from helping your partner up. Two cards are a little weaker.",
-  "동료를 살리는 중에 맞으면 게이지가 0으로 돌아감 → 끊기지 않고 계속 참": "Being hit while helping a partner up: gauge back to 0 → it keeps filling",
+  "살리는 동안에는 공격할 수 없습니다": "No attacking while you help",
+  "멀티에서 동료를 살리려면 안전한 때를 골라야 합니다. 카드 두 장의 수치도 낮췄습니다.": "In co-op, pick a safe moment to help your partner up. Two cards are a little weaker.",
+  "동료를 살리는 동안에는 공격하지 않습니다. 맞으면 게이지가 처음으로 돌아갑니다.": "You do not attack while helping a partner up. Being hit sends the gauge back to the start.",
   "악마의 계약서: 벨 때 15% 확률로 체력 1 회복 → 10%": "Devil's Contract: 15% chance to heal 1 on a slash → 10%",
   "난쟁이 왕의 반지: 금화 30마다 공격력 +1 → 금화 40마다": "Dwarf King's Ring: attack +1 for every 30 gold → every 40 gold",
   "망령의 베일로 지나갈 때 몸이 투명해지지 않습니다.": "Your pawn no longer turns see-through while passing with Wraith's Veil.",
@@ -3230,7 +3230,7 @@ function slash(){
   if (game.paused || (room && room.warp)) return; // nothing to cut on the way down the stairs
   if (game.state === 'rest' && restAct()) return;
   if (game.state !== 'wave' && game.state !== 'clear' && game.state !== 'rest') return;
-  if (P.cd > 0 || swing || (P.hold && helping(curH) && !slashTiles().some(([a, b]) => foeAt(a, b)))) return;
+  if (P.cd > 0 || swing || (P.hold && helping(curH))) return; // both hands are on the partner
   P.cd = 0.42 / swiftA();
   swing = {t: 0, hit: false}; trailPts.length = 0; sfx('slash'); if (P.crown > 0) P.spin = 1;
 }
@@ -3855,6 +3855,7 @@ const wages = () => { if (U.squire && game.state === 'wave') dropCoins(P.x, P.z,
 const HEAVY = {queen: 0, king: 0, rook: 2, bishop: 4, knight: 6, pawn: 8}, heavy = (f, w = game.wave) => { const d = f.boss ? 0 : HEAVY[f.type]; return d == null ? 0 : Math.min(2, Math.max(0, Math.floor((w - 21 - d) / 10) + 1)) + (f.mega || 0); };
 function hurt(src){
   if (P.inv > 0 || P.down || game.state === 'over') return;
+  heroes().forEach(h => { if (h !== curH) h.st.rev = 0; }); // a hit breaks off helping the partner up
   if (tut && P.hp < 2) P.hp = 2; // nobody falls while learning
   const thorns = () => { if (U.wrath) P.wrath = clock + val('wrath'); if (U.medusa) freeze(val('medusa')); if (U.crown) fxThorns(pg.position.clone()); if (U.dragon) fxDome(pg, 0xe0762e, P.inv); if (U.crown) foes.filter(f => f.type !== 'block' && f.state !== 'dead' && f.state !== 'spawn' && farOf(f, P.x, P.z) === 1).forEach(f => damage(f, null, val('crown') + pw())); lashOut(); };
   const safe = t => U.dragon ? val('dragon') : t;
@@ -6145,7 +6146,7 @@ const isMet = k => DTEST || met.has(k) || (GTEST && k.startsWith('g_')), /* ?gli
 // a headline that has come apart: the same words three times over, in rows that slip, red and blue beside them
 const GLT = t => `<span class="gtx" data-t="${t}">${t}</span>`;
 const VER = '1.7.4', PATCH = [
-  {v: '1.7.4', d: '2027.01.02', h: $t("맞으면서도 동료를 살립니다"), p: [$t("동료를 살리는 중에 맞아도 게이지가 끊기지 않습니다. 카드 두 장의 수치도 낮췄습니다.")], l: [[$t("멀티"), [$t("동료를 살리는 중에 맞으면 게이지가 0으로 돌아감 → 끊기지 않고 계속 참")]], [$t("카드"), [$t("악마의 계약서: 벨 때 15% 확률로 체력 1 회복 → 10%"), $t("난쟁이 왕의 반지: 금화 30마다 공격력 +1 → 금화 40마다")]], [$t("보스 유물"), [$t("망령의 베일로 지나갈 때 몸이 투명해지지 않습니다."), $t("어딘가 고장 난 것들도 조금 손봤습니다.")]]]},
+  {v: '1.7.4', d: '2027.01.02', h: $t("살리는 동안에는 공격할 수 없습니다"), p: [$t("멀티에서 동료를 살리려면 안전한 때를 골라야 합니다. 카드 두 장의 수치도 낮췄습니다.")], l: [[$t("멀티"), [$t("동료를 살리는 동안에는 공격하지 않습니다. 맞으면 게이지가 처음으로 돌아갑니다.")]], [$t("카드"), [$t("악마의 계약서: 벨 때 15% 확률로 체력 1 회복 → 10%"), $t("난쟁이 왕의 반지: 금화 30마다 공격력 +1 → 금화 40마다")]], [$t("보스 유물"), [$t("망령의 베일로 지나갈 때 몸이 투명해지지 않습니다."), $t("어딘가 고장 난 것들도 조금 손봤습니다.")]]]},
   {v: '1.7.3', d: '2027.01.02', h: $t("보스 체력을 게이지 하나로 봅니다"), p: [$t("여러 마리로 나오는 보스의 체력을 게이지 하나에 모았습니다. 멀티에서 동료를 살릴 때의 문제도 고쳤습니다.")], l: [[$t("보스"), [$t("여러 마리로 나오거나 갈라지는 보스의 체력이 게이지 하나로 나옵니다."), $t("쌍둥이 기병: 각자 체력이 절반일 때 따로 분노 → 둘을 합친 체력이 절반일 때 함께 분노")]], [$t("보스 유물"), [$t("헤르메스의 샌들이 망령의 베일로 바뀌었습니다. 적과 돌기둥을 뛰어넘는 대신 통과합니다."), $t("한 번에 지나가는 적: 1명 → 줄지어 선 적 모두")]], [$t("멀티"), [$t("쓰러진 동료를 살리는 게이지가 폰에 가려 절반만 보이던 문제를 고쳤습니다."), $t("Space를 누른 채 마우스를 클릭하면 살리기가 처음부터 다시 시작되던 문제를 고쳤습니다.")]], [$t("카드"), [$t("일부 카드의 설명을 알아보기 쉽게 고쳤습니다."), $t("어딘가 고장 난 것들도 조금 손봤습니다.")]]]},
   {v: '1.7.2', d: '2027.01.02', h: $t("새 카드 15장이 나왔습니다"), p: [$t("새 카드가 한꺼번에 추가되었습니다. 공격하는 방향을 고를 수 있고, 게임 중에 화질이 떨어지지 않습니다.")], l: [[$t("카드"), [$t("새 카드 15장이 추가되었습니다. 그중 6장은 플레이하면서 찾을 수 있습니다."), $t("바로 나오는 카드: 고물상의 갈고리, 장인의 인장, 사냥개의 호루라기, 투기장의 함성, 화산암 목걸이, 서리 여왕의 반지, 벼락 맞은 나무, 이중 심지, 순교자의 목걸이"), $t("쓰면 사라지거나 키울 이유가 적은 카드 5장의 레벨을 없앴습니다."), $t("불사조의 깃털: 체력 2 / 3 / 4로 부활 → 3으로 부활"), $t("알 수 없는 씨앗: 카드 2 / 3 / 4장 → 3장"), $t("황금 거위의 알: 라운드마다 판매가 +10 / 14 / 18 → +14"), $t("지니의 램프: 무료로 새 물건 보기 2 / 3 / 4번 → 3번"), $t("상인의 저울: 상점 가격 25% / 30% / 35% 할인 → 30% 할인")]], [$t("조작"), [$t("설정의 공격 방향에서 마우스 위치와 이동 방향 중에 고를 수 있습니다. 처음에는 마우스 위치로 되어 있습니다.")]], [$t("화면"), [$t("게임 중에 화질이 갑자기 떨어지던 문제를 고쳤습니다."), $t("멀티에서 팀원의 공격 범위를 표시하지 않습니다.")]]]},
   {v: '1.7.1', d: '2027.01.02', h: $t("보스의 공격을 영상으로 봅니다"), p: [$t("도감에서 만나 본 보스를 고르면 공격하는 모습이 영상으로 나옵니다. 보스 몇 가지도 다듬었습니다.")], l: [[$t("도감"), [$t("만나 본 보스의 공격을 영상과 스킬 설명으로 볼 수 있습니다."), $t("영상에 나오는 스킬의 설명이 진하게 표시되고, 분노하면 달라지는 점도 볼 수 있습니다.")]], [$t("보스"), [$t("보드를 가로질러 돌진하는 특별한 보스: 돌진 시간 0.34초 → 0.26초, 돌진 뒤 쉬는 시간 약 1.95초 → 1.37초, 분노하면 약 1.37초 → 0.96초"), $t("30라운드 보스의 공격을 구석에서도 피할 수 있게 다듬었습니다."), $t("30라운드 보스를 앞둔 쉬는 방에는 항복한 폰이 나오지 않습니다.")]], [$t("화면"), [$t("계단을 내려가는 동안에는 공격이 나가지 않고, 공격 범위도 보이지 않습니다."), $t("휴대폰에서 시너지 표시를 약 16% 줄였습니다.")]]]},
@@ -6272,7 +6273,6 @@ function endCard(rec){
     <div class="bs"><button class="b0" id="again">${$t('다시 하기')}</button><button id="menu">${$t('처음으로')}</button><button id="share">${touchOnly ? $t('결과 공유') : $t('결과 복사')}</button></div></div>`;
 }
 // a fallen partner gets up with one heart after somebody next to them has held the key long enough
-// a blow does not break it off: the foes strike more often than every 1.5 seconds, and nobody would ever get up
 const REV_T = 1.5, mate = h => heroes().find(o => o !== h), helping = h => { const o = mate(h); return !!o && !!o.st.down && !h.st.down && Math.max(Math.abs(h.st.x - o.st.x), Math.abs(h.st.z - o.st.z)) <= 1; };
 function getUp(){ Object.assign(P, {down: 0, rev: 0, hp: 1, inv: 1.6, blink: 1.2}); sfx('clear'); fxHeart(pg.position.clone()); ripple(P.x, P.z); ui(); }
 function stepHelp(dt){
@@ -6548,7 +6548,7 @@ function stepAtk(){ // as long as it is held, the next blow follows as soon as t
 }
 let holding = false; const endHold = () => { if (holding){ holding = false; cmd('h', 0); } };
 addEventListener('keyup', e => { if (e.key === ' ') endHold(); }); for (const q of ['pointerup', 'pointercancel']) addEventListener(q, () => { if (!atkKey) endHold(); }); addEventListener('blur', endHold); // a click of the mouse meanwhile does not let go of the key
-const swingCmd = rep => { const st = me().st, n = room && room.npc; if (rep && game.state === 'rest' && !(net && helping(me()))) return; if (room && room.off){ room.off = null; return; } if (net && helping(me())){ if (!holding){ holding = true; cmd('h', 1); } if (game.state === 'rest') return; } if (net && game.state === 'rest' && n && n.merchant && !room.warp && Math.max(Math.abs(st.x - n.x), Math.abs(st.z - n.z)) === 1) cmd('u', room.sel); else { const d = aimDir(); if (d) cmd('t', ...d); else cmd('s', rep ? 1 : 0); } };
+const swingCmd = rep => { const st = me().st, n = room && room.npc; if (rep && game.state === 'rest' && !(net && helping(me()))) return; if (room && room.off){ room.off = null; return; } if (net && helping(me())){ if (!holding){ holding = true; cmd('h', 1); } return; } if (net && game.state === 'rest' && n && n.merchant && !room.warp && Math.max(Math.abs(st.x - n.x), Math.abs(st.z - n.z)) === 1) cmd('u', room.sel); else { const d = aimDir(); if (d) cmd('t', ...d); else cmd('s', rep ? 1 : 0); } };
 
 /* ---------- online ---------- */
 // Both computers play the same game from the same numbers and only trade key presses, each one booked a few ticks ahead.
