@@ -830,6 +830,7 @@ const $en = {
   "일부 카드의 설명을 알아보기 쉽게 고쳤습니다.": "The text of some cards is easier to understand.",
   "새 카드 점술사의 수정구: 상점에서 새 물건을 10 / 9 / 7번 볼 때마다 공격력 +0.2배": "New card, Seer's Crystal Ball: attack +0.2× for every 10 / 9 / 7 rerolls in shops",
   "카드 칸이 꽉 차도 상점에서 과부하 카드가 똑같이 자주 나옵니다.": "Shops offer overload cards just as often when your card slots are full.",
+  "팀원이 가진 카드도 내 상점에 나옵니다.": "Cards your partner holds can show up in your shop, too.",
   "동료를 살리는 시간이 늘었습니다": "Reviving a partner takes longer",
   "멀티에서 동료를 살리려면 옆에 조금 더 오래 있어야 합니다.": "In co-op, you have to stay beside your partner a little longer to revive them.",
   "쓰러진 동료를 살리는 시간: 2초 → 2.5초": "Time to revive a fallen partner: 2 seconds → 2.5 seconds",
@@ -4861,7 +4862,7 @@ let lastFirst = []; try { lastFirst = JSON.parse(localStorage.getItem('last-pawn
 const inShop = () => !!room && room.kind === 'shop' && curH.kit.room === room; // a shop lays out overload cards even when there is no room for one: sell something first, then buy
 function rollCards(n, simple, both, calm1){ // calm1: handed over unasked, so never an overload card. There are none anywhere before the first shop of a run // both: it lies there for the two of them, so both must have found it
   const out = []; let risk = 0;
-  for (const it of gshuffle(ITEMS.filter(t => t.k !== 'g' && (both ? heroes().every(h => hasCard(t.id, h)) : hasCard(t.id)) && !heroes().some(h => h.kit.v.hand.includes(t.id)) && (t.k !== 'r' || (!calm1 && !tut && game.shops > 0 && (fits(t) || inShop()) && !(inShop() && curH.kit.hot.includes(t.id)))) && (!simple || (FIRST(t) && !kindOf(t.id) && (coop || !lastFirst.includes(t.id))))))){
+  for (const it of gshuffle(ITEMS.filter(t => t.k !== 'g' && (both ? heroes().every(h => hasCard(t.id, h)) : hasCard(t.id)) && !(both ? heroes().some(h => h.kit.v.hand.includes(t.id)) : owned(t.id)) /* what the partner holds can still come to this one */ && (t.k !== 'r' || (!calm1 && !tut && game.shops > 0 && (fits(t) || inShop()) && !(inShop() && curH.kit.hot.includes(t.id)))) && (!simple || (FIRST(t) && !kindOf(t.id) && (coop || !lastFirst.includes(t.id))))))){
     if (out.length >= n) break; if (it.k === 'r' && risk++) continue; out.push(it);
   }
   return out;
@@ -4875,7 +4876,7 @@ const THEME = [
   ['ring', 'tooth', 'egg', 'purse', 'pick', 'scale', 'squire', 'cauldron', 'lens', 'album'], ['echo', 'metro', 'whet', 'glove', 'march', 'dawn', 'flask'], ['glass', 'dagger', 'giant', 'glove', 'march', 'dawn', 'scythe']];
 function themed(){ // one card that goes with the hand, the likelier the more of its kind are there; an overload card weighs three
   const w = THEME.map(l => game.hand.reduce((n, id) => n + (l.includes(id) ? byId[id].k === 'r' ? 3 : 1 : 0), 0));
-  const l = ITEMS.filter(t => plain(t) && hasCard(t.id) && !heroes().some(h => h.kit.v.hand.includes(t.id))).map(t => [t, THEME.reduce((n, q, i) => n + (q.includes(t.id) ? w[i] : 0), 0)]).filter(q => q[1]);
+  const l = ITEMS.filter(t => plain(t) && hasCard(t.id) && !owned(t.id)).map(t => [t, THEME.reduce((n, q, i) => n + (q.includes(t.id) ? w[i] : 0), 0)]).filter(q => q[1]);
   let k = gr() * l.reduce((n, q) => n + q[1], 0); for (const [t, n] of l) if ((k -= n) < 0) return t; return null;
 }
 function wares(n, calm1){ // calm1: no overload card among them
@@ -5358,9 +5359,9 @@ function openRest(){
     const mt = shopTile(ex, ez - 1, taken), m = makeMerchant(); m.scale.setScalar(PS); m.position.copy(tpos(...mt)); S.add(m); room.objs.push(m);
     room.npc = occupy(mt[0], mt[1], m, {merchant: true}); room.sel = 0; game.shops = (game.shops || 0) + 1; shopRoom();
     heroes().forEach(h => withH(h, () => { mineR().rrn = mineR().seen = 0; room.reroll = game.perk.seal || U.lamp ? 0 : 2; // then one more each time
-      const w = wares(U.lamp ? 4 : 3), f = game.fresh; if (f && (byId[f].k !== 'r' || !tut)){ if (fits(byId[f]) && !heroes().some(o => o.kit.v.hand.includes(f)) && !w.includes(byId[f])) w[0] = byId[f]; game.fresh = ''; if (net) net.cards[h === H1 ? 0 : 1].f = ''; if (h === me() && !tut){ freshC = ''; keepCards(); } } // a new card is in the first shop of the next run
+      const w = wares(U.lamp ? 4 : 3), f = game.fresh; if (f && (byId[f].k !== 'r' || !tut)){ if (fits(byId[f]) && !owned(f) && !w.includes(byId[f])) w[0] = byId[f]; game.fresh = ''; if (net) net.cards[h === H1 ? 0 : 1].f = ''; if (h === me() && !tut){ freshC = ''; keepCards(); } } // a new card is in the first shop of the next run
       // from the second shop on there is always an overload card for a hand without one: a run that could not pay for it, or had no room, gets another chance
-      if (game.shops >= 2 && ![...w, ...game.hand.map(id => byId[id])].some(t => t.k === 'r')){ const o = ITEMS.filter(t => t.k === 'r' && hasCard(t.id) && !heroes().some(q => q.kit.v.hand.includes(t.id))); if (o.length) w[w.length - 1] = gpick(o); }
+      if (game.shops >= 2 && ![...w, ...game.hand.map(id => byId[id])].some(t => t.k === 'r')){ const o = ITEMS.filter(t => t.k === 'r' && hasCard(t.id)); if (o.length) w[w.length - 1] = gpick(o); }
       room.goods = seal1(w.map(item => ({item}))); if (P.hp < P.max && !U.mask && gr() < 0.6) room.goods.push({item: MEND}); }));
     // one crate, barrel or set of jars beside the stall, never in the way
     const spots = [[-1, 0], [1, 0], [0, -1], [-1, -1], [1, -1]].map(([a, b]) => [mt[0] + a, mt[1] + b]); let put = 0; const side = pick(STALL);
@@ -6199,7 +6200,7 @@ const isMet = k => DTEST || met.has(k) || (GTEST && k.startsWith('g_')), /* ?gli
 // a headline that has come apart: the same words three times over, in rows that slip, red and blue beside them
 const GLT = t => `<span class="gtx" data-t="${t}">${t}</span>`;
 const VER = '1.7.10', PATCH = [
-  {v: '1.7.10', d: '2027.01.03', h: $t("동료를 살리는 시간이 늘었습니다"), p: [$t("멀티에서 동료를 살리려면 옆에 조금 더 오래 있어야 합니다.")], l: [[$t("카드"), [$t("카드 칸이 꽉 차도 상점에서 과부하 카드가 똑같이 자주 나옵니다.")]], [$t("멀티"), [$t("쓰러진 동료를 살리는 시간: 2초 → 2.5초")]]]},
+  {v: '1.7.10', d: '2027.01.03', h: $t("동료를 살리는 시간이 늘었습니다"), p: [$t("멀티에서 동료를 살리려면 옆에 조금 더 오래 있어야 합니다.")], l: [[$t("카드"), [$t("카드 칸이 꽉 차도 상점에서 과부하 카드가 똑같이 자주 나옵니다.")]], [$t("멀티"), [$t("쓰러진 동료를 살리는 시간: 2초 → 2.5초"), $t("팀원이 가진 카드도 내 상점에 나옵니다.")]]]},
   {v: '1.7.9', d: '2027.01.03', h: $t("동료 옆에 서면 살립니다"), p: [$t("멀티에서 버튼을 누르지 않아도 동료를 살릴 수 있습니다. 쓰러진 동료 옆에서도 이제 공격할 수 있습니다.")], l: [[$t("멀티"), [$t("쓰러진 동료 옆에 2초 동안 있으면 살아납니다. Space를 꾹 누르지 않아도 됩니다."), $t("쓰러진 동료 옆에서 공격할 수 없던 문제를 고쳤습니다."), $t("공격하거나 맞으면 살리는 게이지가 처음으로 돌아갑니다.")]]]},
   {v: '1.7.8', d: '2027.01.02', h: $t("과부하 카드를 만날 기회가 늘었습니다"), p: [$t("과부하 카드가 없으면 상점에서 계속 만날 수 있습니다. 멀티의 초반 보스는 조금 약해졌습니다.")], l: [[$t("카드"), [$t("과부하 카드가 없으면 두 번째 상점부터 항상 한 장이 나옵니다."), $t("포식자: 3의 배수 라운드마다 → 얻은 때부터 3라운드마다 카드를 먹습니다."), $t("요술 모자: 3 / 2 / 1의 배수 라운드마다 → 얻은 때부터 3 / 2 / 1라운드마다 카드를 만듭니다."), $t("두 카드의 설명 옆에 남은 라운드가 나옵니다.")]], [$t("멀티"), [$t("보스 체력: 10라운드 약 -13%, 15라운드 약 -10%")]]]},
   {v: '1.7.7', d: '2027.01.02', h: $t("카드의 지금 효과를 바로 봅니다"), p: [$t("카드가 지금 얼마나 강한지 설명 바로 옆의 작은 괄호로 나옵니다. 보스의 체력바도 더 일찍 나옵니다.")], l: [[$t("카드"), [$t("판도라의 상자: 폭발 피해 6 + 공격력의 100% → 4 + 공격력의 100%"), $t("판도라의 상자의 괄호에 폭발 피해 전체가 나옵니다."), $t("쌓이는 카드의 지금 공격력이 아래 줄 대신 설명 옆의 괄호에 나옵니다.")]], [$t("보스"), [$t("대부분의 보스는 라운드가 시작할 때부터 체력바가 나옵니다.")]], [$t("고친 것"), [$t("보스와 싸우다 메인 화면으로 나가면 공격 표시가 남던 문제를 고쳤습니다.")]]]},
